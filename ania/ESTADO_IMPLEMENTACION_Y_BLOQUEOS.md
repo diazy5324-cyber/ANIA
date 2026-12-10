@@ -259,3 +259,14 @@ Por tanto, no existe una cuenta real con la que iniciar sesión, una institució
 - El enlace de confirmación y recuperación usa la URL estable de la vista previa de ANIA, en vez de depender del origen desde el que se abra el sitio.
 - Pendiente de configuración en el panel de Supabase: definir la URL estable de ANIA como Site URL y añadirla a Redirect URLs. Después debe probarse el enlace real de confirmación en el teléfono.
 - El primer usuario registrado aún no obtiene rol ni institución automáticamente. La asignación del primer administrador institucional/plataforma requiere el procedimiento de bootstrap seguro; no se debe otorgar por metadata editable del navegador.
+
+
+## Acompañamiento a la práctica docente — 10 de diciembre de 2026
+
+- Se agregó `acompanamiento-docente.js`, un panel de consulta para administración institucional y coordinación académica.
+- Consolida asignaciones docentes activas, planeaciones de clase (totales, completadas y con fecha vencida) y estado de planes de área, con filtros por grupo, asignatura y búsqueda de docente.
+- Reutiliza las tablas existentes `ania_teacher_assignments`, `ania_lesson_plans`, `ania_area_plans`, `ania_memberships` y `ania_profiles`; no crea tablas ni modifica registros académicos.
+- Las consultas siguen sujetas a RLS. La lectura de nombres de docentes es opcional y si el perfil no está disponible se muestra una etiqueta genérica.
+- Es una herramienta de acompañamiento formativo basada en evidencias de planeación; no califica, clasifica ni genera rankings de docentes.
+- Integrado en navegación, control de roles, manifiesto y caché PWA `ania-shell-v56`.
+- Pendiente: validación CI, despliegue de preview y prueba funcional con una institución y cuentas reales.
