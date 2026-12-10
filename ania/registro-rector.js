@@ -129,19 +129,31 @@
   async function loadAdminRequests() {
     const c=client(),a=auth();
     if(!a.ready||!a.user||(a.globalRoles||[]).indexOf("platform_admin")<0){adminList.innerHTML='<div class="notice">Esta bandeja está reservada al administrador general de ANIA.</div>';return;}
-    say(adminMessage,"Consultando solicitudes pendientes…");
-    const {data,error}=await c.from("ania_institution_requests").select("id,applicant_name,applicant_phone,applicant_email,institution_name,institution_code,department_name,municipality_name,created_at").eq("status","pending").order("created_at",{ascending:true}).limit(100);
-    if(error){say(adminMessage,error.message,true);return;}
-    adminList.innerHTML=(data||[]).map(r=>'<article style="padding:15px;border:1px solid #e1e9ef;border-radius:12px;background:#fbfdff"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><strong>'+esc(r.institution_name)+'</strong><p style="margin:5px 0;color:#68798a;font-size:12px">'+esc(r.applicant_name)+' · '+esc(r.applicant_email)+' · '+esc(r.applicant_phone||"Sin teléfono")+'</p><p style="margin:0;color:#68798a;font-size:12px">'+esc(r.municipality_name)+', '+esc(r.department_name)+' · Código DANE: '+esc(r.institution_code||"No disponible")+'</p></div><button type="button" data-approve="'+esc(r.id)+'" style="padding:10px 14px;border:0;border-radius:9px;background:#17643b;color:white;font-weight:700">Aprobar y asignar rector</button></div></article>').join("")||'<div class="notice">No hay solicitudes pendientes.</div>';
-    say(adminMessage,(data||[]).length+" solicitudes pendientes.");
-    adminList.querySelectorAll("[data-approve]").forEach(button=>button.addEventListener("click",async()=>{
+    say(adminMessage,"Consultando solicitudes de todos los perfiles…");
+    const [rectors, roles] = await Promise.all([
+      c.from("ania_institution_requests").select("id,applicant_name,applicant_phone,applicant_email,institution_name,institution_code,department_name,municipality_name,created_at").eq("status","pending").order("created_at",{ascending:true}).limit(100),
+      c.from("ania_role_requests").select("id,requested_role,applicant_name,applicant_phone,applicant_email,institution_name,institution_code,created_at").eq("status","pending").order("created_at",{ascending:true}).limit(100)
+    ]);
+    if(rectors.error||roles.error){say(adminMessage,(rectors.error||roles.error).message,true);return;}
+    const roleNames={academic_coordinator:"Coordinador(a)",teacher:"Docente",administrative_staff:"Secretaria",student:"Estudiante"};
+    const rectorCards=(rectors.data||[]).map(r=>'<article style="padding:15px;border:1px solid #e1e9ef;border-radius:12px;background:#fbfdff"><strong>Rector · '+esc(r.institution_name)+'</strong><p style="margin:5px 0;color:#68798a;font-size:12px">'+esc(r.applicant_name)+' · '+esc(r.applicant_email)+' · '+esc(r.applicant_phone||"Sin teléfono")+'</p><p style="margin:0;color:#68798a;font-size:12px">'+esc(r.municipality_name)+', '+esc(r.department_name)+' · Código DANE: '+esc(r.institution_code||"No disponible")+'</p><button type="button" data-approve-rector="'+esc(r.id)+'" style="margin-top:10px;padding:10px 14px;border:0;border-radius:9px;background:#17643b;color:white;font-weight:700">Aprobar institución y asignar rector</button></article>');
+    const roleCards=(roles.data||[]).map(r=>'<article style="padding:15px;border:1px solid #e1e9ef;border-radius:12px;background:#fbfdff"><strong>'+esc(roleNames[r.requested_role]||r.requested_role)+' · '+esc(r.institution_name)+'</strong><p style="margin:5px 0;color:#68798a;font-size:12px">'+esc(r.applicant_name)+' · '+esc(r.applicant_email)+' · '+esc(r.applicant_phone||"Sin teléfono")+'</p><p style="margin:0;color:#68798a;font-size:12px">Código DANE: '+esc(r.institution_code||"No disponible")+'</p><button type="button" data-approve-role="'+esc(r.id)+'" style="margin-top:10px;padding:10px 14px;border:0;border-radius:9px;background:#17643b;color:white;font-weight:700">Aprobar y asignar '+esc(roleNames[r.requested_role]||"rol")+'</button></article>');
+    adminList.innerHTML='<h4 style="margin:8px 0">Solicitudes de rectoría</h4>'+ (rectorCards.join("")||'<div class="notice">No hay solicitudes de rectoría pendientes.</div>') + '<h4 style="margin:18px 0 8px">Solicitudes de otros roles</h4>'+(roleCards.join("")||'<div class="notice">No hay solicitudes de otros roles pendientes.</div>');
+    const total=(rectors.data||[]).length+(roles.data||[]).length;
+    say(adminMessage,total+" solicitudes pendientes.");
+    adminList.querySelectorAll("[data-approve-rector]").forEach(button=>button.addEventListener("click",async()=>{
       if(!confirm("¿Aprobar esta institución y asignar el rol de rector a esta cuenta?"))return;
-      button.disabled=true;say(adminMessage,"Aprobando solicitud y creando la vinculación institucional…");
-      const {error:approvalError}=await c.rpc("approve_ania_institution_request",{p_request_id:button.dataset.approve});
+      button.disabled=true;say(adminMessage,"Aprobando solicitud de rectoría…");
+      const {error:approvalError}=await c.rpc("approve_ania_institution_request",{p_request_id:button.dataset.approveRector});
       if(approvalError){say(adminMessage,approvalError.message,true);button.disabled=false;return;}
-      say(adminMessage,"Solicitud aprobada. La institución quedó activa y el solicitante recibió el rol de rector.");
-      await loadAdminRequests();
-      window.dispatchEvent(new CustomEvent("ania:authorization"));
+      say(adminMessage,"Solicitud de rectoría aprobada.");await loadAdminRequests();window.dispatchEvent(new CustomEvent("ania:authorization"));
+    }));
+    adminList.querySelectorAll("[data-approve-role]").forEach(button=>button.addEventListener("click",async()=>{
+      if(!confirm("¿Aprobar este perfil y asignarlo a la institución indicada?"))return;
+      button.disabled=true;say(adminMessage,"Validando institución y asignando el rol solicitado…");
+      const {error:approvalError}=await c.rpc("approve_ania_role_request",{p_request_id:button.dataset.approveRole});
+      if(approvalError){say(adminMessage,approvalError.message,true);button.disabled=false;return;}
+      say(adminMessage,"Perfil aprobado y vinculado a la institución.");await loadAdminRequests();window.dispatchEvent(new CustomEvent("ania:authorization"));
     }));
   }
   department.addEventListener("change",async()=>{
