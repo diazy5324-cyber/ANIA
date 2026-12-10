@@ -33,7 +33,7 @@
   informes:{title:"Informes institucionales",sub:"Convierte la información autorizada en seguimiento y decisiones.",eyebrow:"Analítica educativa",intro:"Información clara para decidir mejor"},
   alertas:{title:"Alertas tempranas",sub:"Identifica señales agregadas de asistencia y desempeño para orientar el acompañamiento escolar.",eyebrow:"Prevención y acompañamiento",intro:"Señales pedagógicas para actuar a tiempo"}
  };
- const connected=new Set(["inicio","informes","alertas","carnes","instituciones","configuracion","usuarios","estructura","academico","planeacion","horarios","clases-virtuales","cobertura","mejoramiento","asistencia","evaluacion","preguntas","simulacros","instrumentos","revision-hojas","docentes","estudiantes","vinculos","mi-espacio","acudientes","recursos","actividades","seguimiento","comunicados","calendario","boletines","documentos"]);
+ const connected=new Set(["inicio","informes","alertas","carnes","instituciones","configuracion","usuarios","estructura","academico","planeacion","horarios","clases-virtuales","cobertura","mejoramiento","asistencia","evaluacion","preguntas","simulacros","instrumentos","revision-hojas","docentes","estudiantes","vinculos","mi-espacio","acudientes","recursos","actividades","seguimiento","comunicados","calendario","boletines","documentos","reconocimientos"]);
  const labels={platform_admin:"Administrador de plataforma",institution_admin:"Administrador institucional",academic_coordinator:"Coordinación académica",administrative_staff:"Personal administrativo",teacher:"Docente",student:"Estudiante",guardian:"Acudiente"};
  const content=document.querySelector(".content"),hero=document.querySelector(".hero");if(!content||!hero)return;
  let activeView="inicio";
