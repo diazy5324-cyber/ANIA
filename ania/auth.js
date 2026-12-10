@@ -59,7 +59,7 @@ function authMessage(error, action = "generic") {
   if (raw.includes("redirect") && (raw.includes("allow") || raw.includes("not allowed"))) return "Supabase rechazó el enlace de retorno. La URL de ANIA debe agregarse a la lista de Redirect URLs del proyecto.";
   if (code.includes("user_already_exists") || raw.includes("already registered")) return "Este correo ya tiene una cuenta. Inicia sesión o solicita recuperar la contraseña.";
   if (code.includes("weak_password") || raw.includes("password should be")) return "La contraseña no cumple los requisitos de seguridad. Usa al menos 8 caracteres.";
-  if (code.includes("over_email_send_rate_limit") || raw.includes("rate limit")) return "Se alcanzó el límite temporal de correos. Espera un momento antes de solicitar otro.";
+  if (code.includes("over_email_send_rate_limit") || raw.includes("rate limit") || raw.includes("email rate limit")) return "El servicio de correo alcanzó su límite de envío. Para habilitar registros, confirmaciones e invitaciones, el proyecto necesita un proveedor SMTP propio configurado en Supabase Auth. No desactives la confirmación del correo.";
   if (raw.includes("invalid email")) return "Escribe una dirección de correo válida.";
   return (action === "signup" ? "No se pudo crear la cuenta: " : action === "login" ? "No se pudo iniciar sesión: " : "") + (error?.message || "error de conexión con el servicio de autenticación.");
 }
