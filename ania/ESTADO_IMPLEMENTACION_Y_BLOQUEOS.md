@@ -271,3 +271,13 @@ Por tanto, no existe una cuenta real con la que iniciar sesión, una institució
 - Integrado en navegación, control de roles, manifiesto y caché PWA `ania-shell-v56`.
 - Verificación del código: GitHub Actions #119, pasos de sintaxis JavaScript y validación de HTML/activos del service worker completados correctamente. Vercel preview `dpl_83B6bjWHovNWT2Wj8rRxteaS46No` quedó `READY` para el commit `2942897585f9bd7c184b63336e13edcadfa3c10c`; alias estable de la rama: `https://ania-git-ania-foundation-yerson-morenomosquera-ania.vercel.app`.
 - Pendiente: prueba funcional con una institución y cuentas reales; no hay datos suficientes para validar la lectura RLS entre roles.
+
+
+## Centro de novedades académicas — 10 de diciembre de 2026
+
+- Se incorporó `novedades.js` con comunicados publicados y eventos publicados del calendario (ventana de consulta: 30 días anteriores y 90 días próximos).
+- El contenido se consulta desde `ania_announcements` y `ania_calendar_events`; la lectura personal se registra en `ania_announcement_reads` mediante la restricción única por comunicado y usuario.
+- No se creó una tabla nueva ni se alteraron políticas RLS. Las consultas respetan la visibilidad institucional, de grupo, estudiante vinculado y acudiente verificado ya definida en PostgreSQL.
+- El módulo permite filtrar comunicados leídos/sin leer, muestra prioridad y fechas, y registra lectura individual.
+- Integrado en navegación, mapa de vistas, control de roles, manifiesto y caché PWA `ania-shell-v57`.
+- Pendiente: CI y despliegue de preview; prueba funcional con usuarios reales y verificación del comportamiento de lectura bajo cada rol.
