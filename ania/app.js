@@ -56,6 +56,10 @@
  function render(){
   const v=views[activeView]||views.inicio;
   const crumb=document.getElementById("crumb"),title=document.getElementById("pageTitle"),sub=document.getElementById("pageSub");
+  const userLabel=document.getElementById("ania-user-label"),userRole=document.getElementById("ania-user-role");
+  const auth=window.ANIA_AUTH_CONTEXT;
+  if(userLabel)userLabel.textContent=auth?.user?.email?auth.user.email.split("@")[0]:"Comunidad ANIA";
+  if(userRole)userRole.textContent=roleLabel();
   if(crumb)crumb.textContent=document.querySelector('[data-view="'+activeView+'"]')?.textContent.trim()||"Resumen académico";
   if(title)title.textContent=v.title;if(sub)sub.textContent=v.sub;
   workspace.innerHTML='<div class="sectionhead" style="margin-top:25px"><h3>'+esc(v.intro)+'</h3><span>'+esc(roleLabel())+'</span></div>'+
