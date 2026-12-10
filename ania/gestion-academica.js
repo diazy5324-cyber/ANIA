@@ -2,7 +2,7 @@
 (() => {
  const host=document.getElementById("ania-workspace");if(!host)return;
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- const state={institutionId:null,groups:[],subjects:[],years:[],assignments:[],plans:[],teacherMembershipId:null,busy:false};
+ const state={institutionId:null,groups:[],subjects:[],years:[],periods:[],assignments:[],plans:[],units:[],teacherMembershipId:null,busy:false};
  const roleNames={institution_admin:"Rectoría",academic_coordinator:"Coordinación académica",teacher:"Docente"};
  const statusNames={draft:"Borrador",submitted:"En revisión",approved:"Aprobada",returned:"Devuelta"};
  const roles=()=>window.ANIA_AUTH_CONTEXT?.roles||[];
@@ -28,6 +28,13 @@
   ]);
   for(const q of [groups,subjects,years,assignments,plans])if(q.error)throw q.error;
   state.groups=groups.data||[];state.subjects=subjects.data||[];state.years=years.data||[];state.assignments=assignments.data||[];state.plans=plans.data||[];
+  const yearIds=state.years.map(y=>y.id);
+  const [periods,units]=await Promise.all([
+   yearIds.length?db.from("ania_grading_periods").select("id,academic_year_id,name,sequence_no,starts_on,ends_on").in("academic_year_id",yearIds).order("sequence_no"):Promise.resolve({data:[],error:null}),
+   db.from("ania_area_plan_units").select("id,institution_id,plan_id,academic_year_id,grading_period_id,sequence_no,title,learning_objectives,key_contents,learning_activities,assessment_evidence,estimated_hours,starts_on,ends_on").eq("institution_id",iid).order("sequence_no")
+  ]);
+  for(const q of [periods,units])if(q.error)throw q.error;
+  state.periods=periods.data||[];state.units=units.data||[];
   const own=(x?.memberships||[]).find(m=>m.institution_id===iid&&m.user_id===ctx.user.id);
   state.teacherMembershipId=own?.id||null;
  }
@@ -74,6 +81,10 @@
      '<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><strong>'+esc(p.title)+'</strong><div style="font-size:11px;color:#68798a;margin-top:4px">'+esc((s?.area_name?s.area_name+" · ":"")+(s?.name||"Asignatura")+" · "+(g?.name||"Grupo")+" · "+(y?.name||"Año lectivo"))+'</div></div><span class="status">'+esc(statusNames[p.workflow_status]||p.workflow_status)+'</span></div>'+
      (p.review_notes?'<div class="notice" style="margin-top:10px"><strong>Observaciones:</strong> '+esc(p.review_notes)+'</div>':'')+
      '<details style="margin-top:10px"><summary style="cursor:pointer;color:#245b88;font-size:12px;font-weight:700">Ver contenido curricular</summary><div style="display:grid;gap:9px;margin-top:10px">'+fields.map(([k,l])=>'<div><strong style="font-size:11px">'+esc(l)+'</strong><p style="white-space:pre-wrap;font-size:12px;color:#53697b;margin:4px 0">'+esc(p[k]||"Sin registrar")+'</p></div>').join("")+'</div></details>'+
+     '<details style="margin-top:10px"><summary style="cursor:pointer;color:#245b88;font-size:12px;font-weight:700">Unidades y periodos ('+state.units.filter(u=>u.plan_id===p.id).length+')</summary><div style="display:grid;gap:8px;margin-top:10px">'+
+      (state.units.filter(u=>u.plan_id===p.id).map(u=>'<article style="border:1px solid #edf1f4;border-radius:8px;padding:10px"><div style="display:flex;justify-content:space-between;gap:8px"><strong style="font-size:12px">'+esc(u.sequence_no+'. '+u.title)+'</strong>'+(editable?'<button type="button" data-remove-unit="'+esc(u.id)+'" style="border:1px solid #e4eaf0;background:#fff;border-radius:6px;padding:4px 7px;font-size:10px">Eliminar</button>':'')+'</div><small style="color:#68798a">'+esc(state.periods.find(t=>t.id===u.grading_period_id)?.name||"Periodo")+' · '+esc(u.estimated_hours)+' horas'+(u.starts_on?' · '+esc(u.starts_on):'')+(u.ends_on?' a '+esc(u.ends_on):'')+'</small><p style="font-size:11px;white-space:pre-wrap;color:#53697b">'+esc(u.learning_objectives||u.key_contents||"Sin objetivos o contenidos registrados")+'</p></article>').join("")||'<p style="font-size:12px;color:#68798a">Todavía no hay unidades para este plan.</p>')+
+      (editable?'<form data-add-unit="'+esc(p.id)+'" data-year="'+esc(p.academic_year_id)+'" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;border-top:1px solid #edf1f4;padding-top:10px"><label class="ania-field">Periodo<select name="grading_period_id" required><option value="">Selecciona periodo</option>'+state.periods.filter(t=>t.academic_year_id===p.academic_year_id).map(t=>'<option value="'+esc(t.id)+'">'+esc(t.name)+'</option>').join("")+'</select></label><label class="ania-field">Número de unidad<input name="sequence_no" type="number" min="1" max="99" required></label><label class="ania-field">Horas estimadas<input name="estimated_hours" type="number" min="0.5" max="200" step="0.5" value="1" required></label><label class="ania-field" style="grid-column:1/-1">Nombre de la unidad<input name="title" maxlength="180" required placeholder="Ej. Números racionales"></label><label class="ania-field">Fecha inicial<input name="starts_on" type="date"></label><label class="ania-field">Fecha final<input name="ends_on" type="date"></label><label class="ania-field" style="grid-column:1/-1">Objetivos de aprendizaje<textarea name="learning_objectives" rows="2" maxlength="8000"></textarea></label><label class="ania-field" style="grid-column:1/-1">Contenidos clave<textarea name="key_contents" rows="2" maxlength="10000"></textarea></label><label class="ania-field" style="grid-column:1/-1">Actividades de aprendizaje<textarea name="learning_activities" rows="2" maxlength="12000"></textarea></label><label class="ania-field" style="grid-column:1/-1">Evidencias y evaluación<textarea name="assessment_evidence" rows="2" maxlength="8000"></textarea></label><button type="submit" style="grid-column:1/-1;border:1px solid #dce5ec;background:#fff;border-radius:8px;padding:9px">Añadir unidad al plan</button></form>':'')+
+     '</div></details>'+
      (editable?'<details style="margin-top:10px"><summary style="cursor:pointer;color:#245b88;font-size:12px;font-weight:700">Editar borrador</summary><form data-edit-plan="'+esc(p.id)+'" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:10px"><label class="ania-field" style="grid-column:1/-1">Título<input name="title" maxlength="180" required value="'+esc(p.title)+'"></label>'+textFields(p)+'<button type="submit" style="grid-column:1/-1;border:1px solid #dce5ec;background:#fff;border-radius:8px;padding:9px">Guardar cambios</button></form></details><button type="button" data-submit-plan="'+esc(p.id)+'" style="margin-top:10px;border:0;border-radius:8px;background:#153a5b;color:#fff;padding:9px 12px;font-size:12px;font-weight:700">Enviar a revisión</button>':'')+
      (review?'<form data-review-plan="'+esc(p.id)+'" style="display:grid;gap:8px;margin-top:12px;border-top:1px solid #edf1f4;padding-top:12px"><strong style="font-size:12px">Revisión académica</strong><label class="ania-field">Decisión<select name="decision"><option value="approved">Aprobar</option><option value="returned">Devolver para ajustes</option></select></label><label class="ania-field">Observaciones<textarea name="notes" rows="3" maxlength="6000" placeholder="Explica los ajustes requeridos si se devuelve el plan."></textarea></label><button type="submit" style="border:0;border-radius:8px;background:#153a5b;color:#fff;padding:9px 12px;font-size:12px;font-weight:700">Registrar revisión</button></form>':'')+
     '</article>';
@@ -83,6 +94,8 @@
   host.querySelector("#ania-plan-create")?.addEventListener("submit",createPlan);
   host.querySelectorAll("[data-edit-plan]").forEach(f=>f.addEventListener("submit",savePlan));
   host.querySelectorAll("[data-submit-plan]").forEach(b=>b.addEventListener("click",()=>submitPlan(b.dataset.submitPlan,b)));
+  host.querySelectorAll("[data-add-unit]").forEach(f=>f.addEventListener("submit",createUnit));
+  host.querySelectorAll("[data-remove-unit]").forEach(b=>b.addEventListener("click",()=>removeUnit(b.dataset.removeUnit,b)));
   host.querySelectorAll("[data-review-plan]").forEach(f=>f.addEventListener("submit",reviewPlan));
  }
  function collect(form){
@@ -105,6 +118,32 @@
    await load();render();host.querySelector("#ania-plan-message").innerHTML='<p role="status" style="color:#24745b;font-size:12px">Borrador guardado correctamente.</p>';
   }catch(err){host.querySelector("#ania-plan-message").innerHTML='<p role="status" style="color:#a33b35;font-size:12px">'+esc(err.message||"No se pudo guardar el borrador.")+'</p>';}
   finally{state.busy=false;if(button.isConnected){button.disabled=false;button.textContent="Guardar borrador";}}
+ }
+ async function createUnit(e){
+  e.preventDefault();if(state.busy)return;state.busy=true;
+  const form=e.currentTarget,button=form.querySelector("button");button.disabled=true;button.textContent="Guardando…";
+  try{
+   const fd=new FormData(form),planId=form.dataset.addUnit,plan=state.plans.find(p=>p.id===planId);
+   if(!plan)throw new Error("No se encontró el plan asociado.");
+   const start=String(fd.get("starts_on")||"")||null,end=String(fd.get("ends_on")||"")||null;
+   if(start&&end&&start>end)throw new Error("La fecha inicial debe ser anterior a la final.");
+   const payload={institution_id:state.institutionId,plan_id:plan.id,academic_year_id:plan.academic_year_id,grading_period_id:String(fd.get("grading_period_id")),sequence_no:Number(fd.get("sequence_no")),title:String(fd.get("title")||"").trim(),estimated_hours:Number(fd.get("estimated_hours")),starts_on:start,ends_on:end,learning_objectives:String(fd.get("learning_objectives")||"").trim(),key_contents:String(fd.get("key_contents")||"").trim(),learning_activities:String(fd.get("learning_activities")||"").trim(),assessment_evidence:String(fd.get("assessment_evidence")||"").trim()};
+   const {error}=await window.ANIA_SUPABASE.from("ania_area_plan_units").insert(payload);
+   if(error)throw error;await load();render();
+   host.querySelector("#ania-plan-message").innerHTML='<p role="status" style="color:#24745b;font-size:12px">Unidad agregada al plan.</p>';
+  }catch(err){host.querySelector("#ania-plan-message").innerHTML='<p role="status" style="color:#a33b35;font-size:12px">'+esc(err.message||"No se pudo guardar la unidad.")+'</p>';}
+  finally{state.busy=false;if(button.isConnected){button.disabled=false;button.textContent="Añadir unidad al plan";}}
+ }
+ async function removeUnit(id,button){
+  if(state.busy)return;
+  if(!window.confirm("¿Retirar esta unidad del borrador?"))return;
+  state.busy=true;button.disabled=true;
+  try{
+   const {error}=await window.ANIA_SUPABASE.from("ania_area_plan_units").delete().eq("id",id);
+   if(error)throw error;await load();render();
+   host.querySelector("#ania-plan-message").innerHTML='<p role="status" style="color:#24745b;font-size:12px">Unidad retirada.</p>';
+  }catch(err){host.querySelector("#ania-plan-message").innerHTML='<p role="status" style="color:#a33b35;font-size:12px">'+esc(err.message||"No se pudo retirar la unidad.")+'</p>';}
+  finally{state.busy=false;}
  }
  async function savePlan(e){
   e.preventDefault();if(state.busy)return;state.busy=true;
