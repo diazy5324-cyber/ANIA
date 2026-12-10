@@ -13,7 +13,7 @@
   cobertura:{title:"Cobertura curricular",sub:"Sigue el avance de unidades curriculares a partir de las planeaciones de clase completadas.",eyebrow:"Seguimiento pedagógico",intro:"Del plan de área al desarrollo de aula"},
   mejoramiento:{title:"Planes de mejoramiento",sub:"Define metas, estrategias y fechas de revisión para acompañar el progreso de cada estudiante.",eyebrow:"Acompañamiento académico",intro:"Acciones concretas para avanzar"},
   asistencia:{title:"Asistencia",sub:"Registra y consulta la asistencia por sesión, grupo y asignatura.",eyebrow:"Seguimiento de aula",intro:"Acompañamiento y permanencia escolar"},
-  evaluacion:{title:"Evaluación y resultados",sub:"Diseña instrumentos y analiza el aprendizaje con trazabilidad.",eyebrow:"Dominio evaluativo",intro:"Evaluar para orientar el aprendizaje"},
+  evaluacion:{title:"Centro integral de evaluación",sub:"Organiza diagnósticos, evaluaciones por periodo, talleres, recuperaciones y resultados.",eyebrow:"Dominio evaluativo",intro:"Evaluar para orientar el aprendizaje"},
   competencias:{title:"Rúbricas y evaluación por competencias",sub:"Define competencias, criterios, niveles de desempeño y evidencias de aprendizaje.",eyebrow:"Evaluación formativa",intro:"Valorar el aprendizaje con criterios observables"},
   preguntas:{title:"Banco de preguntas",sub:"Construye y organiza preguntas por asignatura, grupo y asignación docente.",eyebrow:"Evaluación y medición",intro:"Preguntas con trazabilidad pedagógica"},
   simulacros:{title:"Simulacros",sub:"Construye pruebas a partir de preguntas publicadas y configura su disponibilidad.",eyebrow:"Evaluación aplicada",intro:"Instrumentos listos para la práctica evaluativa"},
