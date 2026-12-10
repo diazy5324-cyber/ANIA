@@ -5,7 +5,7 @@
  const host=document.getElementById("ania-workspace");
  if(!host)return;
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- const state={institutionId:null,links:[],students:[],guardians:[],groups:[],years:[],enrollments:[],busy:false};
+ const state={institutionId:null,links:[],students:[],guardians:[],groups:[],years:[],enrollments:[],results:[],busy:false};
  const roles=()=>window.ANIA_AUTH_CONTEXT?.roles||[];
  const manage=()=>roles().some(r=>["institution_admin","administrative_staff","platform_admin"].includes(r));
  const guardian=()=>roles().includes("guardian");
@@ -30,6 +30,11 @@
   ]);
   for(const r of [links,students,enrollments,groups,years])if(r.error)throw r.error;
   state.links=links.data||[];state.students=students.data||[];state.enrollments=enrollments.data||[];state.groups=groups.data||[];state.years=years.data||[];
+  state.results=[];
+  if(guardian()){
+   const rr=await db.rpc("ania_guardian_results",{p_institution_id:iid});
+   if(rr.error)throw rr.error;state.results=rr.data||[];
+  }
   state.guardians=[];
   if(manage()){
    const m=await db.from("ania_memberships").select("id,user_id,ania_role_assignments(role_key,active)").eq("institution_id",iid).eq("membership_status","active");
@@ -70,6 +75,7 @@
     '</article>';
    }).join(""):'<p style="color:#68798a;font-size:13px">No hay vínculos disponibles.</p>')+'</div>'+
    (guardian()?'<h3 style="margin:22px 0 10px">Matrícula activa</h3><div style="display:grid;gap:8px">'+state.enrollments.map(e=>'<article style="border:1px solid #e4eaf0;border-radius:8px;padding:10px"><strong>'+esc(childName(e.student_id))+'</strong><div style="font-size:11px;color:#68798a">'+esc(yearName(e.academic_year_id))+' · '+esc(groupName(e.academic_group_id))+'</div></article>').join("")+'</div>':'')+
+   +(guardian()?'<h3 style="margin:22px 0 10px">Resultados académicos</h3><div style="display:grid;gap:8px">'+(state.results.length?state.results.map(r=>'<article style="border:1px solid #e4eaf0;border-radius:8px;padding:11px"><div style="display:flex;justify-content:space-between;gap:10px"><strong>'+esc(childName(r.student_id))+'</strong><span class="status">'+Number(r.score).toFixed(2)+' / '+Number(r.max_score).toFixed(2)+'</span></div><div style="font-size:12px;margin-top:4px">'+esc(r.assessment_title)+'</div><div style="font-size:11px;color:#68798a">'+esc(r.subject_name)+' · '+esc(r.period_name)+'</div>'+(r.feedback?'<p style="font-size:12px;margin:8px 0 0;color:#53697b">Retroalimentación: '+esc(r.feedback)+'</p>':'')+'</article>').join(""):'<p style="font-size:12px;color:#68798a">Aún no hay calificaciones publicadas para los estudiantes vinculados.</p>')+'</div>':'')+ 
    '</section><p class="notice">El acceso familiar se limita a vínculos activos creados por personal autorizado. Los documentos de identidad y demás datos sensibles no se muestran en este módulo.</p>';
   host.querySelector("#ania-guardian-institution")?.addEventListener("change",e=>{if(e.target.value){window.ANIA_CORE.context.select(e.target.value);draw();}});
   host.querySelector("#ania-guardian-form")?.addEventListener("submit",createLink);
