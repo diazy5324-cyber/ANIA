@@ -246,6 +246,49 @@ export type Database = {
           },
         ]
       }
+      ania_announcement_messages: {
+        Row: {
+          announcement_id: string
+          body: string
+          created_at: string
+          id: string
+          institution_id: string
+          sender_user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          announcement_id: string
+          body: string
+          created_at?: string
+          id?: string
+          institution_id: string
+          sender_user_id?: string
+        }
+        Update: {
+          announcement_id?: string
+          body?: string
+          created_at?: string
+          id?: string
+          institution_id?: string
+          sender_user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ania_announcement_messages_announcement_id_fkey"
+            columns: ["announcement_id"]
+            isOneToOne: false
+            referencedRelation: "ania_announcements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ania_announcement_messages_institution_id_fkey"
+            columns: ["institution_id"]
+            isOneToOne: false
+            referencedRelation: "ania_institutions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ania_announcement_reads: {
         Row: {
           announcement_id: string
