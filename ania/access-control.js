@@ -17,6 +17,7 @@
     vinculos: ["platform_admin", "institution_admin", "administrative_staff"],
     "mi-espacio": ["student"],
     recursos: ["platform_admin", "institution_admin", "academic_coordinator", "teacher", "student"],
+    actividades: ["platform_admin", "institution_admin", "academic_coordinator", "teacher", "student"],
     informes: ["platform_admin", "institution_admin", "academic_coordinator", "teacher"]
   };
   let auth = { user: null, roles: [], ready: false, error: null };
