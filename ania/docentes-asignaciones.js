@@ -1,53 +1,147 @@
-/* ANIA · docentes y asignaciones
-   Prototipo local: no crea usuarios ni guarda datos académicos oficiales. */
+/* ANIA · docentes y asignaciones académicas conectadas a Supabase.
+ * No crea usuarios: las cuentas docentes ingresan por invitación verificada.
+ * Las escrituras se vuelven a validar en PostgreSQL mediante RLS y FK compuestas.
+ */
 (() => {
- const host=document.getElementById("ania-workspace"); if(!host)return;
- const state={tab:"docentes",teachers:[{name:"Docente de ejemplo",subject:"Matemáticas",status:"Pendiente de vinculación"}],assignments:[{teacher:"Docente de ejemplo",subject:"Matemáticas",group:"6-A",hours:"4"}]};
- const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- const tabs=[["docentes","Directorio docente"],["asignaciones","Asignaciones"],["carga","Carga académica"]];
- function draw(){
-  const isTeachers=state.tab==="docentes";
-  const rows=isTeachers?state.teachers:state.assignments;
-  host.innerHTML=`
-   <div class="sectionhead" style="margin-top:25px"><h3>Docentes y asignaciones</h3><span>Gestión del equipo pedagógico</span></div>
-   <section class="panel" style="padding:20px">
-    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px">
-     ${tabs.map(t=>`<button type="button" data-tab="${t[0]}" style="border:1px solid ${state.tab===t[0]?"#245b88":"#e4eaf0"};background:${state.tab===t[0]?"#eaf3f8":"#fff"};color:#29465f;border-radius:9px;padding:9px 13px;cursor:pointer;font-size:12px;font-weight:700">${t[1]}</button>`).join("")}
-    </div>
-    <div class="eyebrow">${isTeachers?"Equipo docente":state.tab==="asignaciones"?"Distribución pedagógica":"Resumen de horas"}</div>
-    <h3 style="margin:5px 0 15px;font-size:20px">${isTeachers?"Directorio de docentes":state.tab==="asignaciones"?"Asignar áreas y grupos":"Carga académica por docente"}</h3>
-    <form id="ania-teacher-form" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end">
-     ${isTeachers?`
-      <label style="font-size:11px;color:#53697b">Nombre del docente<input name="name" required maxlength="90" placeholder="Nombre para el borrador" style="display:block;width:100%;margin-top:5px;padding:10px;border:1px solid #dce5ec;border-radius:8px"></label>
-      <label style="font-size:11px;color:#53697b">Área principal<input name="subject" required maxlength="80" placeholder="Ej. Ciencias naturales" style="display:block;width:100%;margin-top:5px;padding:10px;border:1px solid #dce5ec;border-radius:8px"></label>
-     `: `
-      <label style="font-size:11px;color:#53697b">Docente<input name="teacher" required maxlength="90" placeholder="Docente del borrador" style="display:block;width:100%;margin-top:5px;padding:10px;border:1px solid #dce5ec;border-radius:8px"></label>
-      <label style="font-size:11px;color:#53697b">Área o asignatura<input name="subject" required maxlength="80" placeholder="Ej. Matemáticas" style="display:block;width:100%;margin-top:5px;padding:10px;border:1px solid #dce5ec;border-radius:8px"></label>
-      <label style="font-size:11px;color:#53697b">Grupo<input name="group" required maxlength="20" placeholder="Ej. 7-B" style="display:block;width:100%;margin-top:5px;padding:10px;border:1px solid #dce5ec;border-radius:8px"></label>
-      <label style="font-size:11px;color:#53697b">Horas semanales<input name="hours" type="number" min="1" max="40" required placeholder="4" style="display:block;width:100%;margin-top:5px;padding:10px;border:1px solid #dce5ec;border-radius:8px"></label>
-     `}
-     <button type="submit" style="grid-column:1/-1;border:0;border-radius:8px;background:#153a5b;color:#fff;padding:11px 15px;font-weight:700;cursor:pointer">Añadir al borrador</button>
-    </form>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin:22px 0 9px"><strong style="font-size:13px">${isTeachers?"Docentes de ejemplo y borradores":state.tab==="asignaciones"?"Asignaciones de ejemplo y borradores":"Detalle de carga por asignación"}</strong><span style="font-size:11px;color:#68798a">${rows.length} registros</span></div>
-    <div style="display:grid;gap:8px">
-     ${rows.map((r,i)=>`<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #e4eaf0;border-radius:10px;padding:12px 14px"><div><strong style="font-size:13px">${esc(isTeachers?r.name:r.teacher)}</strong><div style="font-size:11px;color:#68798a;margin-top:2px">${esc(isTeachers?r.subject:`${r.subject} · Grupo ${r.group} · ${r.hours} horas/semana`)}</div>${isTeachers?`<span class="status">${esc(r.status)}</span>`:""}</div><button type="button" data-remove="${i}" style="border:1px solid #e4eaf0;background:#fff;color:#8b5360;border-radius:7px;padding:6px 9px;cursor:pointer;font-size:11px">Quitar</button></div>`).join("")}
-    </div>
-   </section>
-   <div class="notice"><strong>Seguridad:</strong> vincular una cuenta real requerirá invitación verificada, membresía institucional activa y aceptación del docente. La asignación oficial deberá comprobar que el grupo, la institución y la carga pertenecen al mismo ámbito autorizado. Estos borradores no se guardan.</div>
-   <div class="sectionhead"><h3>Controles que tendrá la versión operativa</h3><span>Antes de activar datos reales</span></div>
-   <div class="modules">
-    <article class="module"><div class="moduleicon">✓</div><div><h4>Invitación verificada</h4><p>El docente acepta su vinculación desde un correo verificado.</p></div></article>
-    <article class="module"><div class="moduleicon">⌖</div><div><h4>Asignación por institución</h4><p>Solo se asignan grupos y materias de la institución autorizada.</p></div></article>
-    <article class="module"><div class="moduleicon">◷</div><div><h4>Control de carga</h4><p>Validación de horas, cruces y duplicados antes de publicar.</p></div></article>
-   </div>`;
-  host.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{state.tab=b.dataset.tab;draw();}));
-  host.querySelector("#ania-teacher-form").addEventListener("submit",e=>{
-   e.preventDefault();const f=new FormData(e.currentTarget);
-   if(isTeachers)state.teachers.push({name:String(f.get("name")).trim(),subject:String(f.get("subject")).trim(),status:"Borrador local"});
-   else state.assignments.push({teacher:String(f.get("teacher")).trim(),subject:String(f.get("subject")).trim(),group:String(f.get("group")).trim(),hours:String(f.get("hours"))});
-   draw();
-  });
-  host.querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>{rows.splice(Number(b.dataset.remove),1);draw();}));
- }
- window.addEventListener("ania:view",e=>{if(e.detail?.view==="docentes")draw();});
+  const host=document.getElementById("ania-workspace");
+  if(!host)return;
+  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const state={tab:"asignaciones",busy:false,loaded:false,assignments:[],teachers:[],groups:[],subjects:[],profiles:{},memberships:[],institutionId:null};
+  const canManage=()=>{
+    const c=window.ANIA_AUTH_CONTEXT;
+    return Boolean(c?.user && (c.globalRoles||[]).includes("platform_admin") ||
+      (c?.roles||[]).some(r=>["institution_admin","academic_coordinator"].includes(r)));
+  };
+  const statusLabel=s=>({active:"Activa",paused:"En pausa",ended:"Finalizada"}[s]||s);
+  const msg=(text,bad=false)=>'<p role="status" style="margin:12px 0;color:'+(bad?"#a33b35":"#53697b")+';font-size:12px">'+esc(text)+'</p>';
+  async function load(){
+    const db=window.ANIA_SUPABASE,ctx=window.ANIA_AUTH_CONTEXT,snap=window.ANIA_CORE?.context.getSnapshot();
+    if(!db||!ctx?.user||!snap?.activeInstitutionId) throw new Error("Inicia sesión y selecciona una institución activa.");
+    state.institutionId=snap.activeInstitutionId;
+    const iid=state.institutionId;
+    const [members,groups,subjects,assignments]=await Promise.all([
+      db.from("ania_memberships").select("id,user_id,membership_status,ania_role_assignments(role_key,active)").eq("institution_id",iid).eq("membership_status","active"),
+      db.from("ania_academic_groups").select("id,name,grade_level_id,academic_year_id").eq("institution_id",iid).eq("status","active").order("name"),
+      db.from("ania_subjects").select("id,name,area_name,weekly_hours").eq("institution_id",iid).eq("status","active").order("name"),
+      db.from("ania_teacher_assignments").select("id,teacher_membership_id,academic_group_id,subject_id,weekly_hours,effective_from,effective_to,assignment_status,notes,created_at").eq("institution_id",iid).order("created_at",{ascending:false})
+    ]);
+    for(const r of [members,groups,subjects,assignments]) if(r.error) throw r.error;
+    state.memberships=members.data||[];
+    state.teachers=state.memberships.filter(m=>(m.ania_role_assignments||[]).some(r=>r.role_key==="teacher"&&r.active));
+    state.groups=groups.data||[];
+    state.subjects=subjects.data||[];
+    state.assignments=assignments.data||[];
+    const ids=[...new Set(state.memberships.map(m=>m.user_id))];
+    state.profiles={};
+    if(ids.length){
+      const p=await db.from("ania_profiles").select("user_id,full_name,phone").in("user_id",ids);
+      if(p.error) throw p.error;
+      for(const row of p.data||[]) state.profiles[row.user_id]=row;
+    }
+    state.loaded=true;
+  }
+  const person=m=>state.profiles[m.user_id]?.full_name||"Docente sin nombre registrado";
+  const teacherName=id=>{const m=state.memberships.find(x=>x.id===id);return m?person(m):"Membresía no disponible";};
+  const groupName=id=>state.groups.find(x=>x.id===id)?.name||"Grupo";
+  const subjectName=id=>state.subjects.find(x=>x.id===id)?.name||"Asignatura";
+  function picker(){
+    const s=window.ANIA_CORE?.context.getSnapshot();
+    const options=[...(s?.memberships||[]).map(m=>({id:m.institution_id,name:m.ania_institutions?.display_name||m.ania_institutions?.legal_name||"Institución"}))];
+    if(s?.isPlatformAdmin)for(const x of s.institutions||[])if(!options.some(o=>o.id===x.id))options.push({id:x.id,name:x.display_name||x.legal_name||"Institución"});
+    return '<label style="display:grid;gap:6px;max-width:500px;font-size:12px;color:#53697b">Institución activa<select id="ania-assignment-institution" style="padding:10px;border:1px solid #dce5ec;border-radius:8px"><option value="">Selecciona…</option>'+options.map(o=>'<option value="'+esc(o.id)+'" '+(o.id===s?.activeInstitutionId?"selected":"")+'>'+esc(o.name)+'</option>').join("")+'</select></label>';
+  }
+  function render(){
+    const manageable=canManage();
+    const rows=state.assignments;
+    host.innerHTML=`
+      <div class="sectionhead" style="margin-top:25px"><h3>Docentes y asignaciones</h3><span>Registros institucionales conectados</span></div>
+      <section class="panel" style="padding:20px">
+        ${picker()}
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:18px 0">
+          <button type="button" data-tab="asignaciones" class="ania-tab">Asignaciones</button>
+          <button type="button" data-tab="docentes" class="ania-tab">Directorio docente</button>
+          <button type="button" data-tab="carga" class="ania-tab">Carga académica</button>
+        </div>
+        <div id="ania-assignment-feedback"></div>
+        ${state.tab==="asignaciones"?`
+          <h3 style="margin:4px 0 8px">Asignar docente a grupo y asignatura</h3>
+          ${manageable?`
+          <form id="ania-assignment-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;align-items:end">
+            <label class="ania-field">Docente<select name="teacher_membership_id" required><option value="">Selecciona docente</option>${state.teachers.map(m=>'<option value="'+m.id+'">'+esc(person(m))+'</option>').join("")}</select></label>
+            <label class="ania-field">Grupo<select name="academic_group_id" required><option value="">Selecciona grupo</option>${state.groups.map(g=>'<option value="'+g.id+'">'+esc(g.name)+'</option>').join("")}</select></label>
+            <label class="ania-field">Asignatura<select name="subject_id" required><option value="">Selecciona asignatura</option>${state.subjects.map(s=>'<option value="'+s.id+'">'+esc(s.name)+'</option>').join("")}</select></label>
+            <label class="ania-field">Horas semanales<input name="weekly_hours" type="number" min="0.5" max="60" step="0.5" required></label>
+            <label class="ania-field">Desde<input name="effective_from" type="date"></label>
+            <label class="ania-field">Hasta<input name="effective_to" type="date"></label>
+            <label class="ania-field" style="grid-column:1/-1">Observaciones<input name="notes" maxlength="500" placeholder="Opcional"></label>
+            <button type="submit" style="border:0;border-radius:8px;background:#153a5b;color:white;padding:11px 15px;font-weight:700;cursor:pointer">Guardar asignación</button>
+          </form>`:'<p class="notice">Tu perfil tiene acceso de consulta. Para asignar docentes solicita el permiso correspondiente.</p>'}
+          <div style="display:flex;justify-content:space-between;align-items:center;margin:22px 0 10px"><strong>Asignaciones registradas</strong><span style="font-size:11px;color:#68798a">${rows.length} registros</span></div>
+          <div style="display:grid;gap:8px">
+          ${rows.length?rows.map(a=>`
+            <article style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid #e4eaf0;border-radius:10px;padding:12px">
+              <div><strong>${esc(teacherName(a.teacher_membership_id))}</strong><div style="font-size:12px;color:#68798a">${esc(subjectName(a.subject_id))} · Grupo ${esc(groupName(a.academic_group_id))} · ${esc(a.weekly_hours)} h/semana</div><small style="color:#68798a">${esc(statusLabel(a.assignment_status))}${a.effective_from?" · Desde "+esc(a.effective_from):""}${a.effective_to?" · Hasta "+esc(a.effective_to):""}</small></div>
+              ${manageable&&a.assignment_status==="active"?'<button type="button" data-end="'+a.id+'" style="border:1px solid #e4eaf0;background:#fff;border-radius:8px;padding:7px 10px;cursor:pointer">Finalizar</button>':""}
+            </article>`).join(""):'<p style="color:#68798a;font-size:13px">Todavía no hay asignaciones para esta institución.</p>'}
+          </div>
+        `:state.tab==="docentes"?`
+          <h3 style="margin:4px 0 12px">Docentes vinculados</h3>
+          ${state.teachers.length?'<div style="display:grid;gap:8px">'+state.teachers.map(m=>'<article style="border:1px solid #e4eaf0;border-radius:10px;padding:12px"><strong>'+esc(person(m))+'</strong><div style="font-size:12px;color:#68798a">Membresía activa · Cuenta institucional vinculada</div></article>').join("")+'</div>':'<p style="color:#68798a;font-size:13px">No hay docentes activos vinculados a esta institución. Las cuentas se incorporan mediante invitación verificada.</p>'}
+          <p class="notice">No se crean docentes ficticios. El directorio presenta únicamente membresías activas con rol docente.</p>
+        `: `
+          <h3 style="margin:4px 0 12px">Resumen de carga académica</h3>
+          ${state.teachers.length?state.teachers.map(m=>{const list=rows.filter(a=>a.teacher_membership_id===m.id&&a.assignment_status==="active");const hours=list.reduce((n,a)=>n+Number(a.weekly_hours),0);return '<article style="border:1px solid #e4eaf0;border-radius:10px;padding:12px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;gap:10px"><strong>'+esc(person(m))+'</strong><strong>'+hours.toFixed(1)+' h/semana</strong></div><small style="color:#68798a">'+list.length+' asignaciones activas</small></article>';}).join(""):'<p style="color:#68798a;font-size:13px">No hay docentes activos vinculados.</p>'}
+        `}
+      </section>
+      <p class="notice">Los datos provienen de Supabase. PostgreSQL valida que el docente, el grupo y la asignatura pertenezcan a la misma institución; las cuentas deben haber aceptado una invitación antes de recibir asignaciones.</p>`;
+    host.querySelectorAll("[data-tab]").forEach(b=>{b.classList.toggle("active",b.dataset.tab===state.tab);b.addEventListener("click",()=>{state.tab=b.dataset.tab;render();});});
+    host.querySelector("#ania-assignment-institution")?.addEventListener("change",e=>{if(e.target.value){window.ANIA_CORE.context.select(e.target.value);state.loaded=false;draw();}});
+    host.querySelector("#ania-assignment-form")?.addEventListener("submit",save);
+    host.querySelectorAll("[data-end]").forEach(b=>b.addEventListener("click",()=>endAssignment(b.dataset.end)));
+  }
+  async function save(e){
+    e.preventDefault();if(state.busy)return;state.busy=true;
+    const form=e.currentTarget,button=form.querySelector("button[type=submit]"),feedback=host.querySelector("#ania-assignment-feedback");
+    button.disabled=true;button.textContent="Guardando…";
+    try{
+      const fd=new FormData(form),payload={
+        institution_id:state.institutionId,
+        teacher_membership_id:String(fd.get("teacher_membership_id")),
+        academic_group_id:String(fd.get("academic_group_id")),
+        subject_id:String(fd.get("subject_id")),
+        weekly_hours:Number(fd.get("weekly_hours")),
+        effective_from:String(fd.get("effective_from")||"")||null,
+        effective_to:String(fd.get("effective_to")||"")||null,
+        notes:String(fd.get("notes")||"").trim()||null,
+        created_by:window.ANIA_AUTH_CONTEXT.user.id
+      };
+      const {error}=await window.ANIA_SUPABASE.from("ania_teacher_assignments").insert(payload);
+      if(error)throw error;
+      state.loaded=false;await load();state.tab="asignaciones";render();
+      host.querySelector("#ania-assignment-feedback").innerHTML=msg("Asignación guardada correctamente.");
+    }catch(error){feedback.innerHTML=msg(error.message||"No fue posible guardar la asignación.",true);}
+    finally{state.busy=false;if(button.isConnected){button.disabled=false;button.textContent="Guardar asignación";}}
+  }
+  async function endAssignment(id){
+    if(state.busy)return;state.busy=true;
+    try{
+      const {error}=await window.ANIA_SUPABASE.from("ania_teacher_assignments").update({assignment_status:"ended",effective_to:new Date().toISOString().slice(0,10)}).eq("id",id);
+      if(error)throw error;
+      state.loaded=false;await load();render();
+      host.querySelector("#ania-assignment-feedback").innerHTML=msg("La asignación fue finalizada.");
+    }catch(error){host.querySelector("#ania-assignment-feedback").innerHTML=msg(error.message||"No fue posible finalizar la asignación.",true);}
+    finally{state.busy=false;}
+  }
+  async function draw(){
+    const ctx=window.ANIA_AUTH_CONTEXT,snap=window.ANIA_CORE?.context.getSnapshot();
+    if(!ctx?.ready){host.innerHTML='<section class="panel" style="padding:20px">Validando sesión…</section>';return;}
+    if(!ctx.user){host.innerHTML='<section class="panel" style="padding:20px">Inicia sesión para consultar docentes y asignaciones.</section>';return;}
+    if(ctx.error){host.innerHTML='<div class="notice">No se pudo validar la autorización institucional. El módulo permanece bloqueado.</div>';return;}
+    if(!snap?.activeInstitutionId){host.innerHTML='<section class="panel" style="padding:20px"><h3>Selecciona una institución</h3>'+picker()+'</section>';host.querySelector("#ania-assignment-institution")?.addEventListener("change",e=>{if(e.target.value){window.ANIA_CORE.context.select(e.target.value);draw();}});return;}
+    try{await load();render();}catch(error){host.innerHTML='<div class="notice">No fue posible cargar el módulo: '+esc(error.message||"Error de conexión")+'</div>';}
+  }
+  window.addEventListener("ania:view",e=>{if(e.detail?.view==="docentes")draw();});
+  window.addEventListener("ania:authorization",()=>{state.loaded=false;if(document.querySelector('.navitem.active[data-view="docentes"]'))draw();});
+  window.addEventListener("ania:core:institution-context",()=>{state.loaded=false;if(document.querySelector('.navitem.active[data-view="docentes"]'))draw();});
+  if(document.querySelector('.navitem.active[data-view="docentes"]'))draw();
 })();
