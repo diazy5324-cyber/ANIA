@@ -44,6 +44,7 @@
   actividades:{title:"Actividades y entregas",sub:"Asigna tareas, talleres y proyectos; recibe y califica entregas.",eyebrow:"Aula y aprendizaje",intro:"Actividades que conectan enseñanza y práctica"},
   recursos:{title:"Recursos de aprendizaje",sub:"Organiza materiales, guías y recursos para enseñar y aprender.",eyebrow:"Enseñanza y aprendizaje",intro:"Recursos disponibles para aprender y enseñar"},
   laboratorios:{title:"Laboratorios virtuales",sub:"Realiza prácticas interactivas por grado con instrumentos, materiales, procedimientos y mediciones simuladas.",eyebrow:"Ciencia experimental y tecnología",intro:"Experimentar, observar y aprender en un laboratorio virtual"},
+  "aula-ingles":{title:"Aula virtual de inglés",sub:"Conecta docentes y hasta 50 estudiantes en clases de inglés en directo con audio, video, escucha y pronunciación.",eyebrow:"English live classroom",intro:"Escuchar, hablar y aprender inglés en tiempo real"},
   informes:{title:"Informes académicos",sub:"Consulta indicadores autorizados de aprendizaje, asistencia y seguimiento.",eyebrow:"Analítica educativa",intro:"Información clara para orientar el aprendizaje"},
   alertas:{title:"Alertas tempranas",sub:"Identifica señales agregadas de asistencia y desempeño para orientar el acompañamiento escolar.",eyebrow:"Prevención y acompañamiento",intro:"Señales pedagógicas para actuar a tiempo"}
  };
@@ -61,6 +62,7 @@
   estructura:{label:"Organización académica",links:[["Gestión académica","academico"],["Docentes","docentes"],["Horarios","horarios"],["Calendario","calendario"]]},
   horarios:{label:"Organización de jornadas",links:[["Estructura","estructura"],["Docentes","docentes"],["Planeación","planeacion"],["Clases virtuales","clases-virtuales"]]},
   "clases-virtuales":{label:"Aula conectada",links:[["Planeación","planeacion"],["Horarios","horarios"],["Actividades","actividades"],["Recursos","recursos"]]},
+  "aula-ingles":{label:"Idiomas y comunicación",links:[["Clases virtuales","clases-virtuales"],["Planeación","planeacion"],["Actividades","actividades"],["Recursos","recursos"]]},
   cobertura:{label:"Seguimiento curricular",links:[["Planes de área","academico"],["Planeación","planeacion"],["Acompañamiento","acompanamiento-docente"],["Informes","informes"]]},
   "acompanamiento-docente":{label:"Desarrollo profesional",links:[["Docentes","docentes"],["Planeación","planeacion"],["Cobertura","cobertura"],["Planes de área","academico"]]},
   mejoramiento:{label:"Acompañamiento académico",links:[["Estudiantes","estudiantes"],["Tutorías","tutorias"],["Seguimiento","seguimiento"],["Progreso","progreso"]]},
