@@ -66,3 +66,37 @@ begin
 end; $$;
 create trigger ania_assessment_question_points_validate before insert or update of points,assessment_id,institution_id
  on public.ania_assessment_questions for each row execute function private.validate_ania_assessment_question_points();
+
+-- Atomic, permission-checked batch composition for guided question selection.
+create or replace function public.ania_compose_assessment_questions(
+ p_institution_id uuid,
+ p_assessment_id uuid,
+ p_questions jsonb
+) returns integer
+language plpgsql security invoker set search_path=''
+as $$
+declare v_assessment public.ania_assessments%rowtype; v_count integer; v_total numeric; v_existing numeric; v_start integer;
+begin
+ if auth.uid() is null then raise exception 'Debes iniciar sesión.'; end if;
+ if jsonb_typeof(p_questions) is distinct from 'array' then raise exception 'La propuesta de preguntas no es válida.'; end if;
+ v_count:=jsonb_array_length(p_questions);
+ if v_count<1 or v_count>50 then raise exception 'La propuesta debe contener entre 1 y 50 preguntas.'; end if;
+ select * into v_assessment from public.ania_assessments a
+ where a.id=p_assessment_id and a.institution_id=p_institution_id and a.assessment_status='draft';
+ if not found then raise exception 'La evaluación no existe o ya no está en borrador.'; end if;
+ if not private.has_assignment_permission(v_assessment.institution_id,'evaluations.manage.assigned',v_assessment.academic_group_id,v_assessment.subject_id,v_assessment.assignment_id) then raise exception 'No tienes permiso para editar esta evaluación.'; end if;
+ if exists(select 1 from jsonb_array_elements(p_questions) x where coalesce(x->>'question_id','') !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' or coalesce((x->>'points')::numeric,0)<=0) then raise exception 'Cada pregunta debe tener un identificador y un puntaje positivo.'; end if;
+ if (select count(distinct x->>'question_id') from jsonb_array_elements(p_questions) x)<>v_count then raise exception 'La propuesta contiene preguntas repetidas.'; end if;
+ if exists(select 1 from jsonb_array_elements(p_questions) x where exists(select 1 from public.ania_assessment_questions aq where aq.assessment_id=p_assessment_id and aq.question_id=(x->>'question_id')::uuid)) then raise exception 'La propuesta incluye preguntas que ya están en la evaluación.'; end if;
+ if exists(select 1 from jsonb_array_elements(p_questions) x where not exists(select 1 from public.ania_questions q join public.ania_question_banks b on b.id=q.bank_id where q.id=(x->>'question_id')::uuid and q.institution_id=p_institution_id and b.institution_id=p_institution_id and q.assignment_id=v_assessment.assignment_id and b.assignment_id=v_assessment.assignment_id and q.question_status='published' and b.bank_status='published')) then raise exception 'Todas las preguntas deben estar publicadas y pertenecer a la misma asignación.'; end if;
+ select coalesce(sum(aq.points),0) into v_existing from public.ania_assessment_questions aq where aq.assessment_id=p_assessment_id and aq.institution_id=p_institution_id;
+ select coalesce(sum((x->>'points')::numeric),0) into v_total from jsonb_array_elements(p_questions) x;
+ if v_existing+v_total>v_assessment.max_score then raise exception 'La suma de puntos supera el máximo de la evaluación.'; end if;
+ select coalesce(max(aq.position),0) into v_start from public.ania_assessment_questions aq where aq.assessment_id=p_assessment_id and aq.institution_id=p_institution_id;
+ insert into public.ania_assessment_questions(institution_id,assessment_id,question_id,position,points,created_by)
+ select p_institution_id,p_assessment_id,(x->>'question_id')::uuid,v_start+ord::integer,(x->>'points')::numeric,(select auth.uid())
+ from jsonb_array_elements(p_questions) with ordinality as items(x,ord);
+ return v_count;
+end; $$;
+revoke all on function public.ania_compose_assessment_questions(uuid,uuid,jsonb) from public,anon;
+grant execute on function public.ania_compose_assessment_questions(uuid,uuid,jsonb) to authenticated;
