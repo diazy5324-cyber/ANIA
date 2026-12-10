@@ -22,7 +22,7 @@ panel.innerHTML = `
     <label style="display:grid;gap:5px;font-size:12px;color:#53697b">Contraseña
       <input id="ania-password" type="password" autocomplete="current-password" required placeholder="Tu contraseña" style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit">
     </label>
-    <button id="ania-login" type="submit" style="padding:11px 16px;border:0;border-radius:9px;background:#153a5b;color:white;font-weight:700;cursor:pointer">Iniciar sesión</button>
+    <button id="ania-login" type="submit" style="padding:11px 16px;border:0;border-radius:9px;background:#153a5b;color:white;font-weight:700;cursor:pointer">Iniciar sesión</button>\n    <button id="ania-signup" type="button" style="padding:11px 16px;border:1px solid #cbd9e4;border-radius:9px;background:#fff;color:#245b88;font-weight:700;cursor:pointer">Crear cuenta</button>
     <button id="ania-reset" type="button" style="padding:11px 12px;border:1px solid #dce5ec;border-radius:9px;background:white;color:#245b88;cursor:pointer">Recuperar contraseña</button>
     <button id="ania-logout" type="button" hidden style="padding:11px 12px;border:1px solid #dce5ec;border-radius:9px;background:white;color:#245b88;cursor:pointer">Cerrar sesión</button>
   </form>
@@ -37,7 +37,7 @@ const message = panel.querySelector("#ania-auth-message");
 const form = panel.querySelector("#ania-login-form");
 const email = panel.querySelector("#ania-email");
 const password = panel.querySelector("#ania-password");
-const login = panel.querySelector("#ania-login");
+const login = panel.querySelector("#ania-login");\nconst signup = panel.querySelector("#ania-signup");
 const reset = panel.querySelector("#ania-reset");
 const logout = panel.querySelector("#ania-logout");
 
@@ -127,6 +127,30 @@ if (!configured) {
     } catch (_error) {
       say("No se pudo iniciar sesión. Verifica el correo y la contraseña o solicita ayuda al administrador.", true);
     } finally { login.disabled = false; }
+  });
+  signup.addEventListener("click", async () => {
+    const address = email.value.trim();
+    const secret = password.value;
+    if (!address || !secret) { say("Escribe tu correo y una contraseña para crear la cuenta.", true); (!address ? email : password).focus(); return; }
+    if (secret.length < 8) { say("La contraseña debe tener al menos 8 caracteres.", true); password.focus(); return; }
+    signup.disabled = true;
+    say("Creando cuenta y enviando verificación de correo…");
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email: address,
+        password: secret,
+        options: { emailRedirectTo: window.location.origin + window.location.pathname }
+      });
+      if (error) throw error;
+      password.value = "";
+      if (data.session) {
+        say("Cuenta creada. La autorización institucional sigue pendiente; ningún rol se asigna automáticamente.");
+      } else {
+        say("Solicitud recibida. Revisa tu correo y confirma la dirección para completar el registro. La cuenta queda pendiente y sin permisos institucionales.");
+      }
+    } catch (_error) {
+      say("No fue posible crear la cuenta. Verifica el correo o intenta más tarde.", true);
+    } finally { signup.disabled = false; }
   });
   reset.addEventListener("click", async () => {
     const address = email.value.trim();
