@@ -12,14 +12,26 @@
   const db=window.ANIA_SUPABASE,ctx=window.ANIA_AUTH_CONTEXT,x=snap();
   if(!db||!ctx?.user||!x?.activeInstitutionId)throw new Error("Inicia sesión y selecciona una institución.");
   state.institutionId=x.activeInstitutionId;
-  let query=db.from("ania_lesson_plans").select("id,title,academic_year_id,academic_group_id,subject_id,assignment_id,teacher_membership_id,scheduled_on,lesson_status").eq("institution_id",state.institutionId).in("lesson_status",["planned","completed"]).order("scheduled_on",{ascending:false});
-  if(isTeacher()){const m=(x.memberships||[]).find(m=>m.institution_id===state.institutionId&&m.user_id===ctx.user.id);if(!m)throw new Error("No se encontró tu membresía activa.");query=query.eq("teacher_membership_id",m.id);}
-  const lr=await query;if(lr.error)throw lr.error;state.lessons=lr.data||[];
+  if(!navigator.onLine){
+   state.lessons=await window.ANIA_OFFLINE?.cacheGet(ctx.user.id,"attendance:lessons:"+state.institutionId)||[];
+   if(!state.lessons.length)throw new Error("No hay clases guardadas en este dispositivo. Conéctate y abre el módulo antes de trabajar sin internet.");
+  }else{
+   let query=db.from("ania_lesson_plans").select("id,title,academic_year_id,academic_group_id,subject_id,assignment_id,teacher_membership_id,scheduled_on,lesson_status").eq("institution_id",state.institutionId).in("lesson_status",["planned","completed"]).order("scheduled_on",{ascending:false});
+   if(isTeacher()){const m=(x.memberships||[]).find(m=>m.institution_id===state.institutionId&&m.user_id===ctx.user.id);if(!m)throw new Error("No se encontró tu membresía activa.");query=query.eq("teacher_membership_id",m.id);}
+   const lr=await query;if(lr.error)throw lr.error;state.lessons=lr.data||[];
+   try{await window.ANIA_OFFLINE?.cachePut(ctx.user.id,"attendance:lessons:"+state.institutionId,state.lessons);}catch(cacheError){console.warn("ANIA: no se pudo guardar la lista de clases",cacheError);}
+  }
   if(state.selected&&!state.lessons.some(l=>l.id===state.selected))state.selected=null;
   if(state.selected)await loadRoster();
  }
  async function loadRoster(){
   const db=window.ANIA_SUPABASE,l=state.lessons.find(x=>x.id===state.selected);if(!l)return;
+  const owner=window.ANIA_AUTH_CONTEXT?.user?.id;
+  if(!navigator.onLine){
+   const cached=await window.ANIA_OFFLINE?.cacheGet(owner,"attendance:roster:"+state.institutionId+":"+l.id);
+   if(!cached)throw new Error("No hay una lista de estudiantes guardada para esta clase. Conéctate para cargarla primero.");
+   state.enrollments=cached.enrollments||[];state.students=cached.students||[];state.records=cached.records||[];return;
+  }
   const [er,sr,ar]=await Promise.all([
    db.from("ania_enrollments").select("id,student_id,enrollment_status").eq("institution_id",state.institutionId).eq("academic_group_id",l.academic_group_id).eq("academic_year_id",l.academic_year_id).eq("enrollment_status","active"),
    db.from("ania_students").select("id,first_names,last_names,student_code").eq("institution_id",state.institutionId).eq("student_status","active").order("last_names"),
@@ -27,6 +39,7 @@
   ]);
   for(const r of [er,sr,ar])if(r.error)throw r.error;
   state.enrollments=er.data||[];state.students=sr.data||[];state.records=ar.data||[];
+  try{await window.ANIA_OFFLINE?.cachePut(owner,"attendance:roster:"+state.institutionId+":"+l.id,{enrollments:state.enrollments,students:state.students,records:state.records});}catch(cacheError){console.warn("ANIA: no se pudo guardar la lista offline",cacheError);}
  }
  function render(){
   const l=state.lessons.find(x=>x.id===state.selected);
@@ -41,6 +54,19 @@
   try{
    const l=state.lessons.find(x=>x.id===state.selected),ctx=window.ANIA_AUTH_CONTEXT;if(!l)throw new Error("Selecciona una clase.");
    const rows=[...host.querySelectorAll("[data-enrollment]")],db=window.ANIA_SUPABASE;
+   if(!navigator.onLine){
+    const offline=window.ANIA_OFFLINE;if(!offline)throw new Error("El almacenamiento offline no está disponible.");
+    for(const row of rows){
+     const status=row.querySelector(".ania-att-status").value;if(!status)continue;
+     const enrollmentId=row.dataset.enrollment,arrival=row.querySelector(".ania-att-time").value||null;
+     const payload={institution_id:state.institutionId,lesson_plan_id:l.id,enrollment_id:enrollmentId,academic_group_id:l.academic_group_id,academic_year_id:l.academic_year_id,subject_id:l.subject_id,assignment_id:l.assignment_id,attendance_status:status,arrival_time:arrival,recorded_by:ctx.user.id};
+     await offline.enqueueAttendance(ctx.user.id,payload);
+     const existing=state.records.find(x=>x.enrollment_id===enrollmentId);
+     if(existing){existing.attendance_status=status;existing.arrival_time=arrival;}else state.records.push({enrollment_id:enrollmentId,attendance_status:status,arrival_time:arrival});
+    }
+    try{await offline.cachePut(ctx.user.id,"attendance:roster:"+state.institutionId+":"+l.id,{enrollments:state.enrollments,students:state.students,records:state.records});}catch(_){}
+    render();msg("Registros guardados cifrados en este dispositivo. Se sincronizarán y volverán a validar cuando regrese la conexión.");return;
+   }
    for(const row of rows){
     const status=row.querySelector(".ania-att-status").value;if(!status)continue;
     const enrollmentId=row.dataset.enrollment,arrival=row.querySelector(".ania-att-time").value||null;
@@ -53,6 +79,7 @@
  }
  async function draw(){
   const c=window.ANIA_AUTH_CONTEXT,x=snap();if(!c?.ready){host.innerHTML="Validando sesión…";return;}if(!c.user){host.innerHTML="Inicia sesión para registrar asistencia.";return;}
+  if(c.error){host.innerHTML='<div class="notice">'+esc(c.error)+'</div>';return;}
   if(!isTeacher()&&!canReview()){host.innerHTML='<div class="notice">Tu rol no tiene acceso a este módulo.</div>';return;}
   if(!x?.activeInstitutionId){host.innerHTML='<div class="notice">Selecciona una institución activa para continuar.</div>';return;}
   try{await load();render();}catch(e){host.innerHTML='<div class="notice">'+esc(e.message||"No se pudo cargar asistencia.")+'</div>';}
@@ -60,5 +87,6 @@
  window.addEventListener("ania:view",e=>{if(e.detail?.view==="asistencia")draw();});
  window.addEventListener("ania:authorization",()=>{if(document.querySelector('.navitem.active[data-view="asistencia"]'))draw();});
  window.addEventListener("ania:core:institution-context",()=>{if(document.querySelector('.navitem.active[data-view="asistencia"]'))draw();});
+ window.addEventListener("online",async()=>{const user=window.ANIA_AUTH_CONTEXT?.user;if(user&&window.ANIA_SUPABASE){try{const result=await window.ANIA_OFFLINE?.flushAttendance(window.ANIA_SUPABASE,user.id);if(document.querySelector('.navitem.active[data-view="asistencia"]')){await draw();if(result?.synced)msg("Se sincronizaron "+result.synced+" registro(s); pendientes: "+result.pending+".");}}catch(e){console.warn("ANIA: sincronización pendiente",e);}}});
  if(document.querySelector('.navitem.active[data-view="asistencia"]'))draw();
 })();
