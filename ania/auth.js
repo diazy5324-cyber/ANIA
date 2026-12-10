@@ -69,6 +69,7 @@ function setSession(session) {
     ? "Cuenta autenticada. Los módulos se habilitan según tu autorización institucional; sin conexión se utilizan datos locales cifrados y los cambios se revalidan al sincronizar."
     : "Inicia sesión con tu cuenta institucional. Los permisos se validan en el servidor.";
   login.hidden = signedIn;
+  signup.hidden = signedIn;
   reset.hidden = signedIn;
   resend.hidden = signedIn;
   logout.hidden = !signedIn;
@@ -193,6 +194,18 @@ if (!configured) {
   window.addEventListener("online", () => {
     const user = window.ANIA_AUTH_CONTEXT?.user;
     if (user) refreshAuthorization(user);
+  });
+
+  window.addEventListener("ania:authorization", event => {
+    const context = event.detail || {};
+    if (!context.user) return;
+    if (context.error) {
+      say(context.error, true);
+      return;
+    }
+    if (context.ready && !context.roles?.length && !context.globalRoles?.includes("platform_admin")) {
+      say("Tu cuenta está autenticada, pero aún no tiene una vinculación ni un rol institucional activo. Un administrador de ANIA debe invitarte y asignarte el perfil correspondiente. Por seguridad, crear una cuenta no concede permisos automáticamente.", true);
+    }
   });
 
   form.addEventListener("submit", async e => {
