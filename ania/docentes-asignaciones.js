@@ -9,8 +9,9 @@
   const state={tab:"asignaciones",busy:false,loaded:false,assignments:[],teachers:[],groups:[],subjects:[],profiles:{},memberships:[],institutionId:null};
   const canManage=()=>{
     const c=window.ANIA_AUTH_CONTEXT;
-    return Boolean(c?.user && (c.globalRoles||[]).includes("platform_admin") ||
-      (c?.roles||[]).some(r=>["institution_admin","academic_coordinator"].includes(r)));
+    return Boolean(c?.user && c.ready && !c.error &&
+      ((c.globalRoles||[]).includes("platform_admin") ||
+       (c.roles||[]).some(r=>["platform_admin","institution_admin","academic_coordinator"].includes(r))));
   };
   const statusLabel=s=>({active:"Activa",paused:"En pausa",ended:"Finalizada"}[s]||s);
   const msg=(text,bad=false)=>'<p role="status" style="margin:12px 0;color:'+(bad?"#a33b35":"#53697b")+';font-size:12px">'+esc(text)+'</p>';
