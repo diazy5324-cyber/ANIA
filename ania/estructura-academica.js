@@ -25,21 +25,20 @@
     subjects:{title:"Asignaturas",desc:"Áreas, asignaturas e intensidad horaria semanal.",fields:[["name","Nombre de la asignatura","text",true],["area_name","Área","text",false],["weekly_hours","Horas semanales","number",false]],columns:["name","area_name","weekly_hours","status"]}
   };
   async function getInstitution(){
-    const client=window.ANIA_SUPABASE, ctx=window.ANIA_AUTH_CONTEXT;
-    if(!client || !ctx?.user) return null;
-    isPlatformAdmin=(ctx.roles||[]).includes("platform_admin");
-    const {data:ms,error:me}=await client.from("ania_memberships")
-      .select("id,institution_id,ania_institutions(id,display_name,legal_name)")
-      .eq("user_id",ctx.user.id).eq("membership_status","active");
-    if(me) throw me;
-    memberships=ms||[];
-    if(memberships.length){institutionId=memberships[0].institution_id;institutionName=memberships[0].ania_institutions?.display_name||memberships[0].ania_institutions?.legal_name||"Institución";}
-    else if(isPlatformAdmin){
-      const {data:inst,error}=await client.from("ania_institutions").select("id,display_name,legal_name").order("display_name").limit(1).maybeSingle();
-      if(error) throw error;
-      institutionId=inst?.id||null;institutionName=inst?.display_name||inst?.legal_name||"";
-    } else {institutionId=null;institutionName="";}
+    const ctx=window.ANIA_AUTH_CONTEXT;
+    if(!window.ANIA_SUPABASE || !ctx?.user) return null;
+    const snap=window.ANIA_CORE?.context.getSnapshot();
+    memberships=snap?.memberships||ctx.memberships||[];
+    isPlatformAdmin=Boolean(snap?.isPlatformAdmin);
+    institutionId=snap?.activeInstitutionId||null;
+    institutionName=snap?.activeInstitutionName||"";
     return institutionId;
+  }
+  function institutionPicker(){
+    const snap=window.ANIA_CORE?.context.getSnapshot();
+    const options=[...(snap?.memberships||[]).map(m=>({id:m.institution_id,name:m.ania_institutions?.display_name||m.ania_institutions?.legal_name||"Institución"}))];
+    if(snap?.isPlatformAdmin) for(const i of snap.institutions||[]) if(!options.some(o=>o.id===i.id)) options.push({id:i.id,name:i.display_name||i.legal_name||"Institución"});
+    return '<section class="panel" style="padding:22px"><h3>Selecciona la institución activa</h3><p style="color:#68798a;font-size:13px">Elige el espacio institucional en el que vas a trabajar. El servidor volverá a validar tus permisos en cada operación.</p><label style="display:grid;gap:7px;max-width:520px">Institución<select id="ania-institution-context" style="padding:12px;border:1px solid #dce5ec;border-radius:9px"><option value="">Selecciona una institución…</option>'+options.map(o=>'<option value="'+esc(o.id)+'">'+esc(o.name)+'</option>').join('')+'</select></label></section>';
   }
   async function loadRows(){
     const client=window.ANIA_SUPABASE, spec=config[tab];
@@ -66,13 +65,20 @@
     if(ctx.error){host.innerHTML='<div class="notice">No se pudieron verificar tus permisos. El módulo permanece bloqueado.</div>';return;}
     try{
       if(!institutionId) await getInstitution();
-      if(!institutionId){host.innerHTML='<div class="panel" style="padding:20px"><h3>Institución pendiente de vinculación</h3><p>Tu cuenta no tiene una membresía activa ni hay una institución asignada al administrador de plataforma. No se mostrarán datos de ejemplo.</p></div>';return;}
+      if(!institutionId){
+        const snap=window.ANIA_CORE?.context.getSnapshot();
+        const available=(snap?.memberships?.length||0)+(snap?.isPlatformAdmin?(snap?.institutions?.length||0):0);
+        if(available){host.innerHTML=institutionPicker();host.querySelector("#ania-institution-context")?.addEventListener("change",e=>{if(!e.target.value)return;window.ANIA_CORE.context.select(e.target.value);draw();});}
+        else host.innerHTML='<div class="panel" style="padding:20px"><h3>Institución pendiente de vinculación</h3><p>Tu cuenta no tiene una membresía activa. No se mostrarán datos de ejemplo.</p></div>';
+        return;
+      }
       const rows=await loadRows();
       let years=[];
       if(tab==="periods"){const res=await window.ANIA_SUPABASE.from("ania_academic_years").select("id,name").eq("institution_id",institutionId);years=res.data||[];}
       const spec=config[tab], canWrite=roleCanWrite();
       host.innerHTML=`
         <div class="sectionhead" style="margin-top:25px"><h3>Estructura académica</h3><span>${esc(institutionName)}</span></div>
+        ${(window.ANIA_CORE?.context.getSnapshot()?.memberships?.length||0)>1 || isPlatformAdmin?institutionPicker():''}
         <section class="panel" style="padding:20px">
           <div class="ania-tabs">${tabs.map(t=>'<button type="button" data-tab="'+t[0]+'" aria-pressed="'+(tab===t[0])+'">'+t[1]+'</button>').join("")}</div>
           <div class="eyebrow">Datos institucionales · sincronizados</div>
@@ -82,6 +88,7 @@
           <div class="ania-live-list">${rows.length?rows.map(row=>'<article><strong>'+esc(row.name)+'</strong><small>'+spec.columns.filter(c=>c!=="name").map(c=>esc(row[c]??"")).filter(Boolean).join(" · ")+'</small></article>').join(""):'<p>Aún no hay registros para esta institución.</p>'}</div>
         </section>
         <p class="notice">Los datos mostrados provienen de Supabase. Cada operación se valida nuevamente en el servidor mediante políticas RLS y restricciones de integridad institucional.</p>`;
+      host.querySelectorAll("#ania-institution-context").forEach(sel=>sel.addEventListener("change",e=>{if(!e.target.value)return;window.ANIA_CORE.context.select(e.target.value);draw();}));
       host.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{tab=b.dataset.tab;draw();}));
       const form=host.querySelector("#ania-live-form");
       if(form) form.addEventListener("submit",async e=>{
