@@ -17,7 +17,7 @@
     { id:"lesson-planning", title:"Planeación de clases", version:"0.1.0", entrypoint:"planeacion-clases.js", maturity:"connected-offline-queue", dataSource:"Supabase + RLS + caché cifrada + cola idempotente" },
     { id:"attendance", title:"Asistencia", version:"0.1.0", entrypoint:"asistencia.js", maturity:"connected-crud", dataSource:"Supabase + RLS" },
     { id:"timetable", title:"Horarios institucionales", version:"0.1.0", entrypoint:"horarios.js", maturity:"connected-crud", dataSource:"Supabase + RLS + prevención de cruces SQL" },
-    { id:"learning-activities", title:"Actividades y entregas", version:"0.1.0", entrypoint:"actividades.js", maturity:"connected-workflow", dataSource:"Supabase + RLS + validación de plazos y calificaciones SQL" },
+    { id:"learning-activities", title:"Actividades y entregas", version:"0.1.0", entrypoint:"actividades.js", maturity:"connected-workflow-offline-queue", dataSource:"Supabase + RLS + validación de plazos y calificaciones SQL + cola cifrada local" },
     { id:"student-follow-up", title:"Observador y seguimiento", version:"0.1.0", entrypoint:"seguimiento.js", maturity:"connected-crud", dataSource:"Supabase + RLS + visibilidad familiar verificada" },
     { id:"communications", title:"Comunicados institucionales", version:"0.1.0", entrypoint:"comunicados.js", maturity:"connected-workflow", dataSource:"Supabase + RLS por institución/grupo + confirmación de lectura" },
     { id:"calendar", title:"Calendario académico", version:"0.1.0", entrypoint:"calendario.js", maturity:"connected-crud", dataSource:"Supabase + RLS por institución/grupo" },
