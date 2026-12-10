@@ -73,3 +73,8 @@ El módulo `revision-hojas.js` permite a docentes y responsables autorizados car
 ## Conversaciones de comunicados
 
 El módulo `comunicados.js` ahora admite respuestas en cada comunicado publicado. Las respuestas son visibles solo para quienes pueden consultar el comunicado, quedan vinculadas a la institución y al comunicado, y se conservan como historial sin edición ni borrado desde el cliente. No es un chat privado persona a persona ni admite adjuntos; es un hilo de conversación compartido con los destinatarios del comunicado.
+
+
+## Plan personal de estudio
+
+`plan-estudio.js` permite al estudiante crear metas personales vinculadas a su matrícula activa, asignatura opcional y fecha objetivo. Puede pausar, reanudar y completar cada meta. Las reglas RLS limitan la escritura al estudiante vinculado; docentes, directivos y acudientes solo pueden consultar dentro de sus permisos institucionales, asignación o vínculo familiar verificado.
