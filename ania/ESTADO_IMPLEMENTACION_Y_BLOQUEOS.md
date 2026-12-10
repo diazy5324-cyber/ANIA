@@ -81,3 +81,14 @@ Por tanto, no existe una cuenta real con la que iniciar sesión, una institució
 - Verificación: las dos Edge Functions están ACTIVE con `verify_jwt=true`; se comprobaron los privilegios de invitaciones (sin acceso directo de anon/authenticated y CRUD para service_role). Supabase Security, Performance y Health checks terminaron sin incidencias.
 - Preview actualizado y READY: `dpl_HcVTo7VD3yoKV9iPtavj9bwBHXkv`, asociado al commit `202754bf72bc99d1c45bba9c16821eaa1b24c179`. No se promovió a producción.
 
+
+
+## Módulo de revisión de hojas de respuesta — 10 de diciembre de 2026
+
+- Se agregó `revision-hojas.js` para recepción de fotografías/escaneos asociados a simulacros publicados o cerrados y matrícula activa del grupo.
+- Se agregó `public.ania_answer_sheet_reviews` con validación de consistencia de institución, simulacro, asignación, grupo, año y matrícula; los campos de origen y ruta de archivo quedan inmutables después de la carga.
+- Bucket `ania-answer-sheets` privado, límite de 20 MiB y tipos MIME permitidos JPG, PNG, WEBP y PDF. Storage SELECT/INSERT aplica permisos de lectura/gestión de simulacros por institución o asignación.
+- Revisión manual docente con puntaje y observación. El trigger valida que el puntaje no supere la suma de puntos del simulacro y registra `reviewed_by`/`reviewed_at`.
+- No se implementó OCR ni calificación automática de imágenes. La puntuación manual no actualiza resultados académicos ni boletines.
+- Navegación, control de rol, manifiesto, script principal y service worker actualizados a `ania-shell-v37`.
+- Pruebas con imágenes reales pendientes: no existen instituciones, matrículas ni usuarios Auth sembrados en ANIA.
