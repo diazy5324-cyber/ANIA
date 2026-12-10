@@ -123,7 +123,7 @@ if (!configured) {
       const active = window.ANIA_CORE?.context.getSnapshot();
       window.ANIA_AUTH_CONTEXT = { user, roles: active?.activeRoles || [], globalRoles, memberships, ready: true, error: null, offline: false };
       try { await window.ANIA_OFFLINE?.authPut(user.id, { memberships, institutions, isPlatformAdmin: Boolean(platformAdmin), globalRoles, activeInstitutionId: active?.activeInstitutionId || null }); } catch (cacheError) { console.warn("ANIA: no se pudo guardar el contexto offline", cacheError); }
-      if (navigator.onLine) { try { await window.ANIA_OFFLINE?.flushLessonPlans(supabase, user.id); await window.ANIA_OFFLINE?.flushAttendance(supabase, user.id); } catch (syncError) { console.warn("ANIA: sincronización pendiente", syncError); } }
+      if (navigator.onLine) { try { await window.ANIA_OFFLINE?.flushLessonPlans(supabase, user.id); await window.ANIA_OFFLINE?.flushAttendance(supabase, user.id); await window.ANIA_OFFLINE?.flushActivitySubmissions(supabase, user.id); } catch (syncError) { console.warn("ANIA: sincronización pendiente", syncError); } }
     }
     window.dispatchEvent(new CustomEvent("ania:authorization", { detail: window.ANIA_AUTH_CONTEXT }));
   }
