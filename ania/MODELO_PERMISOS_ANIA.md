@@ -28,8 +28,8 @@ Los registros de `ania_membership_permission_overrides` se escriben únicamente 
 
 ## Pruebas realizadas
 
-- Catálogo creado con 32 acciones.
-- Matriz inicial creada con 50 concesiones.
+- Catálogo actual de 35 acciones.
+- Matriz actual de 54 concesiones activas.
 - RLS activado en las tres tablas del modelo.
 - Acceso de navegador a estas tablas: solo SELECT para usuarios autenticados.
 - Prueba sin identidad autenticada: `private.has_permission(..., 'structure.manage') = false`.
@@ -112,3 +112,12 @@ Los docentes solo pueden crear y editar planes asociados a asignaciones docentes
 RLS permite lectura al docente con asignación activa y a los roles con permiso institucional de revisión. La tabla no es accesible para `anon`; las escrituras directas de `authenticated` están limitadas a columnas de contenido, sin permiso para alterar estado o datos de revisión. No se cargaron asignaturas, grupos, docentes ni planes ficticios. La revisión funcional con usuarios y datos institucionales reales está pendiente.
 
 **Verificaciones técnicas de la tabla:** tres políticas RLS; acceso anónimo SELECT denegado; privilegios de cliente para alterar `workflow_status` y `reviewed_by` denegados; edición de contenido limitada por RLS. Asesores Supabase sin advertencias reportadas.
+
+
+## Unidades de aprendizaje por periodo
+
+Se añadió `ania_area_plan_units` para desglosar cada plan anual en unidades vinculadas a un periodo de evaluación real. Cada unidad contiene secuencia, título, objetivos, contenidos clave, actividades, evidencias, horas estimadas y fechas. Llaves foráneas compuestas impiden asociar una unidad a un periodo de otro año o a un plan de otra institución. La unicidad de secuencia evita duplicar el número de unidad dentro del mismo periodo y plan.
+
+Los docentes responsables pueden agregar o retirar unidades mientras el plan está en borrador o devuelto. Las unidades quedan bloqueadas para cambios cuando el plan se envía a revisión. RLS deriva los permisos desde el plan padre y exige asignación docente activa. Se añadió auditoría automática para creación, actualización y eliminación de unidades; el cliente no puede fijar el autor ni modificar marcas de tiempo.
+
+**Verificaciones:** cuatro políticas RLS; `anon` sin lectura; `authenticated` con lectura sujeta a RLS; el cliente no puede insertar `created_by` ni actualizar `updated_at`; la función de auditoría no es ejecutable directamente por `anon` o `authenticated`. No se crearon unidades de ejemplo.
