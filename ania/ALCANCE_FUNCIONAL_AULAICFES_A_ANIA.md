@@ -172,3 +172,49 @@ Futuro rol para consultar únicamente la información de los estudiantes vincula
 3. Implementar invitaciones docentes seguras y crear la cuenta de prueba `proasech@gmail.com` mediante ese flujo, con contraseña temporal y cambio obligatorio al primer acceso.
 4. Continuar con el aula docente: cursos, tareas, asistencia, recursos y planeación.
 5. Después implementar banco de preguntas, simulacros y calificación fotográfica.
+
+
+## Inventario ampliado verificado en el dashboard heredado
+La revisión de `dashboard.js` permitió precisar más herramientas que deben entrar en el plan:
+
+### Evaluación y preparación
+- Centro de evaluación con exámenes diagnósticos, de clase, de periodo, simulacros, recuperaciones y talleres.
+- Generación de exámenes con IA por tipo de evaluación.
+- Simulacro Saber 11 completo y versión impresa con cuadernillos y hoja de respuestas.
+- Simulacros semanales y diagnósticos por grupo.
+- Selección de preguntas desde el banco, vista previa, publicación e impresión.
+- Calificación con cámara/fotografía.
+- Banco de preguntas con IA y carga de preguntas propias.
+
+### Gestión pedagógica
+- Documentos pedagógicos reglamentarios: planeador, observador, ficha de seguimiento y plan de área.
+- Planeación diaria de clases, registro de desarrollo e historial compartible con rectoría/coordinación.
+- Cobertura curricular individual y consolidada por docente, grado y asignatura.
+- Preparación de clases con IA, recursos didácticos, juegos, mapas mentales y corrección de textos con rúbricas.
+- Libro de texto/capítulos adaptados al grupo.
+- Biblioteca compartida y guías descargables/subidas por grado.
+
+### Seguimiento institucional
+- Dashboard académico con actividad, promedio, distribución de resultados y tendencias.
+- Consulta de grupos, estudiantes, listas, asistencia y notas.
+- Auditoría/acompañamiento docente y revisión de la actividad por docente o coordinador.
+- Observador del estudiante y ficha de seguimiento con plan de acción, avances y cierre.
+- Análisis de resultados Saber 11 reales del ICFES y comparativos históricos de hasta diez años, sujetos a disponibilidad y licenciamiento de datos.
+- Carga de resultados reales Saber 11 y generación de planes de mejoramiento.
+- Informes de pruebas y periodos por estudiante y grupo.
+- Horarios institucionales ajustables y publicación.
+- Permisos, planillas, formatos del colegio y documentos con membrete.
+- Diplomas, certificados, carnés y menciones de honor.
+- Mensajes a familias, reuniones virtuales y biblioteca compartida.
+- Cuentas provisionales para docentes/coordinadores en el sistema anterior; en ANIA se sustituirá por invitaciones seguras, vencimiento, aceptación y cambio de contraseña inicial.
+
+### Operación offline heredada: qué conservar y qué corregir
+El módulo heredado usa una base local IndexedDB para caché y cola de cambios, identifica operaciones pendientes, reintenta sincronización, muestra conflictos de actualización y permite preparar pantallas/datos antes de desconectarse. ANIA debe conservar esos objetivos, pero rediseñar las garantías:
+- La cola debe registrar el usuario, institución, entidad, operación, versión base y clave idempotente.
+- No se permitirá encolar operaciones privilegiadas ni cambios de autorización.
+- El cliente no puede decidir que una operación quedó autorizada; servidor/RLS debe validarla al sincronizar.
+- Los conflictos deben mostrar diferencias y exigir resolución explícita cuando corresponda; no sobrescribir cambios más nuevos.
+- Los datos offline deben tener caducidad, aislamiento por cuenta y borrado seguro al cerrar sesión/cambiar de usuario.
+- La sesión offline solo permite consultar datos previamente autorizados y no debe prolongar privilegios vencidos.
+- La interfaz debe distinguir claramente: guardado local, pendiente, sincronizando, sincronizado, conflicto y error.
+- No mostrar un mensaje de éxito definitivo antes de la confirmación del servidor.
