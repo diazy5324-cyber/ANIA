@@ -31,7 +31,8 @@
     { id:"question-bank", title:"Banco de preguntas", version:"0.1.0", entrypoint:"banco-preguntas.js", maturity:"connected-crud", dataSource:"Supabase + RLS + RPC transaccional" },
     { id:"mock-exams", title:"Simulacros", version:"0.1.0", entrypoint:"simulacros.js", maturity:"connected-crud", dataSource:"Supabase + RLS + validación SQL" },
     { id:"printable-assessments", title:"Instrumentos imprimibles", version:"0.1.0", entrypoint:"instrumentos-imprimibles.js", maturity:"connected-print", dataSource:"Simulacros publicados + preguntas publicadas; sin acceso a claves" },
-    { id:"reports", title:"Informes académicos", version:"0.1.0", entrypoint:"informes.js", maturity:"connected-crud", dataSource:"Agregados de Supabase + RLS" },
+    { id:"reports", title:"Informes académicos", version:"0.1.0", entrypoint:"informes.js", maturity:"connected-read", dataSource:"Agregados de Supabase + RLS" },
+    { id:"early-warning", title:"Alertas tempranas", version:"0.1.0", entrypoint:"alertas-tempranas.js", maturity:"connected-read", dataSource:"Matrícula + asistencia + resultados agregados con RLS" },
     { id:"learning-resources", title:"Recursos y aula virtual", version:"0.1.0", entrypoint:"recursos.js", maturity:"connected-storage", dataSource:"Supabase Storage privado + RLS + metadatos por asignación" }
   ];
   for (const definition of definitions) {
