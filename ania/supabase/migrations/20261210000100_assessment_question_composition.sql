@@ -14,12 +14,14 @@ create table if not exists public.ania_assessment_questions (
 create index if not exists ania_assessment_questions_institution_assessment_idx
  on public.ania_assessment_questions(institution_id,assessment_id,position);
 alter table public.ania_assessment_questions enable row level security;
+drop policy if exists ania_assessment_questions_read_scoped on public.ania_assessment_questions;
 create policy ania_assessment_questions_read_scoped on public.ania_assessment_questions
  for select to authenticated using (
   private.has_permission(ania_assessment_questions.institution_id,'evaluations.read.institution')
   or exists(select 1 from public.ania_assessments a where a.id=ania_assessment_questions.assessment_id and a.institution_id=ania_assessment_questions.institution_id
    and private.has_assignment_permission(a.institution_id,'evaluations.manage.assigned',a.academic_group_id,a.subject_id,a.assignment_id))
  );
+drop policy if exists ania_assessment_questions_insert_draft on public.ania_assessment_questions;
 create policy ania_assessment_questions_insert_draft on public.ania_assessment_questions
  for insert to authenticated with check (
   ania_assessment_questions.created_by=(select auth.uid()) and exists(
@@ -32,6 +34,7 @@ create policy ania_assessment_questions_insert_draft on public.ania_assessment_q
     and private.has_assignment_permission(a.institution_id,'evaluations.manage.assigned',a.academic_group_id,a.subject_id,a.assignment_id)
   )
  );
+drop policy if exists ania_assessment_questions_update_draft on public.ania_assessment_questions;
 create policy ania_assessment_questions_update_draft on public.ania_assessment_questions
  for update to authenticated using (
   exists(select 1 from public.ania_assessments a where a.id=ania_assessment_questions.assessment_id and a.institution_id=ania_assessment_questions.institution_id
@@ -45,6 +48,7 @@ create policy ania_assessment_questions_update_draft on public.ania_assessment_q
     and q.question_status='published' and b.bank_status='published' and a.assessment_status='draft'
     and private.has_assignment_permission(a.institution_id,'evaluations.manage.assigned',a.academic_group_id,a.subject_id,a.assignment_id))
  );
+drop policy if exists ania_assessment_questions_delete_draft on public.ania_assessment_questions;
 create policy ania_assessment_questions_delete_draft on public.ania_assessment_questions
  for delete to authenticated using (
   exists(select 1 from public.ania_assessments a where a.id=ania_assessment_questions.assessment_id and a.institution_id=ania_assessment_questions.institution_id
@@ -64,6 +68,7 @@ begin
  if v_sum+new.points>v_max then raise exception 'La suma de los puntos de las preguntas supera el puntaje máximo de la evaluación.'; end if;
  return new;
 end; $$;
+drop trigger if exists ania_assessment_question_points_validate on public.ania_assessment_questions;
 create trigger ania_assessment_question_points_validate before insert or update of points,assessment_id,institution_id
  on public.ania_assessment_questions for each row execute function private.validate_ania_assessment_question_points();
 
