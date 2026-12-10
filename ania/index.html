@@ -404,6 +404,9 @@ main{min-width:0}
 @media(max-width:720px){.ania-module-banner{min-height:150px;padding:21px 19px;border-radius:16px}.ania-module-emblem{flex-basis:78px;height:88px}.ania-emblem-orbit{inset:7px}.ania-emblem-core{width:51px;height:51px;border-radius:16px;font-size:26px}.ania-module-emblem>span{font-size:6px}.ania-shortcut-list{grid-template-columns:repeat(2,minmax(0,1fr))}.ania-shortcut-heading{align-items:flex-start;flex-direction:column;gap:4px}}
 @media(max-width:390px){.ania-module-banner{padding:18px 15px}.ania-module-emblem{flex-basis:62px;height:70px}.ania-module-banner h2{font-size:21px}.ania-module-meta{gap:8px}.ania-shortcut-list button{padding:9px 8px;font-size:10px}}
 
+
+/* Navegación por los seis roles oficiales de ANIA. */
+.role-nav-group{margin:3px 0 7px}.role-nav-heading{width:100%;min-height:46px;border:1px solid #ffffff17;border-radius:12px;background:#ffffff0b;color:#edf7fb;display:flex;align-items:center;gap:10px;padding:10px 11px;text-align:left;font-size:12px;font-weight:750;cursor:pointer;transition:background .18s,border-color .18s}.role-nav-heading:hover,.role-nav-group.expanded>.role-nav-heading{background:#ffffff18;border-color:#5ac6c255}.role-nav-icon{width:25px;height:25px;display:grid;place-items:center;border-radius:8px;background:#ffffff13;color:#7fe0d6;font-size:15px}.role-nav-chevron{margin-left:auto;color:#8fb6c7;transition:transform .18s}.role-nav-group.expanded .role-nav-chevron{transform:rotate(180deg)}.role-nav-links{padding:5px 0 7px 12px;display:grid;gap:3px}.role-nav-link{width:100%;min-height:38px;padding:8px 9px 8px 10px;font-size:11px;border-radius:9px;color:#bfd3df}.role-nav-link .navicon{font-size:13px;width:20px;height:20px}.role-nav-link.active{background:#ffffff1b;color:#fff;box-shadow:inset 3px 0 var(--cyan)}#ania-legacy-navigation{display:none!important}
 </style>
 </head>
 <body>
@@ -479,6 +482,7 @@ main{min-width:0}
 <script src="institution-switcher.js"></script>
 <script src="core/module-manifest.js"></script>
 <script src="access-control.js"></script>
+<script src="role-navigation.js"></script>
 <script type="module" src="auth.js"></script>
 <script type="module" src="instituciones.js"></script>
 <script type="module" src="registro-rector.js"></script>
@@ -541,10 +545,10 @@ main{min-width:0}
  nav.addEventListener("click",e=>{if(e.target.closest(".navitem"))close();});
  const search=document.getElementById("ania-nav-search");
  const globalSearch=document.getElementById("ania-global-search");
- const runSearch=value=>{const term=String(value||"").trim().toLocaleLowerCase("es");let first=null;nav.querySelectorAll(".navitem").forEach(item=>{const match=!term||item.textContent.toLocaleLowerCase("es").includes(term);item.hidden=!match;if(match&&!first)first=item;});return first;};
+ const runSearch=value=>{const term=String(value||"").trim().toLocaleLowerCase("es");let first=null;nav.querySelectorAll(".role-nav-link").forEach(item=>{const match=!term||item.textContent.toLocaleLowerCase("es").includes(term);item.hidden=!match;if(match&&!first)first=item;});nav.querySelectorAll(".role-nav-group").forEach(group=>{const matches=[...group.querySelectorAll(".role-nav-link")].some(item=>!item.hidden);group.hidden=Boolean(term)&&!matches;if(term&&matches){group.querySelector(".role-nav-links").hidden=false;group.querySelector(".role-nav-heading").setAttribute("aria-expanded","true");}});return first;};
  globalSearch?.addEventListener("input",()=>{const first=runSearch(globalSearch.value);if(search)search.value=globalSearch.value;});
  globalSearch?.addEventListener("keydown",e=>{if(e.key==="Enter"){const first=runSearch(globalSearch.value);first?.click();}});
- search?.addEventListener("input",()=>{const term=search.value.trim().toLocaleLowerCase("es");nav.querySelectorAll(".navitem").forEach(item=>{item.hidden=term&&!item.textContent.toLocaleLowerCase("es").includes(term);});if(globalSearch)globalSearch.value=search.value;});
+ search?.addEventListener("input",()=>{runSearch(search.value);if(globalSearch)globalSearch.value=search.value;});
  document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
  window.addEventListener("resize",()=>{if(window.innerWidth>720)close();});
 })();
