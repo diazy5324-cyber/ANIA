@@ -1,0 +1,70 @@
+# ANIA — estado de implementación y bloqueos reales
+
+Fecha de corte: 10 de diciembre de 2026.
+
+## Repositorio y despliegue
+
+- Repositorio: `diazy5324-cyber/ANIA`.
+- Rama de trabajo: `ania-foundation`.
+- Commit desplegado: `a62e8b050ce48e3000282cf61f906292229db913`.
+- Proyecto Vercel: `ania`, raíz `ania`.
+- Estado del último despliegue: `READY`.
+- URL de preview por rama: `https://ania-git-ania-foundation-yerson-morenomosquera-ania.vercel.app`.
+- La rama `main` no se modificó ni se promovió a producción.
+
+## Componentes conectados
+
+- Identidad, autenticación, contexto institucional y control de rutas.
+- Instituciones, configuración, estructura académica, docentes y asignaciones.
+- Estudiantes, matrículas, vínculos verificados de estudiantes y acudientes.
+- Importación CSV transaccional de estudiantes y exportación de directorios autorizados.
+- Planeación de clases, horarios y asistencia.
+- Evaluaciones, resultados, banco de preguntas y simulacros.
+- Portal de estudiante y portal familiar.
+- Biblioteca de recursos y actividades con entregas y retroalimentación.
+- Observador y seguimiento estudiantil con visibilidad familiar controlada.
+- Comunicados por institución/grupo y confirmaciones de lectura.
+- Calendario institucional y por grupo.
+- Tablero por rol, informes y boletín imprimible.
+- Emisión numerada, consulta y revocación de constancias y certificados de estudio.
+
+## Trabajo sin conexión
+
+- Shell PWA y recursos locales precargados; biblioteca de Supabase JS cacheada mediante el service worker.
+- Caché cifrada local para portal estudiantil, asistencia, planeación, actividades, comunicados, calendario y boletines consultados previamente.
+- Cola cifrada para asistencia, planeación y entregas de actividades; el servidor vuelve a validar permisos, fechas y estado al sincronizar.
+- La emisión de documentos, gestión institucional, almacenamiento de archivos, publicación de contenido y simulacros requieren conexión. No se declara que todas las operaciones funcionen offline.
+
+## Verificaciones técnicas realizadas
+
+- Supabase Security, Performance y Health checks: sin incidencias reportadas en la última revisión.
+- Todas las tablas `ania_*` revisadas tienen RLS habilitado.
+- No se encontraron tablas ANIA sin RLS.
+- Auditoría de referencias `NEW/OLD` en funciones de triggers: sin columnas inexistentes después de corregir los triggers de asistencia, resultados y observaciones.
+- Importación CSV limitada a 500 filas, con permisos de matrícula/estudiantes y validación por fila.
+- Emisión de documentos con número generado por trigger; las funciones públicas de emisión/revocación operan como invoker y la tabla no permite inserciones/actualizaciones amplias desde el cliente.
+- No se cargaron datos ficticios.
+
+## Bloqueo que impide declarar ANIA terminada y probada de extremo a extremo
+
+En la base de datos ANIA, al último corte, los conteos son:
+
+- Usuarios de Auth: 0.
+- Administradores de plataforma: 0.
+- Instituciones: 0.
+- Membresías: 0.
+- Estudiantes: 0.
+
+Por tanto, no existe una cuenta real con la que iniciar sesión, una institución a la que entrar, ni matrículas/asignaciones reales para completar pruebas end-to-end. No se debe inventar una institución, asignar roles automáticamente ni convertir el correo docente solicitado `proasech@gmail.com` en administrador de plataforma. Ese correo debe recibir el rol docente cuando exista una institución, un grupo y una asignación docente legítimos.
+
+## Condiciones para el cierre operativo
+
+1. El propietario registra su cuenta inicial en ANIA y ejecuta el procedimiento owner-only descrito en `BOOTSTRAP_PRIMER_ADMIN.md`.
+2. El primer administrador crea la institución real y configura sedes, año, periodos, grados, grupos y asignaturas.
+3. Se invita al docente de prueba `proasech@gmail.com` con rol `teacher` y se le asigna un grupo/asignatura reales.
+4. Se crean o importan estudiantes reales/autorizados y matrículas; se verifica el vínculo de cuenta estudiante/acudiente.
+5. Se ejecutan pruebas end-to-end de login, RLS entre instituciones, planeación, asistencia, calificaciones, actividades, simulacros, documentos y sincronización offline.
+6. Se revisan datos institucionales, firmas y sellos antes de tratar los documentos imprimibles como certificados oficiales.
+7. Tras aprobar la prueba, se autoriza explícitamente la promoción de la rama a producción.
+
+**Conclusión:** la base de software y la infraestructura de preview están implementadas y desplegadas; ANIA todavía no está operativamente terminada ni validada end-to-end porque no existe el bootstrap inicial ni datos institucionales reales. No afirmar lo contrario.
