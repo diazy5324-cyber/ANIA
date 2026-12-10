@@ -9,7 +9,12 @@
  const note=(s,bad=false)=>{const n=host.querySelector("#ania-report-message");if(n)n.innerHTML='<p role="status" style="font-size:12px;color:'+(bad?"#a33b35":"#24745b")+'">'+esc(s)+'</p>';};
  async function load(){
   const c=auth(),x=snap();if(!db()||!c?.user||!x?.activeInstitutionId)throw new Error("Inicia sesión y selecciona una institución.");
-  state.institutionId=x.activeInstitutionId;
+  state.institutionId=x.activeInstitutionId;const offline=window.ANIA_OFFLINE,key="report-card:bundle:"+state.institutionId;
+  if(!navigator.onLine){
+   const cached=await offline?.cacheGet(c.user.id,key);if(!cached)throw new Error("No hay datos de boletines guardados. Conéctate y consulta un periodo antes de usar este módulo offline.");
+   for(const k of ["students","enrollments","years","periods","groups","subjects"])state[k]=cached[k]||[];
+   return;
+  }
   const [s,e,y,g,sub]=await Promise.all([
    db().from("ania_students").select("id,first_names,last_names,student_code,student_status").eq("institution_id",state.institutionId).order("last_names"),
    db().from("ania_enrollments").select("id,student_id,academic_year_id,academic_group_id,enrollment_status").eq("institution_id",state.institutionId).order("enrolled_on",{ascending:false}),
@@ -21,6 +26,7 @@
   state.students=s.data||[];state.enrollments=e.data||[];state.years=y.data||[];state.groups=g.data||[];state.subjects=sub.data||[];
   const ids=state.years.map(z=>z.id),p=ids.length?await db().from("ania_grading_periods").select("id,academic_year_id,name,sequence_no,starts_on,ends_on").in("academic_year_id",ids).order("sequence_no"):{data:[],error:null};
   if(p.error)throw p.error;state.periods=p.data||[];
+  try{await offline?.cachePut(c.user.id,key,{students:state.students,enrollments:state.enrollments,years:state.years,periods:state.periods,groups:state.groups,subjects:state.subjects});}catch(cacheError){console.warn("ANIA: no se pudo guardar caché de boletines",cacheError);}
  }
  const studentName=id=>{const s=state.students.find(x=>x.id===id);return s?s.last_names+", "+s.first_names:"Estudiante";};
  const groupName=id=>state.groups.find(x=>x.id===id)?.name||"Grupo";
@@ -45,6 +51,11 @@
    const enrollment=state.enrollments.find(x=>x.student_id===studentId&&x.academic_year_id===yearId);
    if(!enrollment)throw new Error("No existe una matrícula autorizada para ese estudiante y año.");
    const period=state.periods.find(p=>p.id===periodId&&p.academic_year_id===yearId);if(!period)throw new Error("Selecciona un periodo del año elegido.");
+   if(!navigator.onLine){
+    const cached=await window.ANIA_OFFLINE?.cacheGet(auth().user.id,"report-card:"+state.institutionId+":"+enrollment.id+":"+periodId);
+    if(!cached)throw new Error("Este boletín no está guardado en el dispositivo. Conéctate para generarlo por primera vez.");
+    state.report=cached;renderReport();note("Boletín consultado desde la copia cifrada local.");return;
+   }
    const assessments=await db().from("ania_assessments").select("id,title,subject_id,max_score,weight,assessment_type,assessment_status").eq("institution_id",state.institutionId).eq("academic_year_id",yearId).eq("academic_group_id",enrollment.academic_group_id).eq("grading_period_id",periodId).in("assessment_status",["published","closed"]);
    if(assessments.error)throw assessments.error;
    const a=assessments.data||[],ids=a.map(x=>x.id);
@@ -60,6 +71,7 @@
    const att=attendance.data||[],attendanceStats={total:att.length,present:att.filter(x=>x.attendance_status==="present").length,late:att.filter(x=>x.attendance_status==="late").length,absent:att.filter(x=>x.attendance_status==="absent").length,excused:att.filter(x=>x.attendance_status==="excused").length};
    const totalWeight=rows.reduce((n,r)=>n+Number(r.assessment.weight||0),0),overall=totalWeight?rows.reduce((n,r)=>n+(Number(r.score)/Number(r.assessment.max_score))*100*Number(r.assessment.weight||0),0)/totalWeight:null;
    state.report={studentId,enrollment,period,yearId,rows,subjects,attendanceStats,overall};
+   try{await window.ANIA_OFFLINE?.cachePut(auth().user.id,"report-card:"+state.institutionId+":"+enrollment.id+":"+periodId,state.report);}catch(cacheError){console.warn("ANIA: no se pudo guardar el boletín offline",cacheError);}
    renderReport();
   }catch(err){note(err.message||"No fue posible generar el boletín.",true);}finally{state.busy=false;if(b.isConnected){b.disabled=false;b.textContent="Generar boletín";}}
  }
