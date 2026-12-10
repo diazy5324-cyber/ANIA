@@ -3224,6 +3224,104 @@ export type Database = {
           },
         ]
       }
+      ania_student_study_goals: {
+        Row: {
+          academic_group_id: string
+          academic_year_id: string
+          completed_at: string | null
+          created_at: string
+          created_by: string
+          enrollment_id: string
+          goal_description: string
+          goal_status: string
+          id: string
+          institution_id: string
+          student_id: string
+          subject_id: string | null
+          target_date: string | null
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          academic_group_id: string
+          academic_year_id: string
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string
+          enrollment_id: string
+          goal_description: string
+          goal_status?: string
+          id?: string
+          institution_id: string
+          student_id: string
+          subject_id?: string | null
+          target_date?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          academic_group_id?: string
+          academic_year_id?: string
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string
+          enrollment_id?: string
+          goal_description?: string
+          goal_status?: string
+          id?: string
+          institution_id?: string
+          student_id?: string
+          subject_id?: string | null
+          target_date?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ania_student_study_goals_academic_group_id_fkey"
+            columns: ["academic_group_id"]
+            isOneToOne: false
+            referencedRelation: "ania_academic_groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ania_student_study_goals_academic_year_id_fkey"
+            columns: ["academic_year_id"]
+            isOneToOne: false
+            referencedRelation: "ania_academic_years"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ania_student_study_goals_enrollment_id_fkey"
+            columns: ["enrollment_id"]
+            isOneToOne: false
+            referencedRelation: "ania_enrollments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ania_student_study_goals_institution_id_fkey"
+            columns: ["institution_id"]
+            isOneToOne: false
+            referencedRelation: "ania_institutions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ania_student_study_goals_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "ania_students"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ania_student_study_goals_subject_id_fkey"
+            columns: ["subject_id"]
+            isOneToOne: false
+            referencedRelation: "ania_subjects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ania_students: {
         Row: {
           created_at: string
