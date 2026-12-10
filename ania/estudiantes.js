@@ -1,0 +1,131 @@
+/* ANIA · estudiantes y matrícula institucional.
+ * Directorio y matrículas persistentes; datos documentales sensibles viven
+ * en ania_student_private_data y no se exponen al rol docente.
+ */
+(() => {
+ const host=document.getElementById("ania-workspace");if(!host)return;
+ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const state={institutionId:null,students:[],groups:[],years:[],enrollments:[],tab:"students",busy:false,search:""};
+ const roles=()=>window.ANIA_AUTH_CONTEXT?.roles||[];
+ const canManageStudents=()=>roles().some(r=>["institution_admin","administrative_staff","platform_admin"].includes(r));
+ const canEnroll=()=>roles().some(r=>["institution_admin","administrative_staff","platform_admin"].includes(r));
+ const note=(s,bad=false)=>'<p role="status" style="color:'+(bad?"#a33b35":"#53697b")+';font-size:12px">'+esc(s)+'</p>';
+ async function load(){
+  const db=window.ANIA_SUPABASE,ctx=window.ANIA_AUTH_CONTEXT,snap=window.ANIA_CORE?.context.getSnapshot();
+  if(!db||!ctx?.user||!snap?.activeInstitutionId)throw new Error("Inicia sesión y selecciona una institución activa.");
+  state.institutionId=snap.activeInstitutionId;
+  const iid=state.institutionId;
+  const [students,groups,years,enrollments]=await Promise.all([
+   db.from("ania_students").select("id,institution_id,student_code,first_names,last_names,student_status,created_at").eq("institution_id",iid).order("last_names"),
+   db.from("ania_academic_groups").select("id,name,academic_year_id").eq("institution_id",iid).eq("status","active").order("name"),
+   db.from("ania_academic_years").select("id,name,is_current,status").eq("institution_id",iid).order("name",{ascending:false}),
+   db.from("ania_enrollments").select("id,student_id,academic_year_id,academic_group_id,enrollment_status,enrolled_on,ended_on").eq("institution_id",iid).order("created_at",{ascending:false})
+  ]);
+  for(const r of [students,groups,years,enrollments])if(r.error)throw r.error;
+  state.students=students.data||[];state.groups=groups.data||[];state.years=years.data||[];state.enrollments=enrollments.data||[];
+ }
+ const groupName=id=>state.groups.find(x=>x.id===id)?.name||"Grupo";
+ const yearName=id=>state.years.find(x=>x.id===id)?.name||"Año lectivo";
+ const studentName=id=>{const s=state.students.find(x=>x.id===id);return s?s.last_names+", "+s.first_names:"Estudiante";};
+ function picker(){
+  const snap=window.ANIA_CORE?.context.getSnapshot();
+  const opts=[...(snap?.memberships||[]).map(m=>({id:m.institution_id,name:m.ania_institutions?.display_name||m.ania_institutions?.legal_name||"Institución"}))];
+  if(snap?.isPlatformAdmin)for(const i of snap.institutions||[])if(!opts.some(o=>o.id===i.id))opts.push({id:i.id,name:i.display_name||i.legal_name||"Institución"});
+  return '<label style="display:grid;gap:6px;max-width:500px;font-size:12px;color:#53697b">Institución activa<select id="ania-student-institution" style="padding:10px;border:1px solid #dce5ec;border-radius:8px"><option value="">Selecciona…</option>'+opts.map(o=>'<option value="'+esc(o.id)+'" '+(o.id===snap?.activeInstitutionId?"selected":"")+'>'+esc(o.name)+'</option>').join("")+'</select></label>';
+ }
+ function render(){
+  const filtered=state.students.filter(s=>(s.first_names+" "+s.last_names+" "+(s.student_code||"")).toLowerCase().includes(state.search.toLowerCase()));
+  host.innerHTML=`
+   <div class="sectionhead" style="margin-top:25px"><h3>Estudiantes y matrícula</h3><span>Registros institucionales</span></div>
+   <section class="panel" style="padding:20px">
+    ${picker()}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:18px 0">
+     <button type="button" data-tab="students" class="ania-tab">Directorio</button>
+     <button type="button" data-tab="enrollments" class="ania-tab">Matrículas</button>
+    </div>
+    <div id="ania-student-feedback"></div>
+    ${state.tab==="students"?`
+     <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
+      <h3 style="margin:4px 0">Directorio de estudiantes</h3>
+      <input id="ania-student-search" value="${esc(state.search)}" placeholder="Buscar por nombre o código" style="padding:9px 11px;border:1px solid #dce5ec;border-radius:8px;min-width:220px">
+     </div>
+     ${canManageStudents()?`
+      <form id="ania-student-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:15px 0">
+       <label class="ania-field">Nombres<input name="first_names" required maxlength="120"></label>
+       <label class="ania-field">Apellidos<input name="last_names" required maxlength="120"></label>
+       <label class="ania-field">Código institucional<input name="student_code" maxlength="60"></label>
+       <button type="submit" style="border:0;border-radius:8px;background:#153a5b;color:#fff;padding:10px 14px;font-weight:700">Registrar estudiante</button>
+      </form>`:''}
+     <div style="display:flex;justify-content:space-between;margin:18px 0 8px"><strong>Estudiantes registrados</strong><span style="font-size:11px;color:#68798a">${filtered.length} de ${state.students.length}</span></div>
+     <div style="display:grid;gap:8px">${filtered.length?filtered.map(s=>'<article style="display:flex;justify-content:space-between;gap:12px;border:1px solid #e4eaf0;border-radius:9px;padding:11px 13px"><div><strong>'+esc(s.last_names)+', '+esc(s.first_names)+'</strong><div style="font-size:11px;color:#68798a">'+(s.student_code?'Código '+esc(s.student_code)+' · ':'')+esc(s.student_status)+'</div></div><span class="status">'+(s.student_status==="active"?"Activo":"Inactivo")+'</span></article>').join(""):'<p style="color:#68798a;font-size:13px">No hay estudiantes disponibles para esta institución o tus grupos asignados.</p>'}</div>
+    `: `
+     <h3 style="margin:4px 0 12px">Matrículas por año y grupo</h3>
+     ${canEnroll()?`
+      <form id="ania-enrollment-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:15px 0">
+       <label class="ania-field">Estudiante<select name="student_id" required><option value="">Selecciona estudiante</option>${state.students.map(s=>'<option value="'+s.id+'">'+esc(s.last_names+', '+s.first_names)+'</option>').join("")}</select></label>
+       <label class="ania-field">Año lectivo<select name="academic_year_id" required><option value="">Selecciona año</option>${state.years.map(y=>'<option value="'+y.id+'">'+esc(y.name)+(y.is_current?" · Actual":"")+'</option>').join("")}</select></label>
+       <label class="ania-field">Grupo<select name="academic_group_id" required><option value="">Selecciona grupo</option>${state.groups.map(g=>'<option value="'+g.id+'" data-year="'+g.academic_year_id+'">'+esc(g.name)+'</option>').join("")}</select></label>
+       <label class="ania-field">Fecha de matrícula<input name="enrolled_on" type="date" value="${new Date().toISOString().slice(0,10)}" required></label>
+       <button type="submit" style="border:0;border-radius:8px;background:#153a5b;color:#fff;padding:10px 14px;font-weight:700">Guardar matrícula</button>
+      </form>`:''}
+     <div style="display:grid;gap:8px">${state.enrollments.length?state.enrollments.map(e=>'<article style="border:1px solid #e4eaf0;border-radius:9px;padding:11px 13px"><div style="display:flex;justify-content:space-between;gap:10px"><strong>'+esc(studentName(e.student_id))+'</strong><span class="status">'+esc(e.enrollment_status)+'</span></div><div style="font-size:11px;color:#68798a">'+esc(yearName(e.academic_year_id))+' · '+esc(groupName(e.academic_group_id))+' · '+esc(e.enrolled_on)+'</div>'+(canEnroll()&&e.enrollment_status==="active"?'<button type="button" data-withdraw="'+e.id+'" style="margin-top:8px;border:1px solid #e4eaf0;background:#fff;border-radius:7px;padding:6px 9px;cursor:pointer;font-size:11px">Retirar matrícula</button>':'')+'</article>').join(""):'<p style="color:#68798a;font-size:13px">No hay matrículas registradas.</p>'}</div>
+    `}
+   </section>
+   <p class="notice">Los documentos de identidad y fechas de nacimiento se almacenan por separado en una tabla de acceso restringido. El directorio docente solo recibe nombres de estudiantes de grupos asignados. No se cargan datos de demostración.</p>`;
+  host.querySelectorAll("[data-tab]").forEach(b=>{b.classList.toggle("active",b.dataset.tab===state.tab);b.addEventListener("click",()=>{state.tab=b.dataset.tab;render();});});
+  host.querySelector("#ania-student-institution")?.addEventListener("change",e=>{if(e.target.value){window.ANIA_CORE.context.select(e.target.value);draw();}});
+  host.querySelector("#ania-student-search")?.addEventListener("input",e=>{state.search=e.target.value;const pos=e.target.selectionStart;render();const next=host.querySelector("#ania-student-search");next?.focus();next?.setSelectionRange(pos,pos);});
+  host.querySelector("#ania-student-form")?.addEventListener("submit",createStudent);
+  host.querySelector("#ania-enrollment-form")?.addEventListener("submit",createEnrollment);
+  host.querySelectorAll("[data-withdraw]").forEach(b=>b.addEventListener("click",()=>withdraw(b.dataset.withdraw)));
+  const year=host.querySelector('#ania-enrollment-form select[name="academic_year_id"]');
+  const group=host.querySelector('#ania-enrollment-form select[name="academic_group_id"]');
+  year?.addEventListener("change",()=>{[...group.options].forEach(o=>{if(o.value)o.hidden=o.dataset.year!==year.value;});group.value="";});
+ }
+ async function createStudent(e){
+  e.preventDefault();if(state.busy)return;state.busy=true;
+  const form=e.currentTarget,btn=form.querySelector("button");btn.disabled=true;
+  try{
+   const fd=new FormData(form);
+   const payload={institution_id:state.institutionId,first_names:String(fd.get("first_names")).trim(),last_names:String(fd.get("last_names")).trim(),student_code:String(fd.get("student_code")||"").trim()||null};
+   const {error}=await window.ANIA_SUPABASE.from("ania_students").insert(payload);
+   if(error)throw error;
+   await load();state.tab="students";render();
+   host.querySelector("#ania-student-feedback").innerHTML=note("Estudiante registrado correctamente.");
+  }catch(err){host.querySelector("#ania-student-feedback").innerHTML=note(err.message||"No fue posible registrar al estudiante.",true);}
+  finally{state.busy=false;if(btn.isConnected)btn.disabled=false;}
+ }
+ async function createEnrollment(e){
+  e.preventDefault();if(state.busy)return;state.busy=true;
+  const form=e.currentTarget,btn=form.querySelector("button");btn.disabled=true;
+  try{
+   const fd=new FormData(form),payload={institution_id:state.institutionId,student_id:String(fd.get("student_id")),academic_year_id:String(fd.get("academic_year_id")),academic_group_id:String(fd.get("academic_group_id")),enrolled_on:String(fd.get("enrolled_on"))};
+   const {error}=await window.ANIA_SUPABASE.from("ania_enrollments").insert(payload);
+   if(error)throw error;
+   await load();state.tab="enrollments";render();
+   host.querySelector("#ania-student-feedback").innerHTML=note("Matrícula registrada correctamente.");
+  }catch(err){host.querySelector("#ania-student-feedback").innerHTML=note(err.message||"No fue posible guardar la matrícula.",true);}
+  finally{state.busy=false;if(btn.isConnected)btn.disabled=false;}
+ }
+ async function withdraw(id){
+  if(state.busy)return;state.busy=true;
+  try{
+   const {error}=await window.ANIA_SUPABASE.from("ania_enrollments").update({enrollment_status:"withdrawn",ended_on:new Date().toISOString().slice(0,10)}).eq("id",id);
+   if(error)throw error;await load();render();
+   host.querySelector("#ania-student-feedback").innerHTML=note("Matrícula retirada.");
+  }catch(err){host.querySelector("#ania-student-feedback").innerHTML=note(err.message||"No fue posible retirar la matrícula.",true);}
+  finally{state.busy=false;}
+ }
+ async function draw(){
+  const ctx=window.ANIA_AUTH_CONTEXT,snap=window.ANIA_CORE?.context.getSnapshot();
+  if(!ctx?.ready){host.innerHTML='<section class="panel" style="padding:20px">Validando sesión…</section>';return;}
+  if(!ctx.user){host.innerHTML='<section class="panel" style="padding:20px">Inicia sesión para consultar estudiantes.</section>';return;}
+  if(ctx.error){host.innerHTML='<div class="notice">La autorización no pudo validarse.</div>';return;}
+  if(!snap?.activeInstitutionId){host.innerHTML='<section class="panel" style="padding:20px">'+picker()+'</section>';host.querySelector("#ania-student-institution")?.addEventListener("change",e=>{if(e.target.value){window.ANIA_CORE.context.select(e.target.value);draw();}});return;}
+  try{await load();render();}catch(err){host.innerHTML='<div class="notice">No fue posible cargar el módulo: '+esc(err.message||"Error de conexión")+'</div>';}
+ }
+ window.addEventListener("ania:view",e=>{if(e.detail?.view==="estudiantes")draw();});
+ window.addEventListener("ania:authorization",()=>{if(document.querySelector('.navitem.active[data-view="estudiantes"]'))draw();});
+ window.addEventListener("ania:core:institution-context",()=>{if(document.querySelector('.navitem.active[data-view="estudiantes"]'))draw();});
+ if(document.querySelector('.navitem.active[data-view="estudiantes"]'))draw();
+})();
