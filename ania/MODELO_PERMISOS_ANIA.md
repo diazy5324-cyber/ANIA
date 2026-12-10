@@ -14,8 +14,8 @@
 
 ## Componentes de datos
 
-- `ania_permission_catalog`: catálogo de 34 acciones con dominio, descripción, sensibilidad y requisito de alcance.
-- `ania_role_permissions`: 53 concesiones iniciales por rol.
+- `ania_permission_catalog`: catálogo de 35 acciones con dominio, descripción, sensibilidad y requisito de alcance.
+- `ania_role_permissions`: 54 concesiones iniciales por rol.
 - `ania_membership_permission_overrides`: estructura para concesiones o denegaciones individuales por membresía y alcance.
 - `private.has_permission(institution_id, permission_key)`: evaluación central de permisos institucionales, incluyendo denegaciones explícitas.
 - RLS de estructura académica: altas, cambios y eliminaciones de sedes, grados, años, periodos, asignaturas y grupos consultan `structure.manage`.
@@ -90,3 +90,14 @@ No se han creado cuentas de acudientes ni vínculos de prueba. La validación fu
 ## Gestión de usuarios e invitaciones
 
 Se incorporó la vista `usuarios.js` para que el administrador institucional invite coordinadores, personal administrativo, docentes, estudiantes y acudientes. La consola global sigue siendo exclusiva de `platform_admin`; el administrador institucional ve únicamente las instituciones donde tiene membresía activa. La Edge Function `ania-invitations` valida en servidor los permisos `users.invite` y `users.roles.manage`, aplica denegaciones institucionales individuales y nunca concede acceso antes de la aceptación desde el correo verificado. La lista de membresías muestra identificadores parciales y roles activos; no expone correos de terceros desde el navegador.
+
+
+## Delegación individual de permisos (primera versión)
+
+Se incorporó el permiso `permissions.delegate`, concedido únicamente al rol `institution_admin`. La consola `usuarios.js` muestra, para cada membresía activa de coordinador, secretaría o docente, los permisos institucionales que ya forman parte de su rol base. Rectoría puede mantener la herencia, denegar un permiso o restituirlo. La operación se ejecuta exclusivamente en la Edge Function `ania-invitations` (versión 8), que verifica la sesión y el correo, la membresía y rol del administrador, la pertenencia institucional de la cuenta destino, el rol elegible y la concesión original del permiso.
+
+La delegación no permite elevar el rol ni conceder permisos no incluidos en la matriz del usuario. Quedan protegidos los permisos globales, administración institucional, administración de usuarios/invitaciones y vínculos familiares. Los cambios son institucionales, sin vencimiento por defecto, quedan en `ania_membership_permission_overrides` y generan eventos en `ania_audit_log`. La acción de heredar elimina el override y devuelve el permiso al comportamiento del rol. Se creó un índice único que evita overrides duplicados incluso cuando `scope_id` es NULL.
+
+La tabla de overrides mantiene escrituras revocadas para `authenticated`; el cliente no puede insertar, actualizar ni eliminar delegaciones directamente. La interfaz solo llama a la función de servidor. Los permisos se aplican mediante `private.has_permission` y sus políticas RLS. La navegación visual se alineó para restringir la consola de usuarios a administradores institucionales y globales, y el módulo familiar a los roles autorizados.
+
+**Verificaciones técnicas:** catálogo 35; concesiones activas por rol 54; índice único de overrides presente; INSERT/UPDATE/DELETE directos desde `authenticated` denegados; función de invitaciones activa en versión 8; asesores de Supabase sin advertencias reportadas. No se han realizado cambios con usuarios reales ni pruebas de interfaz autenticadas; el flujo debe validarse en el primer piloto institucional.
