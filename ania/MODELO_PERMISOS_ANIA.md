@@ -101,3 +101,14 @@ La delegación no permite elevar el rol ni conceder permisos no incluidos en la 
 La tabla de overrides mantiene escrituras revocadas para `authenticated`; el cliente no puede insertar, actualizar ni eliminar delegaciones directamente. La interfaz solo llama a la función de servidor. Los permisos se aplican mediante `private.has_permission` y sus políticas RLS. La navegación visual se alineó para restringir la consola de usuarios a administradores institucionales y globales, y el módulo familiar a los roles autorizados.
 
 **Verificaciones técnicas:** catálogo 35; concesiones activas por rol 54; índice único de overrides presente; INSERT/UPDATE/DELETE directos desde `authenticated` denegados; función de invitaciones activa en versión 8; asesores de Supabase sin advertencias reportadas. No se han realizado cambios con usuarios reales ni pruebas de interfaz autenticadas; el flujo debe validarse en el primer piloto institucional.
+
+
+## Planes de área y revisión curricular
+
+Se reemplazó el prototipo local de gestión académica por el módulo persistente `gestion-academica.js`. La tabla `ania_area_plans` vincula cada plan a institución, año lectivo, grupo, asignatura y membresía docente mediante llaves foráneas compuestas para impedir relaciones entre instituciones o años distintos. Incluye objetivos, competencias, estándares, contenidos, metodología, evaluación, recursos y estado de flujo (borrador, enviado, aprobado o devuelto).
+
+Los docentes solo pueden crear y editar planes asociados a asignaciones docentes activas propias, y solo mientras estén en borrador o devueltos. El envío y la revisión se realizan mediante la Edge Function `ania-academic-workflows` (versión 2): el servidor valida membresía, rol, asignación, permiso de revisión, estado actual y evita que el autor apruebe su propio plan. Las transiciones de estado y las revisiones se registran en auditoría. El navegador no puede modificar el estado de aprobación ni establecer quién revisó.
+
+RLS permite lectura al docente con asignación activa y a los roles con permiso institucional de revisión. La tabla no es accesible para `anon`; las escrituras directas de `authenticated` están limitadas a columnas de contenido, sin permiso para alterar estado o datos de revisión. No se cargaron asignaturas, grupos, docentes ni planes ficticios. La revisión funcional con usuarios y datos institucionales reales está pendiente.
+
+**Verificaciones técnicas de la tabla:** tres políticas RLS; acceso anónimo SELECT denegado; privilegios de cliente para alterar `workflow_status` y `reviewed_by` denegados; edición de contenido limitada por RLS. Asesores Supabase sin advertencias reportadas.
