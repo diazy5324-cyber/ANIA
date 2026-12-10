@@ -50,6 +50,59 @@ main{min-width:0}.topbar{height:76px;background:#fff;border-bottom:1px solid var
 }
 @media(prefers-reduced-motion:reduce){aside,.menu-overlay{transition:none}}
 
+/* Diseño adaptable de los espacios y formularios de los módulos académicos. */
+#ania-workspace,.content,.content>*{min-width:0;max-width:100%}
+#ania-workspace{overflow-wrap:anywhere}
+#ania-workspace .panel,#ania-workspace .card,#ania-workspace .module-card,
+#ania-workspace .form-card,#ania-workspace .section-card{min-width:0;max-width:100%}
+#ania-workspace form{min-width:0;max-width:100%}
+#ania-workspace input,#ania-workspace select,#ania-workspace textarea,
+#ania-workspace button,#ania-workspace .input,#ania-workspace .field{
+ max-width:100%;box-sizing:border-box
+}
+#ania-workspace input:not([type=checkbox]):not([type=radio]),
+#ania-workspace select,#ania-workspace textarea{width:100%;min-width:0}
+#ania-workspace textarea{resize:vertical}
+#ania-workspace table{max-width:100%;border-collapse:collapse}
+#ania-workspace .table-wrap,#ania-workspace .table-responsive,
+#ania-workspace .table-container,#ania-workspace .overflow-x-auto{
+ max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch
+}
+#ania-workspace .actions,#ania-workspace .form-actions,
+#ania-workspace .toolbar,#ania-workspace .filters,
+#ania-workspace .button-row{display:flex;flex-wrap:wrap;gap:9px;min-width:0}
+#ania-workspace .grid,#ania-workspace .form-grid,
+#ania-workspace .stats-grid,#ania-workspace .module-grid{
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));min-width:0
+}
+@media(max-width:720px){
+ #ania-workspace{width:100%;overflow:visible}
+ #ania-workspace .grid,#ania-workspace .form-grid,
+ #ania-workspace .stats-grid,#ania-workspace .module-grid{
+  grid-template-columns:minmax(0,1fr)!important;gap:12px
+ }
+ #ania-workspace .form-row,#ania-workspace .field-row{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px
+ }
+ #ania-workspace .actions,#ania-workspace .form-actions,
+ #ania-workspace .toolbar,#ania-workspace .filters,
+ #ania-workspace .button-row{align-items:stretch}
+ #ania-workspace .actions button,#ania-workspace .form-actions button,
+ #ania-workspace .button-row button{max-width:100%}
+ #ania-workspace table{display:block;width:100%;overflow-x:auto;white-space:nowrap}
+ #ania-workspace th,#ania-workspace td{padding:9px 10px}
+ #ania-workspace h1{font-size:clamp(22px,6vw,30px);overflow-wrap:anywhere}
+ #ania-workspace h2{font-size:clamp(19px,5vw,25px)}
+ #ania-workspace .panel,#ania-workspace .card{padding:14px!important}
+ .heading h1{overflow-wrap:anywhere}
+ .hero,.panel,.stat,.module{min-width:0}
+}
+@media(max-width:380px){
+ .grid{grid-template-columns:minmax(0,1fr)!important}
+ .content{padding-left:12px;padding-right:12px}
+ .topbar{padding-left:10px;padding-right:10px}
+}
+
 </style>
 </head>
 <body>
