@@ -242,3 +242,11 @@ Por tanto, no existe una cuenta real con la que iniciar sesión, una institució
 - Se agregaron valoraciones por criterio de rúbrica (nivel, puntaje y retroalimentación) al historial del estudiante, respetando las políticas de lectura para docente, estudiante y acudiente verificado.
 - No se duplican ni modifican resultados: se consultan `ania_assessment_competencies`, `ania_competencies`, `ania_rubric_scores` y `ania_rubric_criteria` asociados a la vinculación seleccionada.
 - La disponibilidad real de estos registros depende de evaluaciones y calificaciones existentes; no se insertaron datos de demostración.
+
+
+## Observador estudiantil con evidencia de competencias — 10 de diciembre de 2026
+
+- El observador permite asociar opcionalmente una observación académica a una competencia del mismo grupo, año y asignatura, limitada a la asignación docente cuando corresponda.
+- La relación `competency_id` se valida en PostgreSQL con trigger `SECURITY INVOKER`; no se confía únicamente en los filtros del navegador. Se agregó índice para consultas por institución y competencia.
+- La asociación se muestra en el observador y en el portafolio del estudiante, manteniendo intactas las reglas existentes de observaciones visibles para acudientes verificados.
+- Migración aplicada y versionada como `20261210142500_student_observation_competency_evidence.sql`. No se crearon observaciones ni estudiantes de prueba.
