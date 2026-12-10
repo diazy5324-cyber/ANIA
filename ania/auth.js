@@ -78,7 +78,8 @@ if (!configured) {
   if (sessionError) say("No fue posible consultar la sesión. Intenta nuevamente.", true);
   async function refreshAuthorization(user) {
     if (!user) {
-      window.ANIA_AUTH_CONTEXT = { user: null, roles: [], memberships: [], ready: true, error: null };
+      window.ANIA_CORE?.context.clear();
+      window.ANIA_AUTH_CONTEXT = { user: null, roles: [], globalRoles: [], memberships: [], ready: true, error: null };
       window.dispatchEvent(new CustomEvent("ania:authorization", { detail: window.ANIA_AUTH_CONTEXT }));
       return;
     }
@@ -91,18 +92,24 @@ if (!configured) {
       .maybeSingle();
     const { data, error } = await supabase
       .from("ania_memberships")
-      .select("id,institution_id,membership_status,ania_role_assignments(role_key,active)")
+      .select("id,institution_id,membership_status,ania_institutions(id,display_name,legal_name),ania_role_assignments(role_key,active)")
       .eq("user_id", user.id)
       .eq("membership_status", "active");
     if (error) {
-      window.ANIA_AUTH_CONTEXT = { user, roles: [], memberships: [], ready: true, error: "No fue posible validar tus permisos institucionales." };
+      window.ANIA_CORE?.context.clear();
+      window.ANIA_AUTH_CONTEXT = { user, roles: [], globalRoles: [], memberships: [], ready: true, error: "No fue posible validar tus permisos institucionales." };
     } else {
       const memberships = data || [];
-      const roles = [...new Set([
+      const institutions = platformAdmin
+        ? ((await supabase.from("ania_institutions").select("id,display_name,legal_name").order("display_name")).data || [])
+        : memberships.map(m => m.ania_institutions).filter(Boolean);
+      const globalRoles = [...new Set([
         ...memberships.flatMap(m => (m.ania_role_assignments || []).filter(r => r.active).map(r => r.role_key)),
         ...(platformAdmin ? ["platform_admin"] : [])
       ])];
-      window.ANIA_AUTH_CONTEXT = { user, roles, memberships, ready: true, error: null };
+      window.ANIA_CORE?.context.initialize({ user, memberships, institutions, isPlatformAdmin: Boolean(platformAdmin) });
+      const active = window.ANIA_CORE?.context.getSnapshot();
+      window.ANIA_AUTH_CONTEXT = { user, roles: active?.activeRoles || [], globalRoles, memberships, ready: true, error: null };
     }
     window.dispatchEvent(new CustomEvent("ania:authorization", { detail: window.ANIA_AUTH_CONTEXT }));
   }
