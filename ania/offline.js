@@ -77,12 +77,14 @@
   emit();return {synced,pending:await pending(ownerId)};
  }
  const api={
-  status(){return {online:navigator.onLine,pending:null};},
+  status(){return {online:navigator.onLine};},
   subscribe(fn){listeners.add(fn);return()=>listeners.delete(fn);},
   cachePut,cacheGet,authPut,authGet,enqueueAttendance,pending,flushAttendance,
   async start(){
    if("serviceWorker" in navigator){try{await navigator.serviceWorker.register("./sw.js",{scope:"./"});}catch(e){console.warn("ANIA: no se pudo registrar el modo instalable",e);}}
-   emit();
+   const top=document.querySelector(".topbar");if(top&&!document.getElementById("ania-offline-indicator")){const badge=document.createElement("div");badge.id="ania-offline-indicator";badge.style.cssText="font-size:11px;color:#53697b;padding:7px 10px;border:1px solid #e4eaf0;border-radius:9px;margin-left:auto;margin-right:16px";top.insertBefore(badge,top.querySelector(".user"));}
+   const refresh=async()=>{const badge=document.getElementById("ania-offline-indicator");if(!badge)return;const owner=window.ANIA_AUTH_CONTEXT?.user?.id;let count=0;try{if(owner)count=await pending(owner);}catch(_){}badge.textContent=navigator.onLine?"En línea"+(count?" · "+count+" pendiente(s)":""):"Sin conexión"+(count?" · "+count+" pendiente(s)":"");badge.style.color=navigator.onLine?"#24745b":"#a36a16";};
+   window.addEventListener("ania:authorization",refresh);refresh();emit();
   }
  };
  window.ANIA_OFFLINE=api;
