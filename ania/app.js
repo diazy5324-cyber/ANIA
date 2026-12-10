@@ -62,6 +62,11 @@
   if(userRole)userRole.textContent=roleLabel();
   if(crumb)crumb.textContent=document.querySelector('[data-view="'+activeView+'"]')?.textContent.trim()||"Resumen académico";
   if(title)title.textContent=v.title;if(sub)sub.textContent=v.sub;
+  if(hero){
+   hero.innerHTML='<div class="eyebrow">'+esc(v.eyebrow||"Plataforma académica ANIA")+'</div><h2>'+esc(v.intro||v.title)+'</h2><p>'+esc(v.sub||"Organiza la enseñanza y el aprendizaje en un solo entorno.")+'</p>';
+   hero.setAttribute("aria-label",v.title||"Módulo académico");
+  }
+  workspace.dataset.activeView=activeView;
   workspace.innerHTML='<div class="sectionhead" style="margin-top:25px"><h3>'+esc(v.intro)+'</h3><span>'+esc(roleLabel())+'</span></div>'+
    (connected.has(activeView)?'<div class="panel" style="padding:17px 20px;margin-bottom:14px"><div class="eyebrow">'+esc(v.eyebrow)+'</div><p style="margin:7px 0 0;color:#53697b;font-size:13px">Este espacio utiliza los módulos académicos conectados de ANIA. La información visible y las operaciones disponibles dependen de tu sesión, institución activa y permisos validados por el servidor.</p></div>':
    '<div class="panel" style="padding:20px"><div class="eyebrow">'+esc(v.eyebrow)+'</div><p style="margin:8px 0;color:#53697b;font-size:13px">'+esc(v.sub)+'</p><span class="status">En desarrollo</span></div>');
