@@ -73,7 +73,7 @@
     return '<article style="border:1px solid #e4eaf0;border-radius:9px;padding:12px">'+
      '<div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><strong>'+esc(childName(l.student_id))+'</strong><span class="status">'+esc(l.link_status)+'</span></div>'+
      '<div style="font-size:11px;color:#68798a;margin-top:4px">'+(manage()?esc(guardianName(l.guardian_membership_id))+" · ":"")+esc(rel[l.relationship]||l.relationship)+'</div>'+
-     (manage()&&l.link_status==="active"?'<button type="button" data-revoke="'+esc(l.id)+'" style="margin-top:8px;border:1px solid #e4eaf0;background:#fff;border-radius:7px;padding:6px 9px;cursor:pointer;font-size:11px">Retirar autorización</button>':'')+
+     (manage()&&l.link_status==="active"?'<button type="button" data-revoke="'+esc(l.id)+'" style="margin-top:8px;border:1px solid #e4eaf0;background:#fff;border-radius:7px;padding:6px 9px;cursor:pointer;font-size:11px">Retirar autorización</button>':manage()&&l.link_status==="ended"?'<button type="button" data-reactivate="'+esc(l.id)+'" style="margin-top:8px;border:1px solid #dce5ec;background:#fff;border-radius:7px;padding:6px 9px;cursor:pointer;font-size:11px;color:#24745b">Reactivar autorización</button>':'')+
     '</article>';
    }).join(""):'<p style="color:#68798a;font-size:13px">No hay vínculos disponibles.</p>')+'</div>'+
    (guardian()?'<h3 style="margin:22px 0 10px">Matrícula activa</h3><div style="display:grid;gap:8px">'+state.enrollments.map(e=>'<article style="border:1px solid #e4eaf0;border-radius:8px;padding:10px"><strong>'+esc(childName(e.student_id))+'</strong><div style="font-size:11px;color:#68798a">'+esc(yearName(e.academic_year_id))+' · '+esc(groupName(e.academic_group_id))+'</div></article>').join("")+'</div>':'')+
@@ -82,6 +82,7 @@
   host.querySelector("#ania-guardian-institution")?.addEventListener("change",e=>{if(e.target.value){window.ANIA_CORE.context.select(e.target.value);draw();}});
   host.querySelector("#ania-guardian-form")?.addEventListener("submit",createLink);
   host.querySelectorAll("[data-revoke]").forEach(b=>b.addEventListener("click",()=>revoke(b.dataset.revoke)));
+  host.querySelectorAll("[data-reactivate]").forEach(b=>b.addEventListener("click",()=>reactivate(b.dataset.reactivate)));
  }
  async function createLink(e){
   e.preventDefault();if(!navigator.onLine){const el=host.querySelector("#ania-guardian-feedback");if(el)el.innerHTML=message("La autorización de vínculos requiere conexión.",true);return;}if(state.busy)return;state.busy=true;
@@ -106,6 +107,16 @@
    if(error)throw error;await load();render();
    host.querySelector("#ania-guardian-feedback").innerHTML=message("Autorización retirada.");
   }catch(err){host.querySelector("#ania-guardian-feedback").innerHTML=message(err.message||"No fue posible retirar la autorización.",true);}
+  finally{state.busy=false;}
+ }
+ async function reactivate(id){
+  if(!navigator.onLine){const el=host.querySelector("#ania-guardian-feedback");if(el)el.innerHTML=message("Reactivar autorizaciones requiere conexión.",true);return;}
+  if(state.busy)return;state.busy=true;
+  try{
+   const {error}=await window.ANIA_SUPABASE.from("ania_guardian_student_links").update({link_status:"active"}).eq("id",id);
+   if(error)throw error;await load();render();
+   host.querySelector("#ania-guardian-feedback").innerHTML=message("Autorización reactivada y verificada.");
+  }catch(err){host.querySelector("#ania-guardian-feedback").innerHTML=message(err.message||"No fue posible reactivar la autorización.",true);}
   finally{state.busy=false;}
  }
  async function draw(){
