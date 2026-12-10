@@ -67,7 +67,8 @@
     if (!roleAccess[view]) return true;
     if (!auth.ready || !auth.user) return false;
     if (auth.error) return false;
-    return auth.roles.some(role => roleAccess[view].includes(role));
+    const effectiveRoles = auth.roles.flatMap(role => role === "rector" ? ["rector", "institution_admin"] : [role]);
+    return effectiveRoles.some(role => roleAccess[view].includes(role));
   }
   document.addEventListener("click", event => {
     const button = event.target.closest(".navitem[data-view]");
@@ -94,7 +95,8 @@
     if (auth.user && auth.ready && !auth.error && auth.roles.length) {
       const labels = {
         platform_admin: "Administrador de plataforma",
-        institution_admin: "Administrador institucional",
+        institution_admin: "Rectoría institucional",
+        rector: "Rector",
         academic_coordinator: "Coordinación académica",
         administrative_staff: "Secretaría / administrativo",
         teacher: "Docente",
