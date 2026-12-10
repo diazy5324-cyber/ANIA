@@ -31,7 +31,8 @@
     const pbox=el.querySelector("#ania-yearend-processes");
     if(pe){pbox.textContent=pe.message;return;}
     pbox.innerHTML=processes?.length?processes.map(p=>'<button type="button" class="module" data-process="'+esc(p.id)+'" style="display:block;width:100%;text-align:left;margin:6px 0"><strong>'+esc(opts.find(y=>y.id===p.source_academic_year_id)?.name||"Año académico")+'</strong><p>'+esc(p.process_status)+' · '+new Date(p.created_at).toLocaleDateString("es-CO")+'</p></button>').join(""):'<p>No hay procesos creados para esta institución.</p>';
-    el.querySelector("#ania-yearend-source").addEventListener("change",e=>inspectYear(e.target.value));\n    el.querySelector("#ania-yearend-create").addEventListener("click",async()=>{
+    el.querySelector("#ania-yearend-source").addEventListener("change",e=>inspectYear(e.target.value));
+    el.querySelector("#ania-yearend-create").addEventListener("click",async()=>{
       const source=el.querySelector("#ania-yearend-source").value,target=el.querySelector("#ania-yearend-target").value||null;
       if(!source){msg("Selecciona el año académico de origen.",true);return;}
       const button=el.querySelector("#ania-yearend-create");button.disabled=true;
