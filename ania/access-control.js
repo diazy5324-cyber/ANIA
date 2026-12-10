@@ -93,7 +93,7 @@
         platform_admin: "Administrador de plataforma",
         institution_admin: "Administrador institucional",
         academic_coordinator: "Coordinación académica",
-        administrative_staff: "Personal administrativo",
+        administrative_staff: "Secretaría / administrativo",
         teacher: "Docente",
         student: "Estudiante",
         guardian: "Acudiente"
