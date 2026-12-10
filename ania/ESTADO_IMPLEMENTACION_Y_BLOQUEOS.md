@@ -234,3 +234,11 @@ Por tanto, no existe una cuenta real con la que iniciar sesión, una institució
 - La estructura guiada no se presenta como IA generativa. La IA real requiere proveedor y secreto configurados en backend; no se expone ninguna clave al navegador.
 - Se añadió la validación transaccional `private.validate_ania_lesson_plan_curriculum()` como trigger `SECURITY INVOKER`: impide asociar una clase a una unidad de otra institución, año, grupo, asignatura o periodo. Migración aplicada y versionada en `20261210142000_lesson_plan_curriculum_unit_integrity.sql`.
 - Pendiente prueba E2E de docente, coordinación y estudiante, porque el proyecto aún no tiene usuarios, institución ni asignaciones reales.
+
+
+## Portafolio de competencias y evidencias — 10 de diciembre de 2026
+
+- El portafolio académico ahora incorpora evidencias de competencias vinculadas a evaluaciones y resultados por estudiante, cuando los permisos RLS permiten su lectura.
+- Se agregaron valoraciones por criterio de rúbrica (nivel, puntaje y retroalimentación) al historial del estudiante, respetando las políticas de lectura para docente, estudiante y acudiente verificado.
+- No se duplican ni modifican resultados: se consultan `ania_assessment_competencies`, `ania_competencies`, `ania_rubric_scores` y `ania_rubric_criteria` asociados a la vinculación seleccionada.
+- La disponibilidad real de estos registros depende de evaluaciones y calificaciones existentes; no se insertaron datos de demostración.
