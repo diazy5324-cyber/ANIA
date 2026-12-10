@@ -227,6 +227,81 @@ export type Database = {
           },
         ]
       }
+      ania_enrollments: {
+        Row: {
+          academic_group_id: string
+          academic_year_id: string
+          created_at: string
+          created_by: string | null
+          ended_on: string | null
+          enrolled_on: string
+          enrollment_status: string
+          id: string
+          institution_id: string
+          notes: string | null
+          student_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          academic_group_id: string
+          academic_year_id: string
+          created_at?: string
+          created_by?: string | null
+          ended_on?: string | null
+          enrolled_on?: string
+          enrollment_status?: string
+          id?: string
+          institution_id: string
+          notes?: string | null
+          student_id: string
+          updated_at?: string
+        }
+        Update: {
+          academic_group_id?: string
+          academic_year_id?: string
+          created_at?: string
+          created_by?: string | null
+          ended_on?: string | null
+          enrolled_on?: string
+          enrollment_status?: string
+          id?: string
+          institution_id?: string
+          notes?: string | null
+          student_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ania_enrollment_group_year_fk"
+            columns: ["academic_group_id", "institution_id", "academic_year_id"]
+            isOneToOne: false
+            referencedRelation: "ania_academic_groups"
+            referencedColumns: ["id", "institution_id", "academic_year_id"]
+          },
+          {
+            foreignKeyName: "ania_enrollment_student_fk"
+            columns: ["student_id", "institution_id"]
+            isOneToOne: false
+            referencedRelation: "ania_students"
+            referencedColumns: ["id", "institution_id"]
+          },
+          {
+            foreignKeyName: "ania_enrollment_year_fk"
+            columns: ["academic_year_id", "institution_id"]
+            isOneToOne: false
+            referencedRelation: "ania_academic_years"
+            referencedColumns: ["id", "institution_id"]
+          },
+          {
+            foreignKeyName: "ania_enrollments_institution_id_fkey"
+            columns: ["institution_id"]
+            isOneToOne: false
+            referencedRelation: "ania_institutions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ania_grade_levels: {
         Row: {
           id: string
@@ -616,6 +691,90 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "ania_permission_catalog"
             referencedColumns: ["permission_key"]
+          },
+        ]
+      }
+      ania_student_private_data: {
+        Row: {
+          birth_date: string | null
+          created_at: string
+          document_number: string | null
+          document_type: string | null
+          institution_id: string
+          student_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          birth_date?: string | null
+          created_at?: string
+          document_number?: string | null
+          document_type?: string | null
+          institution_id: string
+          student_id: string
+          updated_at?: string
+        }
+        Update: {
+          birth_date?: string | null
+          created_at?: string
+          document_number?: string | null
+          document_type?: string | null
+          institution_id?: string
+          student_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ania_student_private_data_student_id_institution_id_fkey"
+            columns: ["student_id", "institution_id"]
+            isOneToOne: true
+            referencedRelation: "ania_students"
+            referencedColumns: ["id", "institution_id"]
+          },
+        ]
+      }
+      ania_students: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          first_names: string
+          id: string
+          institution_id: string
+          last_names: string
+          student_code: string | null
+          student_status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          first_names: string
+          id?: string
+          institution_id: string
+          last_names: string
+          student_code?: string | null
+          student_status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          first_names?: string
+          id?: string
+          institution_id?: string
+          last_names?: string
+          student_code?: string | null
+          student_status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ania_students_institution_id_fkey"
+            columns: ["institution_id"]
+            isOneToOne: false
+            referencedRelation: "ania_institutions"
+            referencedColumns: ["id"]
           },
         ]
       }
