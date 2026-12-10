@@ -50,7 +50,7 @@ function setSession(session) {
   const signedIn = Boolean(session?.user);
   state.textContent = signedIn ? "Sesión autenticada" : "Sin sesión";
   help.textContent = signedIn
-    ? "Cuenta autenticada. El directorio público puede consultarse; los módulos personales y académicos permanecen bloqueados hasta disponer de autorización segura."
+    ? "Cuenta autenticada. Los módulos se habilitan según tu autorización institucional; sin conexión se utilizan datos locales cifrados y los cambios se revalidan al sincronizar."
     : "Inicia sesión con tu cuenta institucional. Los permisos se validan en el servidor.";
   login.hidden = signedIn;
   reset.hidden = signedIn;
@@ -95,7 +95,17 @@ if (!configured) {
       .select("id,institution_id,membership_status,ania_institutions(id,display_name,legal_name),ania_role_assignments(role_key,active)")
       .eq("user_id", user.id)
       .eq("membership_status", "active");
-    if (error) {
+    if (error && !navigator.onLine) {
+      const cached = await window.ANIA_OFFLINE?.authGet(user.id);
+      if (cached) {
+        window.ANIA_CORE?.context.initialize({ user, memberships: cached.memberships || [], institutions: cached.institutions || [], isPlatformAdmin: Boolean(cached.isPlatformAdmin) });
+        const active = window.ANIA_CORE?.context.getSnapshot();
+        window.ANIA_AUTH_CONTEXT = { user, roles: active?.activeRoles || [], globalRoles: cached.globalRoles || [], memberships: cached.memberships || [], ready: true, error: null, offline: true };
+      } else {
+        window.ANIA_CORE?.context.clear();
+        window.ANIA_AUTH_CONTEXT = { user, roles: [], globalRoles: [], memberships: [], ready: true, error: "No existe una autorización local vigente. Conéctate a internet para validar tu acceso.", offline: true };
+      }
+    } else if (error) {
       window.ANIA_CORE?.context.clear();
       window.ANIA_AUTH_CONTEXT = { user, roles: [], globalRoles: [], memberships: [], ready: true, error: "No fue posible validar tus permisos institucionales." };
     } else {
@@ -109,7 +119,9 @@ if (!configured) {
       ])];
       window.ANIA_CORE?.context.initialize({ user, memberships, institutions, isPlatformAdmin: Boolean(platformAdmin) });
       const active = window.ANIA_CORE?.context.getSnapshot();
-      window.ANIA_AUTH_CONTEXT = { user, roles: active?.activeRoles || [], globalRoles, memberships, ready: true, error: null };
+      window.ANIA_AUTH_CONTEXT = { user, roles: active?.activeRoles || [], globalRoles, memberships, ready: true, error: null, offline: false };
+      try { await window.ANIA_OFFLINE?.authPut(user.id, { memberships, institutions, isPlatformAdmin: Boolean(platformAdmin), globalRoles }); } catch (cacheError) { console.warn("ANIA: no se pudo guardar el contexto offline", cacheError); }
+      if (navigator.onLine) { try { await window.ANIA_OFFLINE?.flushAttendance(supabase, user.id); } catch (syncError) { console.warn("ANIA: sincronización pendiente", syncError); } }
     }
     window.dispatchEvent(new CustomEvent("ania:authorization", { detail: window.ANIA_AUTH_CONTEXT }));
   }
