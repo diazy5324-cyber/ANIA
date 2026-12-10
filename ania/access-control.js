@@ -6,7 +6,7 @@
     acudientes: ["platform_admin", "institution_admin", "administrative_staff", "guardian"],
     estructura: ["platform_admin", "institution_admin", "academic_coordinator"],
     academico: ["platform_admin", "institution_admin", "academic_coordinator", "teacher"],
-    evaluacion: ["platform_admin", "academic_coordinator", "teacher"],
+    evaluacion: ["platform_admin", "institution_admin", "academic_coordinator", "teacher"],
     docentes: ["platform_admin", "institution_admin", "academic_coordinator", "administrative_staff"],
     estudiantes: ["platform_admin", "institution_admin", "academic_coordinator", "administrative_staff", "teacher", "student", "guardian"],
     recursos: ["platform_admin", "institution_admin", "academic_coordinator", "teacher", "student", "guardian"],
