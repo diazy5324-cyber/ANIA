@@ -213,3 +213,14 @@ Por tanto, no existe una cuenta real con la que iniciar sesión, una institució
 
 - Ajuste de autorización adicional: coordinación y administración institucional pueden publicar o archivar guías creadas por docentes sin cambiar la autoría original; el trigger impide modificar el autor y el alcance académico.
 - Corrección aplicada en Supabase y versionada en `20261210141500_learning_guides_admin_update_policy.sql`.
+
+
+## Biblioteca pedagógica avanzada — actualización 10 de diciembre de 2026
+
+- Se amplió `ania_learning_resources` con tema, palabras clave, etiquetas, competencia y unidad curricular.
+- La migración remota aplicada `20261210140159_learning_resources_curriculum_metadata` está versionada en `supabase/migrations/20261210140159_learning_resources_curriculum_metadata.sql`.
+- Se añadieron límites de metadatos, índices de búsqueda por etiquetas y referencias curriculares, y un trigger `SECURITY INVOKER` que valida que competencia y unidad pertenezcan al mismo contexto institucional, año, grupo y asignatura del recurso.
+- La interfaz de recursos ahora permite registrar esos metadatos y filtrar por texto, grupo, asignatura, competencia, tipo y estado.
+- El bucket sigue siendo privado (20 MB, tipos permitidos existentes); las políticas de Storage y RLS existentes se conservaron. No se abrieron archivos al público.
+- Verificación SQL: las cinco columnas nuevas existen. Supabase Security/Performance/Health: comprobación completada sin incidencias de severidad warning en la consulta realizada.
+- Pendiente: prueba funcional con docentes/estudiantes reales y comprobar carga/descarga en sesión autenticada. La base aún carece de institución y usuarios reales, por lo que no se inventaron registros.
