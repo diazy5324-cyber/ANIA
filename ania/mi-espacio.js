@@ -138,7 +138,12 @@
   if(c.error){host.innerHTML='<div class="notice">'+esc(c.error)+'</div>';return;}
   if(!c.roles?.includes("student")){host.innerHTML='<div class="notice">Este espacio está disponible para cuentas con rol estudiante.</div>';return;}
   if(!x?.activeInstitutionId){host.innerHTML='<div class="notice">Selecciona tu institución.</div>';return;}
-  try{await load();render();}catch(e){host.innerHTML='<div class="notice">'+esc(e.message||"No se pudo cargar tu espacio.")+'</div>';}
+  try{await load();render();}catch(e){
+   const networkError=/fetch|network|timeout|offline/i.test(String(e.message||""));
+   const cached=networkError?await window.ANIA_OFFLINE?.cacheGet(c.user.id,"student-space:"+x.activeInstitutionId):null;
+   if(cached){for(const key of ["student","enrollments","groups","years","results","assessments","attendance","lessons","exams","attempts"])state[key]=cached[key]||[];state.institutionId=x.activeInstitutionId;render();return;}
+   host.innerHTML='<div class="notice">'+esc(e.message||"No se pudo cargar tu espacio.")+'</div>';
+  }
  }
  window.addEventListener("ania:view",e=>{if(e.detail?.view==="mi-espacio")draw();else stopTimer();});
  window.addEventListener("ania:authorization",()=>{if(document.querySelector('.navitem.active[data-view="mi-espacio"]'))draw();});
