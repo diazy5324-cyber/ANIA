@@ -106,9 +106,7 @@
         academic_coordinator: "Coordinación académica",
         administrative_staff: "Secretaría / administrativo",
         teacher: "Docente",
-        student: "Estudiante",
-        guardian: "Acudiente"
-      };
+        student: "Estudiante",      };
       const small = document.querySelector(".user small");
       if (small) small.textContent = auth.roles.map(r => labels[r] || r).join(" · ");
     }
