@@ -28,6 +28,7 @@ ANIA es una plataforma educativa institucional nueva, con identidad, infraestruc
 - `planeacion-clases.js`: programación de sesiones por asignación docente.
 - `asistencia.js`: registro de asistencia por sesión y matrícula activa.
 - `evaluaciones.js`: evaluaciones, publicación, calificaciones y retroalimentación con validación de puntaje en PostgreSQL.
+- `informes.js`: indicadores agregados de matrícula, clases, asistencia y resultados según el alcance autorizado.
 - `MODULARIDAD_Y_CONTRATOS.md`: límites, contratos y organización modular.
 - `INFRAESTRUCTURA_Y_ENTORNOS.md`: entornos e infraestructura vigente.
 - `MODELO_AUTORIZACION.md`: membresías, roles, invitaciones y auditoría.
