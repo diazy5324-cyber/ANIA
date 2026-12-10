@@ -269,4 +269,5 @@ Por tanto, no existe una cuenta real con la que iniciar sesión, una institució
 - Las consultas siguen sujetas a RLS. La lectura de nombres de docentes es opcional y si el perfil no está disponible se muestra una etiqueta genérica.
 - Es una herramienta de acompañamiento formativo basada en evidencias de planeación; no califica, clasifica ni genera rankings de docentes.
 - Integrado en navegación, control de roles, manifiesto y caché PWA `ania-shell-v56`.
-- Pendiente: validación CI, despliegue de preview y prueba funcional con una institución y cuentas reales.
+- Verificación del código: GitHub Actions #119, pasos de sintaxis JavaScript y validación de HTML/activos del service worker completados correctamente. Vercel preview `dpl_83B6bjWHovNWT2Wj8rRxteaS46No` quedó `READY` para el commit `2942897585f9bd7c184b63336e13edcadfa3c10c`; alias estable de la rama: `https://ania-git-ania-foundation-yerson-morenomosquera-ania.vercel.app`.
+- Pendiente: prueba funcional con una institución y cuentas reales; no hay datos suficientes para validar la lectura RLS entre roles.
