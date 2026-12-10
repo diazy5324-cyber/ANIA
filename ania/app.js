@@ -18,10 +18,11 @@
   vinculos:{title:"Vinculación de cuentas de estudiantes",sub:"Verifica qué cuenta autenticada corresponde a cada ficha oficial.",eyebrow:"Identidad estudiantil",intro:"Una identidad digital vinculada a cada ficha escolar"},
   "mi-espacio":{title:"Mi espacio de estudiante",sub:"Consulta tu trayectoria, asistencia, clases y resultados autorizados.",eyebrow:"Espacio personal",intro:"Tu aprendizaje y progreso escolar"},
   acudientes:{title:"Acudientes y familia",sub:"Administra los vínculos familiares y consulta la información autorizada de los estudiantes.",eyebrow:"Comunidad familiar",intro:"Familia e institución conectadas"},
+  actividades:{title:"Actividades y entregas",sub:"Asigna tareas, talleres y proyectos; recibe y califica entregas.",eyebrow:"Aula y aprendizaje",intro:"Actividades que conectan enseñanza y práctica"},
   recursos:{title:"Recursos y aula virtual",sub:"Conecta materiales, actividades, entregas y comunicación.",eyebrow:"Enseñanza y aprendizaje",intro:"Recursos disponibles para aprender y enseñar"},
   informes:{title:"Informes institucionales",sub:"Convierte la información autorizada en seguimiento y decisiones.",eyebrow:"Analítica educativa",intro:"Información clara para decidir mejor"}
  };
- const connected=new Set(["instituciones","configuracion","usuarios","estructura","academico","planeacion","horarios","asistencia","evaluacion","preguntas","simulacros","docentes","estudiantes","vinculos","mi-espacio","acudientes","recursos"]);
+ const connected=new Set(["instituciones","configuracion","usuarios","estructura","academico","planeacion","horarios","asistencia","evaluacion","preguntas","simulacros","docentes","estudiantes","vinculos","mi-espacio","acudientes","recursos","actividades"]);
  const labels={platform_admin:"Administrador de plataforma",institution_admin:"Administrador institucional",academic_coordinator:"Coordinación académica",administrative_staff:"Personal administrativo",teacher:"Docente",student:"Estudiante",guardian:"Acudiente"};
  const content=document.querySelector(".content"),hero=document.querySelector(".hero");if(!content||!hero)return;
  let activeView="inicio";
