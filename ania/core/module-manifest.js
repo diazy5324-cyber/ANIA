@@ -20,7 +20,7 @@
     { id:"guardian-family", title:"Acudientes y familia", version:"0.1.0", entrypoint:"acudientes.js", maturity:"connected-crud", dataSource:"Supabase + RLS" },
     { id:"user-management", title:"Usuarios y permisos", version:"0.1.0", entrypoint:"usuarios.js", maturity:"connected-crud", dataSource:"Supabase Auth + Edge Functions + RLS" },
     { id:"academic-management", title:"Gestión académica y planes de área", version:"0.3.0", entrypoint:"gestion-academica.js", maturity:"connected-crud", dataSource:"Supabase + RLS + Edge Functions" },
-    { id:"lesson-planning", title:"Planeación de clases", version:"0.1.0", entrypoint:"planeacion-clases.js", maturity:"connected-offline-queue", dataSource:"Supabase + RLS + caché cifrada + cola idempotente" },
+    { id:"lesson-planning", title:"Planeación de clases", version:"0.1.0", entrypoint:"planeacion-clases.js", maturity:"connected-guided-planning-curriculum-resources-offline-queue", dataSource:"Supabase + RLS + unidades curriculares + biblioteca publicada + caché cifrada + cola idempotente" },
     { id:"attendance", title:"Asistencia", version:"0.1.0", entrypoint:"asistencia.js", maturity:"connected-crud", dataSource:"Supabase + RLS" },
     { id:"timetable", title:"Horarios institucionales", version:"0.1.0", entrypoint:"horarios.js", maturity:"connected-crud", dataSource:"Supabase + RLS + prevención de cruces SQL" },
     { id:"virtual-classrooms", title:"Clases virtuales y reuniones", version:"0.1.0", entrypoint:"clases-virtuales.js", maturity:"connected-workflow", dataSource:"Supabase + RLS por asignación + enlaces HTTPS privados" },
