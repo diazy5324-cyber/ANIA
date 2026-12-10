@@ -26,7 +26,7 @@
   vinculos:{title:"Vinculación académica de cuentas",sub:"Verifica qué cuenta autenticada corresponde a cada ficha escolar.",eyebrow:"Identidad estudiantil",intro:"Una identidad digital vinculada a cada ficha escolar"},
   "mi-espacio":{title:"Mi espacio de estudiante",sub:"Consulta tu trayectoria, asistencia, clases y resultados autorizados.",eyebrow:"Espacio personal",intro:"Tu aprendizaje y progreso escolar"},
   "plan-estudio":{title:"Mi plan personal de estudio",sub:"Define metas de aprendizaje, organiza tus acciones y registra tus avances.",eyebrow:"Autonomía y hábitos",intro:"Tu aprendizaje con metas claras"},
-  portafolio:{title:"Portafolio académico",sub:"Reúne resultados, actividades, asistencia, observaciones y reconocimientos en una trayectoria de aprendizaje.",eyebrow:"Trayectoria del estudiante",intro:"Evidencias del proceso de aprendizaje"},
+  portafolio:{title:"Portafolio académico",sub:"Reúne resultados, evidencias de competencias, rúbricas y acompañamiento académico.",eyebrow:"Trayectoria del estudiante",intro:"Evidencias del proceso de aprendizaje"},
   progreso:{title:"Progreso académico",sub:"Consulta resultados normalizados por asignatura y periodo, junto con los registros de asistencia.",eyebrow:"Analítica del aprendizaje",intro:"Una lectura clara del avance académico"},
   acudientes:{title:"Familia y acudientes",sub:"Consulta la información académica autorizada de los estudiantes vinculados.",eyebrow:"Comunidad familiar",intro:"Familia e institución conectadas"},
   documentos:{title:"Documentos académicos",sub:"Emite y consulta constancias de estudio y documentos de trayectoria académica.",eyebrow:"Documentación académica",intro:"Registros académicos con trazabilidad"},
