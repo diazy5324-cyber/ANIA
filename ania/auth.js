@@ -23,6 +23,7 @@ panel.innerHTML = `
       <input id="ania-password" type="password" autocomplete="current-password" required placeholder="Tu contraseña" style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit">
     </label>
     <button id="ania-login" type="submit" style="padding:11px 16px;border:0;border-radius:9px;background:#153a5b;color:white;font-weight:700;cursor:pointer">Iniciar sesión</button>\n    <button id="ania-signup" type="button" style="padding:11px 16px;border:1px solid #cbd9e4;border-radius:9px;background:#fff;color:#245b88;font-weight:700;cursor:pointer">Crear cuenta</button>
+    <button id="ania-resend-confirmation" type="button" hidden style="padding:11px 12px;border:1px solid #dce5ec;border-radius:9px;background:white;color:#245b88;cursor:pointer">Reenviar confirmación</button>
     <button id="ania-reset" type="button" style="padding:11px 12px;border:1px solid #dce5ec;border-radius:9px;background:white;color:#245b88;cursor:pointer">Recuperar contraseña</button>
     <button id="ania-logout" type="button" hidden style="padding:11px 12px;border:1px solid #dce5ec;border-radius:9px;background:white;color:#245b88;cursor:pointer">Cerrar sesión</button>
   </form>
@@ -39,6 +40,7 @@ const email = panel.querySelector("#ania-email");
 const password = panel.querySelector("#ania-password");
 const login = panel.querySelector("#ania-login");
 const signup = panel.querySelector("#ania-signup");
+const resend = panel.querySelector("#ania-resend-confirmation");
 const reset = panel.querySelector("#ania-reset");
 const logout = panel.querySelector("#ania-logout");
 
@@ -46,6 +48,19 @@ function say(text, bad = false) {
   message.textContent = text;
   message.style.color = bad ? "#a33b35" : "#53697b";
 }
+function authMessage(error, action = "generic") {
+  const code = String(error?.code || error?.name || "").toLowerCase();
+  const raw = String(error?.message || "").toLowerCase();
+  if (code.includes("email_not_confirmed") || raw.includes("email not confirmed")) return "Tu cuenta existe, pero el correo aún no está confirmado. Pulsa «Reenviar confirmación», revisa Recibidos y Spam y abre el enlace desde el mismo dispositivo.";
+  if (code.includes("invalid_credentials") || raw.includes("invalid login credentials")) return "Correo o contraseña incorrectos. Si acabas de registrarte, confirma primero tu correo.";
+  if (raw.includes("redirect") && (raw.includes("allow") || raw.includes("not allowed"))) return "Supabase rechazó el enlace de retorno. La URL de ANIA debe agregarse a la lista de Redirect URLs del proyecto.";
+  if (code.includes("user_already_exists") || raw.includes("already registered")) return "Este correo ya tiene una cuenta. Inicia sesión o solicita recuperar la contraseña.";
+  if (code.includes("weak_password") || raw.includes("password should be")) return "La contraseña no cumple los requisitos de seguridad. Usa al menos 8 caracteres.";
+  if (code.includes("over_email_send_rate_limit") || raw.includes("rate limit")) return "Se alcanzó el límite temporal de correos. Espera un momento antes de solicitar otro.";
+  if (raw.includes("invalid email")) return "Escribe una dirección de correo válida.";
+  return (action === "signup" ? "No se pudo crear la cuenta: " : action === "login" ? "No se pudo iniciar sesión: " : "") + (error?.message || "error de conexión con el servicio de autenticación.");
+}
+const AUTH_REDIRECT_URL = "https://ania-git-ania-foundation-yerson-morenomosquera-ania.vercel.app/";
 let authGeneration = 0;
 function setSession(session) {
   const signedIn = Boolean(session?.user);
@@ -55,6 +70,7 @@ function setSession(session) {
     : "Inicia sesión con tu cuenta institucional. Los permisos se validan en el servidor.";
   login.hidden = signedIn;
   reset.hidden = signedIn;
+  resend.hidden = signedIn;
   logout.hidden = !signedIn;
   email.disabled = signedIn;
   password.disabled = signedIn;
@@ -191,8 +207,9 @@ if (!configured) {
       if (error) throw error;
       password.value = "";
       say("Inicio de sesión correcto. La autorización de módulos se habilitará después de validar el perfil institucional.");
-    } catch (_error) {
-      say("No se pudo iniciar sesión. Verifica el correo y la contraseña o solicita ayuda al administrador.", true);
+    } catch (error) {
+      say(authMessage(error, "login"), true);
+      if (String(error?.code || "").includes("email_not_confirmed") || String(error?.message || "").toLowerCase().includes("email not confirmed")) resend.hidden = false;
     } finally { login.disabled = false; }
   });
   signup.addEventListener("click", async () => {
@@ -206,18 +223,32 @@ if (!configured) {
       const { data, error } = await supabase.auth.signUp({
         email: address,
         password: secret,
-        options: { emailRedirectTo: window.location.origin + window.location.pathname }
+        options: { emailRedirectTo: AUTH_REDIRECT_URL }
       });
       if (error) throw error;
       password.value = "";
       if (data.session) {
-        say("Cuenta creada. La autorización institucional sigue pendiente; ningún rol se asigna automáticamente.");
+        resend.hidden = true;
+        say("Cuenta creada y correo confirmado. La autorización institucional sigue pendiente; ningún rol se asigna automáticamente.");
       } else {
-        say("Solicitud recibida. Revisa tu correo y confirma la dirección para completar el registro. La cuenta queda pendiente y sin permisos institucionales.");
+        resend.hidden = false;
+        say("La cuenta fue registrada o ya existe pendiente de confirmación. Revisa Recibidos y Spam. El enlace debe abrir ANIA; después podrás iniciar sesión. La cuenta no recibe roles automáticamente.");
       }
-    } catch (_error) {
-      say("No fue posible crear la cuenta. Verifica el correo o intenta más tarde.", true);
+    } catch (error) {
+      say(authMessage(error, "signup"), true);
     } finally { signup.disabled = false; }
+  });
+  resend.addEventListener("click", async () => {
+    const address = email.value.trim();
+    if (!address) { say("Escribe el correo usado al registrarte.", true); email.focus(); return; }
+    resend.disabled = true;
+    say("Solicitando un nuevo correo de confirmación…");
+    try {
+      const { error } = await supabase.auth.resend({ type: "signup", email: address, options: { emailRedirectTo: AUTH_REDIRECT_URL } });
+      if (error) throw error;
+      say("Solicitud procesada. Revisa Recibidos y Spam. Si no llega en unos minutos, espera antes de volver a solicitarlo.");
+    } catch (error) { say(authMessage(error, "signup"), true); }
+    finally { resend.disabled = false; }
   });
   reset.addEventListener("click", async () => {
     const address = email.value.trim();
@@ -225,7 +256,7 @@ if (!configured) {
     reset.disabled = true;
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(address, {
-        redirectTo: window.location.origin + window.location.pathname
+        redirectTo: AUTH_REDIRECT_URL
       });
       if (error) throw error;
       say("Si el correo corresponde a una cuenta habilitada, recibirás instrucciones para recuperar el acceso.");
