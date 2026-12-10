@@ -29,10 +29,10 @@ jobs:
           html = (root / "index.html").read_text()
           sw = (root / "sw.js").read_text()
           missing = []
-          for src in re.findall(r'<script[^>]+src=["\\']([^"\\']+)', html):
+          for src in re.findall(r"<script[^>]+src=['\"]([^'\"]+)", html):
               if src.startswith(("http://", "https://", "//")): continue
               if not (root / src).exists(): missing.append("index.html script: " + src)
-          for asset in re.findall(r'["\\'](\\./[^"\\']+)["\\']', sw):
+          for asset in re.findall(r"['\"](\\./[^'\"]+)['\"]", sw):
               if not (root / asset[2:]).exists(): missing.append("service worker asset: " + asset)
           if missing:
               print("\\n".join(missing)); sys.exit(1)
