@@ -49,7 +49,7 @@ function setSession(session) {
   const signedIn = Boolean(session?.user);
   state.textContent = signedIn ? "Sesión autenticada" : "Sin sesión";
   help.textContent = signedIn
-    ? "Cuenta autenticada. Los módulos y datos seguirán bloqueados hasta validar las relaciones de institución y rol."
+    ? "Cuenta autenticada. El directorio público puede consultarse; los módulos personales y académicos permanecen bloqueados hasta disponer de autorización segura."
     : "Inicia sesión con tu cuenta institucional. Los permisos se validan en el servidor.";
   login.hidden = signedIn;
   reset.hidden = signedIn;
@@ -59,7 +59,7 @@ function setSession(session) {
   const userTitle = document.querySelector(".user strong");
   const userSub = document.querySelector(".user small");
   if (userTitle) userTitle.textContent = signedIn ? (session.user.email || "Usuario autenticado") : "Vista de demostración";
-  if (userSub) userSub.textContent = signedIn ? "Identidad confirmada · rol pendiente de validar" : "Sin sesión conectada";
+  if (userSub) userSub.textContent = signedIn ? "Identidad confirmada · permisos institucionales bloqueados" : "Sin sesión conectada";
 }
 const configured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 if (!configured) {
