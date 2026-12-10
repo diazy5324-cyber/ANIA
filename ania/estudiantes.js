@@ -49,7 +49,7 @@
     ${state.tab==="students"?`
      <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
       <h3 style="margin:4px 0">Directorio de estudiantes</h3>
-      <input id="ania-student-search" value="${esc(state.search)}" placeholder="Buscar por nombre o código" style="padding:9px 11px;border:1px solid #dce5ec;border-radius:8px;min-width:220px">
+      <input id="ania-student-search" value="${esc(state.search)}" placeholder="Buscar por nombre o código" style="padding:9px 11px;border:1px solid #dce5ec;border-radius:8px;min-width:220px">${canManageStudents()||roles().includes("teacher")?'<button type="button" data-export-students style="border:1px solid #dce5ec;background:#fff;border-radius:8px;padding:9px 11px">Exportar CSV</button>':""}
      </div>
      ${canManageStudents()?`
       <form id="ania-student-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:15px 0">
@@ -76,6 +76,7 @@
    <p class="notice">Los documentos de identidad y fechas de nacimiento se almacenan por separado en una tabla de acceso restringido. El directorio docente solo recibe nombres de estudiantes de grupos asignados. No se cargan datos de demostración.</p>`;
   host.querySelectorAll("[data-tab]").forEach(b=>{b.classList.toggle("active",b.dataset.tab===state.tab);b.addEventListener("click",()=>{state.tab=b.dataset.tab;render();});});
   host.querySelector("#ania-student-institution")?.addEventListener("change",e=>{if(e.target.value){window.ANIA_CORE.context.select(e.target.value);draw();}});
+  host.querySelector("[data-export-students]")?.addEventListener("click",downloadStudentsCsv);
   host.querySelector("#ania-student-search")?.addEventListener("input",e=>{state.search=e.target.value;const pos=e.target.selectionStart;render();const next=host.querySelector("#ania-student-search");next?.focus();next?.setSelectionRange(pos,pos);});
   host.querySelector("#ania-student-form")?.addEventListener("submit",createStudent);
   host.querySelector("[data-template]")?.addEventListener("click",downloadTemplate);
@@ -90,6 +91,12 @@
   const year=host.querySelector('#ania-enrollment-form select[name="academic_year_id"]');
   const group=host.querySelector('#ania-enrollment-form select[name="academic_group_id"]');
   year?.addEventListener("change",()=>{[...group.options].forEach(o=>{if(o.value)o.hidden=o.dataset.year!==year.value;});group.value="";});
+ }
+ function downloadStudentsCsv(){
+  const rows=state.students.filter(s=>(s.first_names+" "+s.last_names+" "+(s.student_code||"")).toLowerCase().includes(state.search.toLowerCase()));
+  const quote=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+  const csv=["student_code,first_names,last_names,student_status",...rows.map(s=>[s.student_code,s.first_names,s.last_names,s.student_status].map(quote).join(","))].join("\r\n");
+  const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="estudiantes_ania.csv";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
  }
  function parseCsv(text){
   const first=(text.split(/\r?\n/,1)[0]||"");const delimiter=(first.split(";").length>first.split(",").length)?";":",";
