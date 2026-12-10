@@ -72,17 +72,12 @@ Por tanto, no existe una cuenta real con la que iniciar sesión, una institució
 
 ## Correcciones de seguridad adicionales — 10 de diciembre de 2026
 
-- Edge Function `ania-invitations`, versión 10: la aceptación reclama la invitación con compare-and-set antes de crear/activar perfil, membresía o rol. Si falla la provisión, revierte la marca de aceptación solo si la invitación no fue revocada, permitiendo reintento sin otorgar acceso por invitaciones vencidas/revocadas.
-- Edge Function `ania-academic-workflows`, versión 3: la revisión consulta la membresía propietaria de la planeación y falla cerrada si no puede verificarla; ningún actor, incluido platform admin, puede aprobar o devolver su propia planeación.
-- Política RLS de `ania_profiles`: el directorio ya no expone perfiles de cualquier miembro institucional a quien tenga `teachers.read`. Los perfiles de docentes se consultan con ese permiso y rol docente activo; los perfiles de acudientes solo se exponen a quien tenga `guardian.links.manage` y rol acudiente activo. Cada usuario conserva lectura/edición de su propio perfil y el administrador de plataforma conserva acceso global.
-- Verificación posterior: ambas Edge Functions están ACTIVE con `verify_jwt=true`; Supabase Security, Performance y Health checks completados sin incidencias.
-- Revisión de almacenamiento: el bucket `ania-learning-resources` es privado, limita el tamaño a 20 MiB y restringe tipos MIME; las cargas usan `upsert:false`, por lo que no requieren una política UPDATE de objetos.
+- Edge Function `ania-invitations`, versión 11: la aceptación reclama la invitación mediante compare-and-set antes de crear/activar perfil, membresía o rol. Si falla la provisión, revierte la marca solo si la invitación no fue revocada; al aceptar vuelve a validar el rol permitido.
+- Tabla `ania_invitations`: privilegios directos de `anon` y `authenticated` revocados; solo `service_role` conserva SELECT/INSERT/UPDATE/DELETE. El cliente no puede alterar `role_key`, token, expiración ni otros campos de una invitación.
+- Interfaz `usuarios.js`: retirada la opción de invitar otro administrador institucional porque ese rol no se delega por el flujo ordinario. El service worker se actualizó a `ania-shell-v30`.
+- Edge Function `ania-academic-workflows`, versión 3: la revisión valida la membresía propietaria de la planeación y falla cerrada si no puede verificarla; ningún actor, incluido platform admin, puede aprobar ni devolver su propio trabajo.
+- Política RLS de `ania_profiles`: los perfiles de docentes solo se exponen a miembros con `teachers.read` y rol docente activo; los perfiles de acudientes solo a miembros con `guardian.links.manage` y rol acudiente activo. Cada usuario conserva lectura/edición de su perfil y el administrador de plataforma conserva acceso global.
+- Almacenamiento: el bucket `ania-learning-resources` es privado, limita el tamaño a 20 MiB y restringe tipos MIME; la carga usa `upsert:false`.
+- Verificación: las dos Edge Functions están ACTIVE con `verify_jwt=true`; se comprobaron los privilegios de invitaciones (sin acceso directo de anon/authenticated y CRUD para service_role). Supabase Security, Performance y Health checks terminaron sin incidencias.
+- Preview actualizado y READY: `dpl_HcVTo7VD3yoKV9iPtavj9bwBHXkv`, asociado al commit `202754bf72bc99d1c45bba9c16821eaa1b24c179`. No se promovió a producción.
 
-
-
-- Edge Function `ania-invitations`, versión 11: además de reclamar la invitación antes de provisionar la cuenta, valida de nuevo el rol almacenado al aceptarla; no se aceptan roles fuera de la lista permitida.
-- Tabla `ania_invitations`: privilegios directos de `anon` y `authenticated` revocados; solo `service_role` conserva SELECT/INSERT/UPDATE/DELETE. El cliente ya no puede modificar `role_key`, token, expiración ni otros campos para alterar una invitación.
-- Interfaz `usuarios.js`: retirada la opción de invitar otro administrador institucional porque el flujo seguro de invitaciones no permite autoelevar ni delegar ese rol. El service worker se actualizó a `ania-shell-v30`.
-- Edge Function `ania-academic-workflows`, versión 3: la revisión consulta la membresía propietaria de la planeación y falla cerrada si no puede verificarla; ningún actor, incluido platform admin, puede aprobar o devolver su propia planeación.
-- Política RLS de `ania_profiles`: el directorio ya no expone perfiles de cualquier miembro institucional a quien tenga `teachers.read`. Los perfiles de docentes se consultan con ese permiso y rol docente activo; los perfiles de acudientes solo se exponen a quien tenga `guardian.links.manage` y rol acudiente activo. Cada usuario conserva lectura/edición de su propio perfil y el administrador de plataforma conserva acceso global.
-- Verificación posterior: ambas Edge Functions están ACTIVE con `verify_jwt=true`; los privilegios de invitaciones se comprobaron (ningún acceso directo de anon/authenticated y acceso CRUD de service_role); Supabase Security, Performance y Health checks completados sin incidencias.
