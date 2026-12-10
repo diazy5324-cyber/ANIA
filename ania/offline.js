@@ -98,10 +98,36 @@
   }
   emit();return {synced,pending:await pending(ownerId)};
  }
+ async function enqueueActivitySubmission(ownerId,payload){
+  if(!ownerId||payload?.student_user_id!==ownerId||payload?.submission_status!=="submitted"||!payload?.institution_id||!payload?.activity_id||!payload?.enrollment_id||!payload?.content)throw new Error("La entrega offline no contiene identidad o alcance válidos.");
+  const encrypted=await seal(ownerId,payload),id=crypto.randomUUID();
+  await request("queue","readwrite",s=>s.put({id,ownerId,institutionId:payload.institution_id,kind:"activity-submission",iv:encrypted.iv,cipher:encrypted.cipher,createdAt:Date.now(),attempts:0}));
+  emit();return id;
+ }
+ async function pendingActivitySubmissions(ownerId){
+  const all=await request("queue","readonly",s=>s.getAll()),items=all.filter(x=>x.ownerId===ownerId&&x.kind==="activity-submission").sort((a,b)=>a.createdAt-b.createdAt),out=[];
+  for(const item of items){try{out.push({...await unseal(ownerId,item),queueId:item.id,offline_pending:true});}catch(_){ }}
+  return out;
+ }
+ async function flushActivitySubmissions(supabase,ownerId){
+  if(!navigator.onLine||!supabase||!ownerId)return {synced:0,pending:await pending(ownerId)};
+  const all=await request("queue","readonly",s=>s.getAll()),items=all.filter(x=>x.ownerId===ownerId&&x.kind==="activity-submission").sort((a,b)=>a.createdAt-b.createdAt);
+  let synced=0;
+  for(const item of items){
+   try{
+    const payload=await unseal(ownerId,item);
+    if(payload.student_user_id!==ownerId||payload.institution_id!==item.institutionId||payload.submission_status!=="submitted")throw new Error("La identidad o institución de la entrega cambió.");
+    const {error}=await supabase.from("ania_activity_submissions").upsert(payload,{onConflict:"activity_id,enrollment_id"});
+    if(error){await request("queue","readwrite",s=>s.put({...item,attempts:(item.attempts||0)+1,lastError:String(error.message||"No autorizado").slice(0,180)}));continue;}
+    await request("queue","readwrite",s=>s.delete(item.id));synced++;
+   }catch(e){await request("queue","readwrite",s=>s.put({...item,attempts:(item.attempts||0)+1,lastError:String(e.message||"Error").slice(0,180)}));}
+  }
+  emit();return {synced,pending:await pending(ownerId)};
+ }
  const api={
   status(){return {online:navigator.onLine};},
   subscribe(fn){listeners.add(fn);return()=>listeners.delete(fn);},
-  cachePut,cacheGet,authPut,authGet,enqueueAttendance,flushAttendance,enqueueLessonPlan,flushLessonPlans,pending,
+  cachePut,cacheGet,authPut,authGet,enqueueAttendance,flushAttendance,enqueueLessonPlan,flushLessonPlans,enqueueActivitySubmission,pendingActivitySubmissions,flushActivitySubmissions,pending,
   async start(){
    if("serviceWorker" in navigator){try{await navigator.serviceWorker.register("./sw.js",{scope:"./"});}catch(e){console.warn("ANIA: no se pudo registrar el modo instalable",e);}}
    const top=document.querySelector(".topbar");if(top&&!document.getElementById("ania-offline-indicator")){const badge=document.createElement("div");badge.id="ania-offline-indicator";badge.style.cssText="font-size:11px;color:#53697b;padding:7px 10px;border:1px solid #e4eaf0;border-radius:9px;margin-left:auto;margin-right:16px";top.insertBefore(badge,top.querySelector(".user"));}
