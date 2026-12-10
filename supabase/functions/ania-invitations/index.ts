@@ -215,6 +215,57 @@ Deno.serve(async (req: Request) => {
   }
 
 
+  if (body.action === "revoke_invitation") {
+    const invitationId = String(body.invitation_id || "");
+    if (!/^[0-9a-f-]{36}$/i.test(invitationId)) {
+      return json({ error: "Identificador de invitación inválido." }, 400);
+    }
+
+    const { data: platform, error: platformError } = await admin.from("ania_platform_admins")
+      .select("user_id").eq("user_id", actor.id).eq("active", true).maybeSingle();
+    if (platformError) return json({ error: "No se pudo validar la administración de plataforma." }, 500);
+
+    const { data: invitation, error: invitationError } = await admin.from("ania_invitations")
+      .select("id,institution_id,email,role_key,accepted_at,revoked_at")
+      .eq("id", invitationId).maybeSingle();
+    if (invitationError) return json({ error: "No se pudo consultar la invitación." }, 500);
+    if (!invitation) return json({ error: "La invitación no existe." }, 404);
+    if (invitation.accepted_at) return json({ error: "La invitación ya fue aceptada; no puede revocarse como pendiente." }, 409);
+    if (invitation.revoked_at) return json({ ok: true, message: "La invitación ya estaba revocada." });
+
+    if (!platform) {
+      const { data: membership, error: membershipError } = await admin.from("ania_memberships")
+        .select("id").eq("institution_id", invitation.institution_id)
+        .eq("user_id", actor.id).eq("membership_status", "active").maybeSingle();
+      if (membershipError) return json({ error: "No se pudo validar tu membresía institucional." }, 500);
+      if (!membership) return json({ error: "No tienes permisos para revocar esta invitación." }, 403);
+      const { data: role, error: roleError } = await admin.from("ania_role_assignments")
+        .select("id").eq("membership_id", membership.id)
+        .eq("role_key", "institution_admin").eq("active", true).maybeSingle();
+      if (roleError) return json({ error: "No se pudo validar tu rol institucional." }, 500);
+      if (!role) return json({ error: "Solo el administrador institucional puede revocar invitaciones." }, 403);
+    }
+
+    const revokedAt = new Date().toISOString();
+    const { data: revoked, error: revokeError } = await admin.from("ania_invitations")
+      .update({ revoked_at: revokedAt })
+      .eq("id", invitationId).is("accepted_at", null).is("revoked_at", null)
+      .select("id").maybeSingle();
+    if (revokeError) return json({ error: "No se pudo revocar la invitación." }, 500);
+    if (!revoked) return json({ error: "La invitación cambió de estado y ya no puede revocarse." }, 409);
+
+    const { error: auditError } = await admin.from("ania_audit_log").insert({
+      institution_id: invitation.institution_id,
+      actor_user_id: actor.id,
+      action: "invitation.revoked",
+      resource_type: "invitation",
+      resource_id: invitation.id,
+      metadata: { email: invitation.email, role_key: invitation.role_key },
+    });
+    if (auditError) return json({ error: "La invitación fue revocada, pero no se pudo registrar la auditoría." }, 500);
+    return json({ ok: true, message: "Invitación revocada. El enlace ya no permitirá activar el acceso." });
+  }
+
   if (["delegate_permission", "clear_permission_override"].includes(String(body.action || ""))) {
     const institutionId = String(body.institution_id || "");
     const membershipId = String(body.membership_id || "");
