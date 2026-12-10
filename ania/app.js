@@ -20,7 +20,7 @@
   recursos:{title:"Recursos y aula virtual",sub:"Conecta materiales, actividades, entregas y comunicación.",eyebrow:"Enseñanza y aprendizaje",intro:"Recursos disponibles para aprender y enseñar"},
   informes:{title:"Informes institucionales",sub:"Convierte la información autorizada en seguimiento y decisiones.",eyebrow:"Analítica educativa",intro:"Información clara para decidir mejor"}
  };
- const connected=new Set(["instituciones","configuracion","usuarios","estructura","academico","planeacion","asistencia","evaluacion","preguntas","simulacros","docentes","estudiantes","vinculos","mi-espacio","acudientes"]);
+ const connected=new Set(["instituciones","configuracion","usuarios","estructura","academico","planeacion","asistencia","evaluacion","preguntas","simulacros","docentes","estudiantes","vinculos","mi-espacio","acudientes","recursos"]);
  const labels={platform_admin:"Administrador de plataforma",institution_admin:"Administrador institucional",academic_coordinator:"Coordinación académica",administrative_staff:"Personal administrativo",teacher:"Docente",student:"Estudiante",guardian:"Acudiente"};
  const content=document.querySelector(".content"),hero=document.querySelector(".hero");if(!content||!hero)return;
  let activeView="inicio";
