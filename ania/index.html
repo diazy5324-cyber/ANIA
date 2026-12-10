@@ -245,6 +245,49 @@ main{min-width:0}
 @media(max-width:720px){.dashboard-welcome{padding:22px 20px;min-height:145px;border-radius:18px}.dashboard-orbit{width:58px;height:58px;border-radius:18px;margin-right:0}.dashboard-orbit span{font-size:25px}.dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.dashboard-stats .stat{min-height:98px;padding:12px!important}.dashboard-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-panel{padding:14px!important}}
 @media(max-width:390px){.dashboard-orbit{display:none}.dashboard-actions{grid-template-columns:1fr}}
 
+
+/* ANIA · marco visual de referencia: dashboard desktop y móvil */
+.topbar{gap:18px}
+.global-search{height:42px;display:flex;align-items:center;gap:10px;width:min(420px,42vw);margin-left:auto;padding:0 13px;border:1px solid #e2eaf0;border-radius:12px;background:#f8fbfc;color:#7890a0}
+.global-search span{font-size:21px;line-height:1}
+.global-search input{width:100%;min-width:0;border:0!important;outline:0;background:transparent!important;padding:0!important;min-height:0!important;color:#193950;font-size:12px}
+.global-search input::placeholder{color:#8496a4}
+.global-search kbd{font:10px ui-monospace,monospace;border:1px solid #dce5eb;border-radius:5px;padding:3px 6px;background:#fff}
+.topbar .user{margin-left:0;padding-left:17px;border-left:1px solid #e7edf1}
+.topbar .avatar{width:36px;height:36px;border:1px solid #d7e9e9}
+.hero{display:none}
+.dashboard-welcome{margin-top:0;min-height:170px;padding:28px 34px;border-radius:20px;background:linear-gradient(110deg,#0c3158 0%,#075b91 58%,#0784ad 100%)}
+.dashboard-welcome:before{width:270px;height:270px;right:7%;top:-125px;border-color:#ffffff24;box-shadow:0 0 0 30px #ffffff09,0 0 0 64px #ffffff06}
+.dashboard-welcome:after{width:150px;height:150px;right:18%;bottom:-112px;border-color:#f4cb7a55}
+.dashboard-welcome h2{font-size:clamp(22px,2.5vw,31px);max-width:700px}
+.dashboard-welcome p{font-size:13px}
+.dashboard-orbit{width:126px;height:104px;margin-right:3%;border:0;border-radius:0;transform:none;background:transparent;position:relative}
+.dashboard-orbit svg{width:100%;height:100%;overflow:visible}
+.dashboard-orbit span,.dashboard-orbit i{display:none}
+.dashboard-section-title{margin-top:25px}
+.dashboard-panel{border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important}
+.dashboard-live{background:#fff;border:1px solid #e3ebf0;border-radius:12px;padding:12px 15px;margin-bottom:14px}
+.dashboard-stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-top:0}
+.dashboard-stats .stat{min-height:108px;border-radius:15px}
+.dashboard-actions-title{margin-top:24px!important}
+.dashboard-actions{grid-template-columns:repeat(4,minmax(0,1fr))}
+.dashboard-actions button{min-height:76px!important;background:#fff!important;border-radius:13px!important;font-size:12px!important;box-shadow:0 4px 14px #183c5608}
+#ania-workspace .panel{border-radius:16px}
+@media(max-width:980px){.dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){
+ .topbar{gap:9px}
+ .global-search{width:auto;flex:1;min-width:0;height:38px;margin-left:0;padding:0 9px}
+ .global-search kbd{display:none}
+ .topbar .user{padding-left:9px;border-left:0}
+ .topbar .user>div:last-child{display:none}
+ .topbar .avatar{width:32px;height:32px}
+ .dashboard-welcome{min-height:145px;padding:21px 19px;margin:0 0 18px}
+ .dashboard-orbit{width:65px;height:65px;margin:0}
+ .dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dashboard-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:380px){.global-search{max-width:150px}.dashboard-orbit{display:none}.dashboard-actions{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -302,7 +345,7 @@ main{min-width:0}
  <div class="sidefoot">ANIA · Plataforma educativa<br>Plataforma académica institucional</div>
 </aside>
 <main>
- <header class="topbar"><button class="menu-toggle" id="ania-menu-toggle" type="button" aria-label="Abrir menú de módulos" aria-expanded="false" aria-controls="ania-navigation">☰</button><div class="crumb">Institución / <strong id="crumb">Resumen general</strong></div><div class="user"><div class="avatar">D</div><div><strong style="font-size:12px">Acceso ANIA</strong><small>Inicia sesión para comenzar</small></div></div></header>
+ <header class="topbar"><button class="menu-toggle" id="ania-menu-toggle" type="button" aria-label="Abrir menú de módulos" aria-expanded="false" aria-controls="ania-navigation">☰</button><div class="crumb">Institución / <strong id="crumb">Resumen general</strong></div><label class="global-search"><span>⌕</span><input id="ania-global-search" type="search" placeholder="Buscar en ANIA…" aria-label="Buscar en ANIA"><kbd>↵</kbd></label><div class="user"><div class="avatar">A</div><div><strong id="ania-user-label" style="font-size:12px">Comunidad ANIA</strong><small id="ania-user-role">Espacio académico</small></div></div></header>
  <section class="content">
   <div class="heading"><div><div class="eyebrow">Panel de control · ANIA</div><h1 id="pageTitle">Una institución, una visión integral.</h1><p id="pageSub">Organiza la enseñanza, el aprendizaje y el seguimiento de toda la comunidad educativa.</p></div><div class="date">ANIA · Entorno institucional</div></div>
   <div class="hero"><div class="eyebrow">Inteligencia para educar mejor</div><h2>La plataforma académica, conectada en un solo lugar.</h2><p>Una experiencia clara para directivos, docentes y estudiantes. <strong>Más organización, seguimiento y decisiones con sentido.</strong></p></div>
@@ -371,7 +414,11 @@ main{min-width:0}
  overlay.addEventListener("click",close);
  nav.addEventListener("click",e=>{if(e.target.closest(".navitem"))close();});
  const search=document.getElementById("ania-nav-search");
- search?.addEventListener("input",()=>{const term=search.value.trim().toLocaleLowerCase("es");nav.querySelectorAll(".navitem").forEach(item=>{item.hidden=term&&!item.textContent.toLocaleLowerCase("es").includes(term);});});
+ const globalSearch=document.getElementById("ania-global-search");
+ const runSearch=value=>{const term=String(value||"").trim().toLocaleLowerCase("es");let first=null;nav.querySelectorAll(".navitem").forEach(item=>{const match=!term||item.textContent.toLocaleLowerCase("es").includes(term);item.hidden=!match;if(match&&!first)first=item;});return first;};
+ globalSearch?.addEventListener("input",()=>{const first=runSearch(globalSearch.value);if(search)search.value=globalSearch.value;});
+ globalSearch?.addEventListener("keydown",e=>{if(e.key==="Enter"){const first=runSearch(globalSearch.value);first?.click();}});
+ search?.addEventListener("input",()=>{const term=search.value.trim().toLocaleLowerCase("es");nav.querySelectorAll(".navitem").forEach(item=>{item.hidden=term&&!item.textContent.toLocaleLowerCase("es").includes(term);});if(globalSearch)globalSearch.value=search.value;});
  document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
  window.addEventListener("resize",()=>{if(window.innerWidth>720)close();});
 })();
