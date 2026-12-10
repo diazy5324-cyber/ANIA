@@ -22,6 +22,7 @@
     { id:"timetable", title:"Horarios institucionales", version:"0.1.0", entrypoint:"horarios.js", maturity:"connected-crud", dataSource:"Supabase + RLS + prevención de cruces SQL" },
     { id:"virtual-classrooms", title:"Clases virtuales y reuniones", version:"0.1.0", entrypoint:"clases-virtuales.js", maturity:"connected-workflow", dataSource:"Supabase + RLS por asignación + enlaces HTTPS privados" },
     { id:"curriculum-coverage", title:"Cobertura curricular", version:"0.1.0", entrypoint:"cobertura-curricular.js", maturity:"connected-read", dataSource:"Planes de área + unidades + clases completadas + RLS" },
+    { id:"improvement-plans", title:"Planes de mejoramiento", version:"0.1.0", entrypoint:"planes-mejoramiento.js", maturity:"connected-workflow", dataSource:"Matrículas + asignaciones + RLS institucional/asignación" },
     { id:"learning-activities", title:"Actividades y entregas", version:"0.1.0", entrypoint:"actividades.js", maturity:"connected-workflow-offline-queue", dataSource:"Supabase + RLS + validación de plazos y calificaciones SQL + cola cifrada local" },
     { id:"student-follow-up", title:"Observador y seguimiento", version:"0.1.0", entrypoint:"seguimiento.js", maturity:"connected-crud", dataSource:"Supabase + RLS + visibilidad familiar verificada" },
     { id:"communications", title:"Comunicados institucionales", version:"0.1.0", entrypoint:"comunicados.js", maturity:"connected-workflow", dataSource:"Supabase + RLS por institución/grupo + confirmación de lectura" },
