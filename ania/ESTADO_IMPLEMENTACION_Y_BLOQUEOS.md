@@ -103,3 +103,13 @@ Por tanto, no existe una cuenta real con la que iniciar sesión, una institució
 - Los documentos impresos se identifican expresamente como menciones internas y no como títulos, diplomas oficiales o certificados académicos.
 - Navegación, control de roles, manifiesto y service worker actualizados a `ania-shell-v38`.
 - Pruebas E2E pendientes por ausencia de usuarios y matrículas reales.
+
+
+## Conversaciones en comunicados — 10 de diciembre de 2026
+
+- Se agregó `public.ania_announcement_messages`, con mensajes de texto de hasta 4.000 caracteres, institución, comunicado, remitente y fecha.
+- RLS permite leer y responder únicamente en comunicados publicados, vigentes y visibles para la cuenta según las políticas existentes de `ania_announcements`.
+- Los mensajes no se pueden editar ni borrar desde el cliente, conservando historial de conversación.
+- `comunicados.js` incorpora hilo de respuestas por comunicado y conserva los mensajes en la caché cifrada local ya existente; el envío requiere conexión.
+- Alcance deliberado: conversación compartida con destinatarios del comunicado; no es mensajería privada uno a uno y no permite adjuntos.
+- Pruebas reales entre roles y grupos pendientes por falta de cuentas y datos institucionales.
