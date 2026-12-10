@@ -1,0 +1,180 @@
+/* ANIA · registro territorial de rector y aprobación global. */
+(() => {
+  const host = document.querySelector(".content");
+  if (!host) return;
+  const panel = document.createElement("section");
+  panel.id = "ania-rector-registration";
+  panel.className = "panel";
+  panel.hidden = true;
+  panel.style.cssText = "padding:22px;margin:18px 0;border-radius:18px";
+  panel.innerHTML = `
+    <div class="sectionhead" style="margin:0 0 8px"><div><div class="eyebrow">Vinculación institucional</div><h3>Registro de rector</h3></div><span id="ania-rector-state">Requiere sesión</span></div>
+    <p style="margin:0 0 16px;color:#68798a;font-size:13px">Selecciona la ubicación y la institución educativa del catálogo nacional. La solicitud será revisada por la administración general de ANIA; no activa permisos hasta ser aprobada.</p>
+    <form id="ania-rector-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;align-items:end">
+      <label style="display:grid;gap:6px;font-size:12px;color:#53697b">Nombre completo
+        <input name="applicant_name" maxlength="160" required autocomplete="name" placeholder="Nombre del rector o rectora">
+      </label>
+      <label style="display:grid;gap:6px;font-size:12px;color:#53697b">Teléfono de contacto
+        <input name="applicant_phone" maxlength="40" autocomplete="tel" placeholder="Teléfono">
+      </label>
+      <label style="display:grid;gap:6px;font-size:12px;color:#53697b">Departamento
+        <select id="ania-rector-department" required><option value="">Cargando departamentos…</option></select>
+      </label>
+      <label style="display:grid;gap:6px;font-size:12px;color:#53697b">Municipio
+        <select id="ania-rector-municipality" required disabled><option value="">Selecciona primero un departamento</option></select>
+      </label>
+      <label style="display:grid;gap:6px;font-size:12px;color:#53697b">Buscar institución
+        <input id="ania-rector-search" type="search" maxlength="100" placeholder="Escribe parte del nombre" disabled>
+      </label>
+      <label style="display:grid;gap:6px;font-size:12px;color:#53697b">Institución educativa
+        <select id="ania-rector-school" required disabled><option value="">Selecciona primero un municipio</option></select>
+      </label>
+      <button id="ania-rector-submit" type="submit" style="padding:12px 16px;border:0;border-radius:10px;background:#153a5b;color:white;font-weight:700">Enviar solicitud de rectoría</button>
+    </form>
+    <p id="ania-rector-message" role="status" aria-live="polite" style="margin:13px 0 0;font-size:12px;color:#53697b"></p>
+    <div id="ania-rector-my-request" style="margin-top:12px"></div>
+  `;
+  const adminPanel = document.createElement("section");
+  adminPanel.id = "ania-rector-requests-admin";
+  adminPanel.className = "panel";
+  adminPanel.hidden = true;
+  adminPanel.style.cssText = "padding:22px;margin:18px 0;border-radius:18px";
+  adminPanel.innerHTML = `
+    <div class="sectionhead" style="margin:0 0 12px"><div><div class="eyebrow">Control institucional</div><h3>Solicitudes de rectoría</h3></div><button id="ania-rector-admin-refresh" type="button" style="padding:9px 13px;border:1px solid #dce5ec;background:#fff;color:#245b88">Actualizar</button></div>
+    <p id="ania-rector-admin-message" role="status" aria-live="polite" style="font-size:12px;color:#68798a"></p>
+    <div id="ania-rector-admin-list" style="display:grid;gap:10px"></div>
+  `;
+  host.append(panel, adminPanel);
+
+  const $ = (selector, root=panel) => root.querySelector(selector);
+  const form = $("#ania-rector-form"), department = $("#ania-rector-department");
+  const municipality = $("#ania-rector-municipality"), school = $("#ania-rector-school");
+  const search = $("#ania-rector-search"), message = $("#ania-rector-message");
+  const submit = $("#ania-rector-submit"), myRequest = $("#ania-rector-my-request");
+  const adminMessage = $("#ania-rector-admin-message"), adminList = $("#ania-rector-admin-list");
+  const api = "https://www.datos.gov.co/resource/cfw5-qzt5.json";
+  const year = "2025";
+  let departments = [], municipalities = [], schools = [], visible = false, adminVisible = false, loading = false;
+  const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const say = (target, text, bad=false) => { target.textContent=text; target.style.color=bad?"#a33b35":"#53697b"; };
+  const client = () => window.ANIA_SUPABASE || null;
+  const auth = () => window.ANIA_AUTH_CONTEXT || {};
+  async function catalog(params) {
+    const url = new URL(api);
+    Object.entries(params).forEach(([k,v]) => url.searchParams.set(k,v));
+    const response = await fetch(url.toString(), {headers:{Accept:"application/json"}});
+    if (!response.ok) throw new Error("El catálogo nacional no respondió ("+response.status+").");
+    const rows = await response.json();
+    if (!Array.isArray(rows)) throw new Error("El catálogo nacional devolvió un formato inesperado.");
+    return rows;
+  }
+  async function loadDepartments() {
+    department.disabled=true;
+    department.innerHTML='<option value="">Consultando catálogo nacional…</option>';
+    const rows=await catalog({
+      "$select":"cod_dane_departamento,departamento",
+      "$where":"a_o="+year,
+      "$group":"cod_dane_departamento,departamento",
+      "$order":"departamento",
+      "$limit":"100"
+    });
+    departments=rows.filter(x=>x.cod_dane_departamento&&x.departamento);
+    department.innerHTML='<option value="">Selecciona un departamento</option>'+departments.map(x=>'<option value="'+esc(x.cod_dane_departamento)+'">'+esc(x.departamento)+'</option>').join("");
+    department.disabled=false;
+  }
+  function resetMunicipality() {
+    municipality.disabled=true;municipality.innerHTML='<option value="">Selecciona primero un departamento</option>';
+    school.disabled=true;school.innerHTML='<option value="">Selecciona primero un municipio</option>';
+    search.disabled=true;search.value="";municipalities=[];schools=[];
+  }
+  async function loadMunicipalities(code) {
+    resetMunicipality();
+    municipality.innerHTML='<option value="">Cargando municipios…</option>';
+    const rows=await catalog({
+      "$select":"cod_dane_municipio,municipio",
+      "$where":"a_o="+year+" AND cod_dane_departamento="+Number(code),
+      "$group":"cod_dane_municipio,municipio",
+      "$order":"municipio",
+      "$limit":"2000"
+    });
+    municipalities=rows.filter(x=>x.cod_dane_municipio&&x.municipio);
+    municipality.innerHTML='<option value="">Selecciona un municipio</option>'+municipalities.map(x=>'<option value="'+esc(x.cod_dane_municipio)+'">'+esc(x.municipio)+'</option>').join("");
+    municipality.disabled=false;
+  }
+  async function loadSchools(depCode,munCode) {
+    school.disabled=true;search.disabled=true;school.innerHTML='<option value="">Cargando instituciones…</option>';schools=[];
+    const rows=await catalog({
+      "$select":"codigo_dane,nombre_establecimiento",
+      "$where":"a_o="+year+" AND cod_dane_departamento="+Number(depCode)+" AND cod_dane_municipio="+Number(munCode),
+      "$group":"codigo_dane,nombre_establecimiento",
+      "$order":"nombre_establecimiento",
+      "$limit":"5000"
+    });
+    schools=rows.filter(x=>x.codigo_dane&&x.nombre_establecimiento);
+    renderSchools();search.disabled=false;
+  }
+  function renderSchools() {
+    const term=search.value.trim().toLocaleLowerCase("es");
+    const filtered=schools.filter(x=>!term||x.nombre_establecimiento.toLocaleLowerCase("es").includes(term));
+    school.innerHTML='<option value="">Selecciona tu institución ('+filtered.length+')</option>'+filtered.map(x=>'<option value="'+esc(x.codigo_dane)+'">'+esc(x.nombre_establecimiento)+' · '+esc(x.codigo_dane)+'</option>').join("");
+    school.disabled=filtered.length===0;
+    if(!filtered.length)school.innerHTML='<option value="">No hay coincidencias; revisa la búsqueda</option>';
+  }
+  async function loadMyRequest() {
+    const c=client(),u=auth().user;if(!c||!u)return;
+    const {data,error}=await c.from("ania_institution_requests").select("status,institution_name,department_name,municipality_name,created_at,review_note").eq("user_id",u.id).order("created_at",{ascending:false}).limit(1).maybeSingle();
+    if(error){myRequest.textContent="No fue posible consultar el estado de tu solicitud.";return;}
+    if(data)myRequest.innerHTML='<div class="notice">Tu solicitud más reciente: <strong>'+esc(data.institution_name)+'</strong> · '+esc(data.municipality_name)+', '+esc(data.department_name)+' · Estado: <strong>'+esc(data.status)+'</strong>'+(data.review_note?' · '+esc(data.review_note):'')+'</div>';
+  }
+  async function loadAdminRequests() {
+    const c=client(),a=auth();
+    if(!a.ready||!a.user||(a.globalRoles||[]).indexOf("platform_admin")<0){adminList.innerHTML='<div class="notice">Esta bandeja está reservada al administrador general de ANIA.</div>';return;}
+    say(adminMessage,"Consultando solicitudes pendientes…");
+    const {data,error}=await c.from("ania_institution_requests").select("id,applicant_name,applicant_phone,applicant_email,institution_name,institution_code,department_name,municipality_name,created_at").eq("status","pending").order("created_at",{ascending:true}).limit(100);
+    if(error){say(adminMessage,error.message,true);return;}
+    adminList.innerHTML=(data||[]).map(r=>'<article style="padding:15px;border:1px solid #e1e9ef;border-radius:12px;background:#fbfdff"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><strong>'+esc(r.institution_name)+'</strong><p style="margin:5px 0;color:#68798a;font-size:12px">'+esc(r.applicant_name)+' · '+esc(r.applicant_email)+' · '+esc(r.applicant_phone||"Sin teléfono")+'</p><p style="margin:0;color:#68798a;font-size:12px">'+esc(r.municipality_name)+', '+esc(r.department_name)+' · Código DANE: '+esc(r.institution_code||"No disponible")+'</p></div><button type="button" data-approve="'+esc(r.id)+'" style="padding:10px 14px;border:0;border-radius:9px;background:#17643b;color:white;font-weight:700">Aprobar y asignar rector</button></div></article>').join("")||'<div class="notice">No hay solicitudes pendientes.</div>';
+    say(adminMessage,(data||[]).length+" solicitudes pendientes.");
+    adminList.querySelectorAll("[data-approve]").forEach(button=>button.addEventListener("click",async()=>{
+      if(!confirm("¿Aprobar esta institución y asignar el rol de rector a esta cuenta?"))return;
+      button.disabled=true;say(adminMessage,"Aprobando solicitud y creando la vinculación institucional…");
+      const {error:approvalError}=await c.rpc("approve_ania_institution_request",{p_request_id:button.dataset.approve});
+      if(approvalError){say(adminMessage,approvalError.message,true);button.disabled=false;return;}
+      say(adminMessage,"Solicitud aprobada. La institución quedó activa y el solicitante recibió el rol de rector.");
+      await loadAdminRequests();
+      window.dispatchEvent(new CustomEvent("ania:authorization"));
+    }));
+  }
+  department.addEventListener("change",async()=>{
+    try{await loadMunicipalities(department.value);}catch(e){say(message,e.message,true);resetMunicipality();}
+  });
+  municipality.addEventListener("change",async()=>{
+    try{await loadSchools(department.value,municipality.value);}catch(e){say(message,e.message,true);school.disabled=true;search.disabled=true;say(message,e.message,true);}
+  });
+  search.addEventListener("input",renderSchools);
+  form.addEventListener("submit",async e=>{
+    e.preventDefault();const a=auth(),c=client();
+    if(!a.user){say(message,"Primero inicia sesión o crea tu cuenta ANIA y confirma el correo.",true);return;}
+    if(!c){say(message,"La conexión institucional no está disponible.",true);return;}
+    const values=new FormData(form),dep=departments.find(x=>String(x.cod_dane_departamento)===department.value),mun=municipalities.find(x=>String(x.cod_dane_municipio)===municipality.value),inst=schools.find(x=>String(x.codigo_dane)===school.value);
+    if(!dep||!mun||!inst){say(message,"Selecciona departamento, municipio e institución del catálogo oficial.",true);return;}
+    submit.disabled=true;say(message,"Enviando solicitud para revisión…");
+    const {error}=await c.from("ania_institution_requests").insert({
+      user_id:a.user.id,applicant_name:String(values.get("applicant_name")||"").trim(),
+      applicant_phone:String(values.get("applicant_phone")||"").trim()||null,applicant_email:a.user.email,
+      institution_name:inst.nombre_establecimiento,institution_code:String(inst.codigo_dane),
+      department_code:String(dep.cod_dane_departamento),department_name:dep.departamento,
+      municipality_code:String(mun.cod_dane_municipio),municipality_name:mun.municipio,status:"pending"
+    });
+    if(error){say(message,/duplicate|unique/i.test(error.message)?"Ya tienes una solicitud pendiente de revisión.":error.message,true);}
+    else{say(message,"Solicitud enviada correctamente. La administración general revisará la institución y tu identidad antes de activar el rol de rector.");form.reset();resetMunicipality();await loadMyRequest();}
+    submit.disabled=false;
+  });
+  $("#ania-rector-admin-refresh",adminPanel).addEventListener("click",loadAdminRequests);
+  window.addEventListener("ania:view",async e=>{
+    visible=e.detail?.view==="registro-rector";adminVisible=e.detail?.view==="solicitudes-institucionales";
+    panel.hidden=!visible;adminPanel.hidden=!adminVisible;
+    if(visible){const a=auth();$("#ania-rector-state").textContent=a.user?"Cuenta autenticada":"Requiere sesión";if(a.user){$("#ania-rector-form").querySelector('[name="applicant_name"]').value=$("#ania-rector-form").querySelector('[name="applicant_name"]').value||a.user.user_metadata?.full_name||"";}try{if(!departments.length)await loadDepartments();await loadMyRequest();}catch(err){say(message,err.message+" Puedes volver a abrir este módulo para reintentar.",true);}}
+    if(adminVisible)await loadAdminRequests();
+  });
+  window.addEventListener("ania:authorization",()=>{if(visible)loadMyRequest();if(adminVisible)loadAdminRequests();});
+})();
