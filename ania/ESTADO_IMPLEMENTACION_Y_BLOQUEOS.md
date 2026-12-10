@@ -113,3 +113,13 @@ Por tanto, no existe una cuenta real con la que iniciar sesión, una institució
 - `comunicados.js` incorpora hilo de respuestas por comunicado y conserva los mensajes en la caché cifrada local ya existente; el envío requiere conexión.
 - Alcance deliberado: conversación compartida con destinatarios del comunicado; no es mensajería privada uno a uno y no permite adjuntos.
 - Pruebas reales entre roles y grupos pendientes por falta de cuentas y datos institucionales.
+
+
+## Plan personal de estudio — 10 de diciembre de 2026
+
+- Se agregó `plan-estudio.js` para que estudiantes vinculados definan metas de aprendizaje, describan acciones, seleccionen asignatura opcional y fecha objetivo.
+- La tabla `ania_student_study_goals` vincula cada meta a matrícula activa, estudiante, grupo, año e institución; los campos de identidad y matrícula son inmutables.
+- El estudiante propietario puede crear y actualizar el estado de sus metas. La lectura de docentes se limita a permisos de estudiantes por institución/asignación; la lectura de acudientes exige vínculo familiar verificado y permiso `guardian.children.read`.
+- No se crean datos de demostración y las metas no alteran notas ni boletines.
+- Navegación, control de rol, manifiesto y service worker actualizados a `ania-shell-v39`.
+- Pruebas de flujo real pendientes por falta de cuentas y matrículas de estudiantes.
