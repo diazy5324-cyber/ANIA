@@ -61,7 +61,7 @@
    const navy=mat("#244a63"),teal=mat("#35b9b0"),gold=mat("#e7b45a",.35),steel=mat("#9db4c1",.72,.28),white=mat("#f8fbfc"),glass=new THREE.MeshPhysicalMaterial({color:"#a9d9e6",transparent:true,opacity:.48,roughness:.12,metalness:.05});
    function block(w,h,d,x,y,z,m,r=.08){const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;root.add(mesh);return mesh;}
    function cylinder(rt,rb,h,x,y,z,m,n=32){const mesh=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,n),m);mesh.position.set(x,y,z);mesh.castShadow=true;root.add(mesh);return mesh;}
-   function sphere(r,x,y,z,m){const mesh=new THREE.Mesh(new THREE.SphereGeometry(r,24,16),m);mesh.position.set(x,y,z);mesh.castShadow=true;root.add(mesh);return mesh;}
+   function sphere(r,x,y,z,m){const mesh=new THREE.Mesh(new THREE.SphereGeometry(r,24,16),m);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.userData.labParticle=true;mesh.userData.baseY=y;root.add(mesh);return mesh;}
    function rod(x1,y1,z1,x2,y2,z2,r,m){const a=new THREE.Vector3(x1,y1,z1),b=new THREE.Vector3(x2,y2,z2),v=b.clone().sub(a);const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r,r,v.length(),16),m);mesh.position.copy(a.add(b).multiplyScalar(.5));mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());mesh.castShadow=true;root.add(mesh);return mesh;}
    function vessel(x,z,color=glass){cylinder(.34,.3,.9,x,.83,z,color);cylinder(.36,.36,.07,x,.38,z,steel);cylinder(.31,.31,.018,x,.7,z,teal);}
    function microscope(){
@@ -99,8 +99,10 @@
    block(4.5,.18,3.2,0,-.12,0,mat("#d9e4e9"));block(2.9,.18,1.9,0,.05,0,mat("#b6cbd4"));
    switch(l.theme){case"microscopia":cellModel();microscope();break;case"densidad":densityModel();break;case"mezclas":mixtureModel();break;case"indicadores":indicatorModel();break;case"electricidad":circuit();break;case"movimiento":ramp();break;case"optica":optics();waveModel();break;case"plantas":plant();break;case"ecosistemas":ecosystem();break;case"tierra":globe();break;case"matematicas":mathModel();break;case"educacion-fisica":movementLab();break;default:molecule();}
    const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),mat("#e4edf1"));floor.rotation.x=-Math.PI/2;floor.position.y=-.24;floor.receiveShadow=true;scene.add(floor);
-   let down=false,lastX=0,lastY=0,frame=0,zoom=8.5,experimentPulse=0;
-   target.addEventListener("ania:lab-run",()=>{experimentPulse=1;});
+   let down=false,lastX=0,lastY=0,frame=0,zoom=8.5,experimentPulse=0,simA=0,simB=0,simTime=0;
+   const applySimulation=e=>{const d=e.detail||{};simA=Number(d.a??simA);simB=Number(d.b??simB);experimentPulse=1;};
+   target.addEventListener("ania:lab-run",applySimulation);
+   target.addEventListener("ania:lab-parameters",applySimulation);
    const canvas=renderer.domElement;canvas.style.width="100%";canvas.style.height="100%";canvas.style.display="block";canvas.style.touchAction="none";
    canvas.addEventListener("pointerdown",e=>{down=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId);});
    canvas.addEventListener("pointerup",()=>down=false);canvas.addEventListener("pointercancel",()=>down=false);
@@ -108,7 +110,17 @@
    canvas.addEventListener("wheel",e=>{e.preventDefault();zoom=Math.max(5,Math.min(13,zoom+e.deltaY*.008));camera.position.set(zoom*.68,zoom*.54,zoom*.84);camera.lookAt(0,.8,0);},{passive:false});
    const resize=()=>{if(!target.isConnected)return;const w=target.clientWidth,h=target.clientHeight;camera.aspect=w/Math.max(1,h);camera.updateProjectionMatrix();renderer.setSize(w,h);};
    const observer=new ResizeObserver(resize);observer.observe(target);
-   const animate=()=>{if(!target.isConnected){observer.disconnect();renderer.dispose();return;}frame=requestAnimationFrame(animate);root.rotation.y+=down?0:.0018;experimentPulse*=.94;const pulse=1+experimentPulse*.045;root.scale.set(pulse,pulse,pulse);root.children.forEach((obj,i)=>{if(obj.userData.labParticle){obj.position.y+=Math.sin(Date.now()*.002+i)*.0009;}});renderer.render(scene,camera);};
+   const animate=()=>{if(!target.isConnected){observer.disconnect();renderer.dispose();return;}frame=requestAnimationFrame(animate);simTime+=.016;root.rotation.y+=down?0:.0018;experimentPulse*=.94;const pulse=1+experimentPulse*.045;root.scale.set(pulse,pulse,pulse);
+    root.children.forEach((obj,i)=>{
+     if(obj.userData.labParticle){obj.position.y=obj.userData.baseY+Math.sin(simTime*(1+simB*.08)+i)*(.008+Math.min(1,Math.abs(simA)/100)*.035);}
+     if(l.theme==="electricidad"&&obj.material&&obj.material.color&&obj.material.color.getHexString()==="f6d66d"){const glow=Math.max(.08,Math.min(1,simA/12))*Math.max(.2,1-simB/140);obj.material.emissive=new THREE.Color("#f6d66d");obj.material.emissiveIntensity=glow*1.8;}
+     if(l.theme==="plantas"&&obj.geometry?.type==="SphereGeometry"&&obj.position.y>1.2){const vigor=.88+Math.max(0,Math.min(1,simA/100))*Math.max(0,Math.min(1,simB/100))*.35;obj.scale.set(1.5*vigor,.48*vigor,.5*vigor);}
+     if(l.theme==="movimiento"&&obj.geometry?.type==="SphereGeometry"){obj.position.x=-.72+Math.min(1,simA/300)*Math.min(1,simTime%2)*1.1;}
+     if(l.theme==="optica"&&obj.userData.labParticle){obj.position.y=obj.userData.baseY+Math.sin(simTime*(.8+simB*.05)+i*.55)*(.08+simA/250);}
+     if(l.theme==="indicadores"&&obj.geometry?.type==="CylinderGeometry"&&obj.position.y<.7){const hue=Math.max(0,Math.min(1,simA/14));obj.material.color.setHSL(.68-hue*.68,.72,.55);}
+     if(l.theme==="densidad"&&obj.geometry?.type==="BoxGeometry"&&obj.position.y>1){obj.position.y=1.1+(simA/100)*.65;}
+    });
+    renderer.render(scene,camera);};
    animate();
   }).catch(err=>{if(loading)loading.textContent="No se pudo cargar el motor 3D. Comprueba la conexión e inténtalo de nuevo.";console.warn("ANIA laboratorio 3D:",err);});
  }
@@ -117,7 +129,7 @@
   host.querySelectorAll("[data-tool]").forEach(el=>el.addEventListener("change",()=>{const n=Number(el.dataset.tool);el.checked?state.tools.add(n):state.tools.delete(n);}));
   host.querySelectorAll("[data-material]").forEach(el=>el.addEventListener("change",()=>{const n=Number(el.dataset.material);el.checked?state.materials.add(n):state.materials.delete(n);}));
   host.querySelectorAll("[data-step]").forEach(el=>el.addEventListener("change",()=>{const n=Number(el.dataset.step);el.checked?state.done.add(n):state.done.delete(n);}));
-  ["a","b"].forEach(k=>{const el=host.querySelector("#lab-"+k),out=host.querySelector("#lab-"+k+"-out");el.addEventListener("input",()=>out.textContent=el.value);});
+  ["a","b"].forEach(k=>{const el=host.querySelector("#lab-"+k),out=host.querySelector("#lab-"+k+"-out");el.addEventListener("input",()=>{out.textContent=el.value;const a=Number(host.querySelector("#lab-a").value),b=Number(host.querySelector("#lab-b").value);host.querySelector("#lab-3d-scene")?.dispatchEvent(new CustomEvent("ania:lab-parameters",{detail:{theme:l.theme,a,b}}));});});
   host.querySelector("#lab-run").addEventListener("click",()=>{
    if(state.tools.size<Math.min(3,l.tools.length)){host.querySelector("#lab-result").innerHTML='<p role="alert" style="color:#a33b35;font-size:12px">Selecciona al menos tres instrumentos antes de iniciar.</p>';return;}
    if(state.materials.size<2){host.querySelector("#lab-result").innerHTML='<p role="alert" style="color:#a33b35;font-size:12px">Prepara al menos dos materiales o muestras antes de iniciar.</p>';return;}
