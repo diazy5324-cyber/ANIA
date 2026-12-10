@@ -2,7 +2,7 @@
 (() => {
  "use strict";
  const host=document.getElementById("ania-workspace");if(!host)return;
- const state={institutionId:null,student:null,enrollments:[],groups:[],years:[],results:[],assessments:[],attendance:[],lessons:[],exams:[],attempts:[],currentAttempt:null,currentExam:null,items:[],questions:[],responses:[],timer:null,busy:false};
+ const state={institutionId:null,student:null,enrollments:[],groups:[],years:[],results:[],assessments:[],attendance:[],lessons:[],exams:[],attempts:[],currentAttempt:null,currentExam:null,items:[],questions:[],responses:[],timer:null,busy:false,pendingSaves:0,autoSubmitRequested:false};
  const db=()=>window.ANIA_SUPABASE,auth=()=>window.ANIA_AUTH_CONTEXT,snap=()=>window.ANIA_CORE?.context.getSnapshot();
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const date=v=>v?new Date(v+"T00:00:00").toLocaleDateString("es-CO",{day:"2-digit",month:"short",year:"numeric"}):"Sin fecha";
@@ -102,10 +102,15 @@
   else if(q.question_type==="true_false"){const v=host.querySelector('[data-truefalse="'+itemId+'"]')?.value;if(!v){note("Selecciona verdadero o falso.",true);return;}answer={value:v};}
   else {const v=host.querySelector('[data-short="'+itemId+'"]')?.value.trim();if(!v){note("Escribe tu respuesta.",true);return;}answer={text:v};}
   const status=host.querySelector('[data-save-status="'+itemId+'"]');if(status)status.textContent="Guardando…";
-  const {data,error}=await db().rpc("ania_save_mock_exam_response",{p_attempt_id:state.currentAttempt.id,p_exam_item_id:itemId,p_answer:answer});
-  if(error){if(status)status.textContent="No guardada";note(error.message,true);return;}
-  const existing=state.responses.find(x=>x.exam_item_id===itemId);if(existing)existing.answer=answer;else state.responses.push({id:data,exam_item_id:itemId,question_id:item.question_id,answer,is_correct:null,awarded_points:null});
-  if(status)status.textContent="Respuesta guardada";
+  const saveButton=host.querySelector('[data-save-answer="'+itemId+'"]');if(saveButton)saveButton.disabled=true;
+  state.pendingSaves++;const submitButton=host.querySelector("#ania-student-submit-exam");if(submitButton)submitButton.disabled=true;
+  try{
+   const {data,error}=await db().rpc("ania_save_mock_exam_response",{p_attempt_id:state.currentAttempt.id,p_exam_item_id:itemId,p_answer:answer});
+   if(error)throw error;
+   const existing=state.responses.find(x=>x.exam_item_id===itemId);if(existing)existing.answer=answer;else state.responses.push({id:data,exam_item_id:itemId,question_id:item.question_id,answer,is_correct:null,awarded_points:null});
+   if(status)status.textContent="Respuesta guardada";
+  }catch(error){if(status)status.textContent="No guardada";note(error.message,true);}
+  finally{state.pendingSaves--;if(saveButton)saveButton.disabled=false;if(submitButton)submitButton.disabled=state.pendingSaves>0;if(state.pendingSaves===0&&state.autoSubmitRequested){state.autoSubmitRequested=false;submitExam(true);}}
  }
  function startTimer(){
   stopTimer();const timer=host.querySelector("#ania-exam-timer");if(!timer)return;
@@ -114,7 +119,7 @@
   tick();state.timer=setInterval(tick,1000);
  }
  async function submitExam(automatic){
-  if(state.busy)return;if(!navigator.onLine){note("Se requiere conexión para entregar y calificar el simulacro.",true);return;}
+  if(state.busy)return;if(state.pendingSaves>0){if(automatic)state.autoSubmitRequested=true;else note("Espera a que se guarden las respuestas antes de entregar.",true);return;}if(!navigator.onLine){note("Se requiere conexión para entregar y calificar el simulacro.",true);return;}
   if(!automatic&&!window.confirm("¿Deseas entregar el simulacro? No podrás modificar tus respuestas después."))return;
   state.busy=true;try{
    const {data,error}=await db().rpc("ania_submit_mock_exam",{p_attempt_id:state.currentAttempt.id});if(error)throw error;
