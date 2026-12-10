@@ -31,7 +31,7 @@
   host.querySelector("#english-schedule")?.addEventListener("click",()=>document.querySelector('.navitem[data-view="clases-virtuales"]')?.click());
  }
  async function devices(){
-  const temp=await navigator.mediaDevices.getUserMedia({audio:true,video:true});
+  let temp;try{temp=await navigator.mediaDevices.getUserMedia({audio:true,video:true});}catch{temp=await navigator.mediaDevices.getUserMedia({audio:true,video:false});}
   temp.getTracks().forEach(t=>t.stop());
   const all=await navigator.mediaDevices.enumerateDevices();
   state.devices=all;
@@ -85,8 +85,10 @@
    room.on(sdk.RoomEvent.ParticipantDisconnected,p=>{host.querySelector("#participant-"+p.sid.replace(/[^a-zA-Z0-9_-]/g,""))?.remove();updateCount();});
    room.on(sdk.RoomEvent.Disconnected,()=>say("La conexión con la sala se cerró.",true));
    await room.connect(data.server_url,data.participant_token);
-   await room.localParticipant.setMicrophoneEnabled(true);
+   state.audioOn=data.role==="teacher";state.videoOn=true;
+   await room.localParticipant.setMicrophoneEnabled(state.audioOn);
    await room.localParticipant.setCameraEnabled(true);
+   host.querySelector("#english-mute").textContent=state.audioOn?"Silenciar micrófono":"Activar micrófono";
    const pub=room.localParticipant.getTrackPublication(sdk.Track.Source.Camera);if(pub?.track)attachTrack(pub.track,room.localParticipant);
    for(const p of room.remoteParticipants.values()){for(const publication of p.trackPublications.values())if(publication.track)attachTrack(publication.track,p);}
    updateCount();say("Conectado. Comprueba el audio de tu diadema antes de comenzar.");
