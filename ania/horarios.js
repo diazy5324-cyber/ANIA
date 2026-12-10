@@ -29,7 +29,8 @@
  function overlaps(a,b){return a.start<b.end&&b.start<a.end;}
  function generateProposal(form){
   state.proposal=[];state.proposalIssues=[];
-  const fd=new FormData(form),days=fd.getAll("days").map(Number).filter(n=>n>=1&&n<=7);
+  const fd=new FormData(form),days=fd.getAll("days").map(Number).filter(n=>n>=1&&n<=7),today=new Date().toISOString().slice(0,10),from=String(fd.get("valid_from")||today),until=String(fd.get("valid_until")||"")||null;
+  if(until&&until<from)throw new Error("La vigencia final no puede ser anterior a la inicial.");
   const start=minutes(fd.get("start")),end=minutes(fd.get("end")),duration=Number(fd.get("duration")),pause=Number(fd.get("pause")||0);
   if(!days.length)throw new Error("Selecciona al menos un día de clase.");
   if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start)throw new Error("La hora final debe ser posterior a la inicial.");
@@ -38,7 +39,6 @@
   const slots=[];let index=0;
   for(const day of days.sort((a,b)=>a-b)){for(let t=start;t+duration<=end;t+=duration+pause)slots.push({id:++index,day,start:t,end:t+duration});}
   if(!slots.length)throw new Error("El rango horario no alcanza para crear una franja de clase.");
-  const today=new Date().toISOString().slice(0,10);
   const active=state.schedules.filter(s=>s.schedule_status==="active"&&s.valid_from<=today&&(!s.valid_until||s.valid_until>=today));
   const assignmentById=new Map(state.assignments.map(a=>[a.id,a]));
   const groupById=new Map(state.groups.map(g=>[g.id,g]));
@@ -82,7 +82,7 @@
   state.proposal=best.sort((a,b)=>a.weekday-b.weekday||a.start-b.start);
   const total=tasks.reduce((n,t)=>n+t.hours,0);
   if(best.length<total)state.proposalIssues.push("Quedaron "+(total-best.length)+" horas sin ubicar por cruces o falta de franjas. Amplía la jornada o revisa las cargas docentes.");
-  const from=String(fd.get("valid_from")||today),until=String(fd.get("valid_until")||"")||null;if(until&&until<from)throw new Error("La vigencia final no puede ser anterior a la inicial.");state.proposalMeta={from,until,total,placed:best.length,complete:best.length===total&&state.proposalIssues.length===0};
+  state.proposalMeta={from,until,total,placed:best.length,complete:best.length===total&&state.proposalIssues.length===0};
  }
  async function saveProposal(){
   if(!state.proposal.length||state.busy)return;state.busy=true;
