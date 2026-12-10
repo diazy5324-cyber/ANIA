@@ -248,9 +248,31 @@ if (!configured) {
     if (user) refreshAuthorization(user);
   });
 
-  window.addEventListener("ania:authorization", event => {
+  let roleRequestSubmittedFor = "";
+  window.addEventListener("ania:authorization", async event => {
     const context = event.detail || {};
     if (!context.user) return;
+    const metadata = context.user.user_metadata || {};
+    const requestedRole = metadata.requested_role;
+    if (requestedRole && requestedRole !== "rector" && ["academic_coordinator","teacher","administrative_staff","student"].includes(requestedRole) && roleRequestSubmittedFor !== context.user.id) {
+      roleRequestSubmittedFor = context.user.id;
+      const { data: existingRequest } = await supabase.from("ania_role_requests").select("id").eq("user_id",context.user.id).eq("status","pending").maybeSingle();
+      if (!existingRequest) {
+        const { error: requestError } = await supabase.from("ania_role_requests").insert({
+          user_id:context.user.id,requested_role:requestedRole,
+          applicant_name:String(metadata.full_name || context.user.email || "").slice(0,160),
+          applicant_phone:String(metadata.phone || "").slice(0,40) || null,
+          applicant_email:context.user.email,
+          institution_name:String(metadata.requested_institution_name || "").slice(0,200),
+          institution_code:String(metadata.requested_institution_code || "").slice(0,20),
+          status:"pending"
+        });
+        if (requestError) {
+          roleRequestSubmittedFor = "";
+          say("Tu cuenta está creada, pero no se pudo enviar la solicitud de rol. Verifica el código DANE y que la institución esté registrada en ANIA. "+requestError.message,true);
+        } else say("Tu solicitud de rol fue enviada. El administrador general revisará tu institución y autorizará el perfil antes de habilitar los módulos.");
+      } else say("Ya tienes una solicitud de rol pendiente de revisión.");
+    }
     if (context.error) {
       say(context.error, true);
       return;
