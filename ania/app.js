@@ -34,7 +34,7 @@
   boletines:{title:"Boletín académico",sub:"Consulta el promedio ponderado de evaluaciones calificadas y la asistencia acumulada.",eyebrow:"Seguimiento académico",intro:"Una visión del progreso del estudiante"},
   calendario:{title:"Calendario académico",sub:"Consulta y organiza eventos académicos, reuniones, evaluaciones y fechas importantes.",eyebrow:"Calendario escolar",intro:"La vida académica organizada"},
   comunicados:{title:"Comunicados escolares",sub:"Comparte avisos académicos por institución o grupo y confirma su lectura.",eyebrow:"Comunicación escolar",intro:"La comunidad educativa informada"},
-  seguimiento:{title:"Observador y seguimiento",sub:"Registra observaciones académicas, convivencia, logros y planes de acompañamiento.",eyebrow:"Acompañamiento escolar",intro:"Seguimiento del desarrollo del estudiante"},
+  seguimiento:{title:"Observador y seguimiento",sub:"Registra acompañamiento formativo y evidencias vinculadas a competencias.",eyebrow:"Acompañamiento escolar",intro:"Seguimiento del desarrollo del estudiante"},
   actividades:{title:"Actividades y entregas",sub:"Asigna tareas, talleres y proyectos; recibe y califica entregas.",eyebrow:"Aula y aprendizaje",intro:"Actividades que conectan enseñanza y práctica"},
   recursos:{title:"Recursos de aprendizaje",sub:"Organiza materiales, guías y recursos para enseñar y aprender.",eyebrow:"Enseñanza y aprendizaje",intro:"Recursos disponibles para aprender y enseñar"},
   informes:{title:"Informes académicos",sub:"Consulta indicadores autorizados de aprendizaje, asistencia y seguimiento.",eyebrow:"Analítica educativa",intro:"Información clara para orientar el aprendizaje"},
