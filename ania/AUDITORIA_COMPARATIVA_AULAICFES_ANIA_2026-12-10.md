@@ -50,3 +50,34 @@ ANIA ya tiene módulos llamados Laboratorios y Espacios académicos, pero el inv
 
 ## 6. Estado
 Esta auditoría establece brechas funcionales a partir de los archivos disponibles. No constituye una prueba de aceptación de cada pantalla ni de los servicios externos del proyecto fuente. Las brechas se implementarán en ANIA por etapas integradas, empezando por Herramientas docentes con IA y Permisos/Novedades, y continuando con Formatos/Planillas y la auditoría de laboratorios.
+
+
+## 7. Segunda fuente: aulaicfes-profesional-listo-para-github-vercel.zip (18 entradas)
+Revisión realizada sobre el archivo recibido el 10 de diciembre de 2026. Este paquete no es una copia completa de la aplicación inicial: contiene una edición visual profesional y un conjunto compacto de 18 entradas, con index.html, styles.css, config.js, módulos de horarios, banco, OMR, administración escolar y plantillas. Su guía de despliegue indica expresamente que no incluye el esquema, las políticas RLS, funciones, triggers ni objetos de Storage requeridos; no se puede conectar a una base vacía cambiando solamente la URL y la clave.
+
+### Capacidades nuevas confirmadas en el segundo ZIP
+- **Motor de horarios** (horario.js): optimización heurística, asignación de horas semanales, prevención de choques de docente/grupo/aula, disponibilidad docente, restricciones obligatorias y preferidas, máximos diarios, bloques dobles, revisión de factibilidad, conflictos explicados y verificador independiente.
+- **Importación de horarios** (horarios.js, horarios_archivo.js, plantilla_horarios.xlsx): lectura de Excel/CSV, Word DOCX y PDF con texto; vista previa de lo interpretado y selección de registros antes de guardar. Los PDF escaneados no se interpretan como texto.
+- **Lectura óptica OMR** (omr.js): procesamiento de imagen, detección y enderezado de hoja, lectura de marcas, identificación, clasificación de respuestas y cálculo de resultados. Debe validarse con los modelos de hojas y las claves correctas antes de usarla para calificar oficialmente.
+- **Banco documental por paquetes** (banco.js): carga de ZIP de bancos, extracción de imágenes/páginas, almacenamiento y consulta de claves pendientes de cotejo.
+- **Administración escolar** (colegio.js): consulta agregada de cursos, simulacros, resultados, exámenes impresos y asistencia; no sustituye la administración institucional ANIA.
+- **Plantillas** (plantillas.js): conjunto de plantillas/documentos de impresión del proyecto fuente.
+
+### Comparación adicional con ANIA
+| Capacidad | Estado comprobado en ANIA | Decisión |
+|---|---|---|
+| Motor de propuesta de horarios | ANIA ya tenía programación manual y restricciones SQL de cruces. Se agregó un generador inicial de propuestas basado en horas semanales activas; distribuye las franjas y evita cruces de grupo/docente antes de guardar. | Incorporado en primera etapa. Aún no iguala el motor fuente: faltan disponibilidad configurable, aulas, bloques dobles, restricciones preferidas/obligatorias, explicación avanzada y verificador independiente. |
+| Importador de horarios Excel/Word/PDF | No encontrado como flujo completo en ANIA. | Siguiente mejora: importación con vista previa y validación; sin escrituras parciales ni dependencias del Supabase fuente. |
+| OMR y calificación de hojas fotografiadas | revision-hojas.js solo recibe archivos privados y permite revisión manual. No contiene OCR/OMR ni calificación automática por imagen. | Brecha prioritaria; implementar como módulo de análisis asistido con revisión humana obligatoria, trazabilidad y conjunto de pruebas. No publicar puntajes automáticos sin validación. |
+| Banco documental de páginas/paquetes ZIP | banco-preguntas.js gestiona preguntas estructuradas; no se verificó extracción de paquetes documentales y páginas equivalente. | Evaluar incorporación como biblioteca de documentos fuente, separada del banco de ítems y de sus claves privadas. |
+| Membretes y versiones de impresión | instrumentos-imprimibles.js ya genera instrumentos, pero no se confirmó equivalencia completa con membretes por colegio y múltiples versiones individualizadas del segundo ZIP. | Ampliar tras revisar el módulo y su esquema actual, sin duplicar plantillas existentes. |
+| Panel agregado de supervisión escolar | ANIA dispone de informes, seguimiento, boletines y tableros propios por rol. | Mantener los módulos ANIA y comprobar cobertura de indicadores; no copiar las consultas ni tablas profiles, courses, attempts, roster o attendance del proyecto fuente. |
+
+### Alcance real de la primera incorporación
+El generador inicial de ANIA se integra en horarios.js, utiliza ania_teacher_assignments.weekly_hours, grupos y asignaturas institucionales, produce una vista previa y guarda las franjas en ania_class_schedules en una sola operación. No sustituye ni elimina horarios existentes. La base de datos vuelve a validar permisos y cruces al insertar. Las horas fraccionarias se reportan como incidencia porque la primera versión trabaja con bloques completos. Su aceptación final requiere probarlo con asignaciones y horarios reales.
+
+### Restricciones de portabilidad
+- El paquete declara que necesita migrar tablas, RLS, funciones, triggers y buckets del proyecto AulaICFES. Ninguno de esos elementos se importa a ANIA.
+- Los nombres de roles y tablas de AulaICFES (prof, est, profiles, courses, roster, attempts, attendance, etc.) no son el contrato de autorización de ANIA.
+- Se conserva el modelo de seis roles de ANIA y se adaptan las funciones a tablas ania_*, membresías, asignaciones y permisos existentes.
+- La segunda fuente acredita código y pantallas, no pruebas completas de autenticación, permisos ni operación en producción.
