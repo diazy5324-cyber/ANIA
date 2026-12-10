@@ -127,29 +127,44 @@ if (!configured) {
     }
     window.dispatchEvent(new CustomEvent("ania:authorization", { detail: window.ANIA_AUTH_CONTEXT }));
   }
-  setSession(initial?.session || null);
-  await refreshAuthorization(initial?.session?.user || null);
-  const invitationToken = new URLSearchParams(window.location.search).get("invitation");
-  if (invitationToken && initial?.session?.user) {
+  let invitationInFlight = false;
+  let processedInvitation = "";
+  async function acceptPendingInvitation(session) {
+    const token = new URLSearchParams(window.location.search).get("invitation");
+    const user = session?.user;
+    if (!token || !user || !navigator.onLine || invitationInFlight) return;
+    const attemptKey = user.id + ":" + token;
+    if (processedInvitation === attemptKey) return;
+    invitationInFlight = true;
     say("Validando invitación institucional…");
     try {
       const { data, error } = await supabase.functions.invoke("ania-invitations", {
-        body: { action: "accept", token: invitationToken }
+        body: { action: "accept", token }
       });
       if (error || !data?.ok) throw error || new Error(data?.error || "No fue posible aceptar la invitación.");
-      say(data.message || "Invitación aceptada.");
-      await refreshAuthorization(initial.session.user);
-    } catch (_error) {
-      say("No fue posible aceptar la invitación. Verifica que ingresaste con el correo invitado y que el enlace siga vigente.", true);
-    } finally {
+      processedInvitation = attemptKey;
       const cleanUrl = new URL(window.location.href);
       cleanUrl.searchParams.delete("invitation");
       window.history.replaceState({}, document.title, cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+      say(data.message || "Invitación aceptada. Tu perfil institucional ya está actualizado.");
+      await refreshAuthorization(user);
+    } catch (_error) {
+      // Conserva el token para permitir reintentar tras ingresar con el correo correcto
+      // o recuperar la conexión. El servidor valida correo, expiración y uso único.
+      say("No fue posible aceptar la invitación. Comprueba que ingresaste con el correo invitado y que el enlace siga vigente; puedes volver a intentarlo sin perder el enlace.", true);
+    } finally {
+      invitationInFlight = false;
     }
   }
+  setSession(initial?.session || null);
+  await refreshAuthorization(initial?.session?.user || null);
+  await acceptPendingInvitation(initial?.session || null);
   supabase.auth.onAuthStateChange((_event, session) => {
     setSession(session);
-    queueMicrotask(() => refreshAuthorization(session?.user || null));
+    queueMicrotask(async () => {
+      await refreshAuthorization(session?.user || null);
+      await acceptPendingInvitation(session || null);
+    });
   });
   window.addEventListener("online", () => {
     const user = window.ANIA_AUTH_CONTEXT?.user;
