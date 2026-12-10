@@ -39,7 +39,7 @@ ANIA es una plataforma educativa institucional nueva, con identidad, infraestruc
 - `comunicados.js`: avisos institucionales o por grupo, publicación controlada y confirmaciones de lectura por usuario.
 - `calendario.js`: eventos académicos, reuniones, evaluaciones y fechas importantes con alcance institucional o por grupo.
 - `evaluaciones.js`: evaluaciones, publicación, calificaciones y retroalimentación con validación de puntaje en PostgreSQL.
-- `informes.js`: indicadores agregados de matrícula, clases, asistencia y resultados según el alcance autorizado.
+- `informes.js`: indicadores agregados de matrícula, clases, asistencia y resultados según el alcance autorizado.\n- `alertas-tempranas.js`: señales agregadas por grupo para asistencia y desempeño, con umbrales configurables, sin exponer nombres ni generar diagnósticos automáticos.
 - `banco-preguntas.js`: bancos por asignación, preguntas de selección única/múltiple, verdadero-falso y respuesta corta; claves separadas y creación transaccional.
 - `simulacros.js`: creación y configuración de simulacros, armado con preguntas publicadas, duración, intentos, fechas y publicación controlada por base de datos.\n- `instrumentos-imprimibles.js`: impresión de cuadernillos y hojas de respuesta para simulacros publicados; consulta únicamente preguntas/opciones y nunca las claves de respuesta.
 - `mi-espacio.js`: panel estudiantil con intentos temporizados, guardado de respuestas, entrega y calificación automática en PostgreSQL; las claves de respuesta no se exponen al navegador.
