@@ -107,6 +107,24 @@ if (!configured) {
   }
   setSession(initial?.session || null);
   await refreshAuthorization(initial?.session?.user || null);
+  const invitationToken = new URLSearchParams(window.location.search).get("invitation");
+  if (invitationToken && initial?.session?.user) {
+    say("Validando invitación institucional…");
+    try {
+      const { data, error } = await supabase.functions.invoke("ania-invitations", {
+        body: { action: "accept", token: invitationToken }
+      });
+      if (error || !data?.ok) throw error || new Error(data?.error || "No fue posible aceptar la invitación.");
+      say(data.message || "Invitación aceptada.");
+      await refreshAuthorization(initial.session.user);
+    } catch (_error) {
+      say("No fue posible aceptar la invitación. Verifica que ingresaste con el correo invitado y que el enlace siga vigente.", true);
+    } finally {
+      const cleanUrl = new URL(window.location.href);
+      cleanUrl.searchParams.delete("invitation");
+      window.history.replaceState({}, document.title, cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+    }
+  }
   supabase.auth.onAuthStateChange((_event, session) => {
     setSession(session);
     queueMicrotask(() => refreshAuthorization(session?.user || null));
