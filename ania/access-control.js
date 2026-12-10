@@ -7,6 +7,7 @@
     estructura: ["platform_admin", "institution_admin", "academic_coordinator"],
     planeacion: ["platform_admin", "institution_admin", "academic_coordinator", "teacher"],
     asistencia: ["platform_admin", "institution_admin", "academic_coordinator", "teacher"],
+    horarios: ["platform_admin", "institution_admin", "academic_coordinator", "teacher", "student", "guardian"],
     academico: ["platform_admin", "institution_admin", "academic_coordinator", "teacher"],
     evaluacion: ["platform_admin", "institution_admin", "academic_coordinator", "teacher"],
     preguntas: ["platform_admin", "institution_admin", "academic_coordinator", "teacher"],
