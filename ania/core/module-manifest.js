@@ -10,7 +10,8 @@
     { id:"students-enrollment", title:"Estudiantes y matrícula", version:"0.1.0", entrypoint:"estudiantes.js", maturity:"connected-crud", dataSource:"Supabase + RLS" },
     { id:"guardian-family", title:"Acudientes y familia", version:"0.1.0", entrypoint:"acudientes.js", maturity:"connected-crud", dataSource:"Supabase + RLS" },
     { id:"user-management", title:"Usuarios y permisos", version:"0.1.0", entrypoint:"usuarios.js", maturity:"connected-crud", dataSource:"Supabase Auth + Edge Functions + RLS" },
-    { id:"academic-management", title:"Gestión académica y planes de área", version:"0.3.0", entrypoint:"gestion-academica.js", maturity:"connected-crud", dataSource:"Supabase + RLS + Edge Functions" }
+    { id:"academic-management", title:"Gestión académica y planes de área", version:"0.3.0", entrypoint:"gestion-academica.js", maturity:"connected-crud", dataSource:"Supabase + RLS + Edge Functions" },
+    { id:"lesson-planning", title:"Planeación de clases", version:"0.1.0", entrypoint:"planeacion-clases.js", maturity:"connected-crud", dataSource:"Supabase + RLS" }
   ];
   for (const definition of definitions) {
     try { window.ANIA_CORE.modules.register(definition); }
