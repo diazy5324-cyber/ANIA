@@ -68,3 +68,8 @@ El módulo `revision-hojas.js` permite a docentes y responsables autorizados car
 ## Reconocimientos y menciones
 
 `reconocimientos.js` administra menciones honoríficas internas por matrícula: cuadro de honor, excelencia, participación, logros, progreso y liderazgo. Los registros se crean como borrador, la emisión queda auditada y la revocación exige permiso de gestión. Los reconocimientos emitidos se imprimen con la identidad de la institución. No sustituyen títulos, diplomas de grado ni certificados oficiales y no requieren ni simulan firmas o sellos oficiales.
+
+
+## Conversaciones de comunicados
+
+El módulo `comunicados.js` ahora admite respuestas en cada comunicado publicado. Las respuestas son visibles solo para quienes pueden consultar el comunicado, quedan vinculadas a la institución y al comunicado, y se conservan como historial sin edición ni borrado desde el cliente. No es un chat privado persona a persona ni admite adjuntos; es un hilo de conversación compartido con los destinatarios del comunicado.
