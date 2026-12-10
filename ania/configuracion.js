@@ -18,7 +18,7 @@
   if(error){host.innerHTML='<div class="notice">No fue posible cargar las instituciones: '+esc(error.message)+'</div>';return;}
   host.innerHTML=`
    <div class="sectionhead" style="margin-top:25px"><h3>Administración de instituciones</h3><span>Consola de plataforma · acceso restringido</span></div>
-   <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.85fr);gap:16px">
+   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px">
     <section class="panel" style="padding:22px">
      <div class="eyebrow">Registro institucional</div><h3 style="margin:7px 0 5px">Crear una institución</h3>
      <p style="font-size:13px;color:#68798a">Registra la identidad oficial. La institución queda en estado pendiente hasta completar su configuración y asignar de forma segura a su administrador.</p>
