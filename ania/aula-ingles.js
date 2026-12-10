@@ -19,7 +19,8 @@
   ]);
   for(const q of [s,g,j])if(q.error)throw q.error;
   state.sessions=s.data||[];state.groups=g.data||[];state.subjects=j.data||[];
-  state.sessions=state.sessions.filter(x=>/ingl[eé]s|english/i.test(subject(x.subject_id)));\n  const requested=window.ANIA_ENGLISH_SESSION_ID;if(requested){state.sessions.sort((x,y)=>(y.id===requested?1:0)-(x.id===requested?1:0));delete window.ANIA_ENGLISH_SESSION_ID;}
+  state.sessions=state.sessions.filter(x=>/ingl[eé]s|english/i.test(subject(x.subject_id)));
+  const requested=window.ANIA_ENGLISH_SESSION_ID;if(requested){state.sessions.sort((x,y)=>(y.id===requested?1:0)-(x.id===requested?1:0));delete window.ANIA_ENGLISH_SESSION_ID;}
  }
  function render(){
   const cards=state.sessions.map(s=>{
