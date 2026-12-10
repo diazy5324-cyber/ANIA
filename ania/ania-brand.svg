@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 150" role="img" aria-labelledby="title desc">
+<title id="title">ANIA</title><desc id="desc">Símbolo original de aprendizaje y crecimiento académico</desc>
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#52D6C5"/><stop offset="1" stop-color="#35A7C8"/></linearGradient><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFE19A"/><stop offset="1" stop-color="#E9AC4C"/></linearGradient></defs>
+<g transform="translate(8 8)"><rect width="134" height="134" rx="38" fill="#10283F"/><path d="M25 93 62 31q5-8 10 0l37 62q5 9-5 9H91L68 65 45 102H31q-11 0-6-9Z" fill="url(#g)"/><path d="M52 91h32l10 17H42Z" fill="#10283F"/><path d="m104 22 5 12 12 5-12 5-5 12-5-12-12-5 12-5Z" fill="url(#gold)"/><circle cx="29" cy="37" r="5" fill="#FFE19A"/></g>
+<text x="165" y="84" fill="#10283F" font-family="Inter,Arial,sans-serif" font-size="68" font-weight="800" letter-spacing="10">ANIA</text>
+<text x="170" y="116" fill="#60798C" font-family="Inter,Arial,sans-serif" font-size="16" font-weight="700" letter-spacing="4">PLATAFORMA ACADÉMICA</text>
+</svg>
