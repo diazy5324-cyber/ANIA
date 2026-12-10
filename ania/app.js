@@ -3,6 +3,7 @@
  const views={
   inicio:{title:"Aprendizaje y seguimiento académico.",sub:"Conecta currículo, docentes, estudiantes y evaluación en un solo entorno académico.",eyebrow:"Panel académico",intro:"Bienvenido a ANIA"},
   instituciones:{title:"Directorio institucional",sub:"Consulta el directorio de instituciones educativas.",eyebrow:"Instituciones",intro:"Encuentra tu institución"},
+  secretaria:{title:"Secretaría académica",sub:"Acompaña los registros escolares, las vinculaciones y la documentación académica de la institución.",eyebrow:"Gestión académica",intro:"La operación escolar organizada y trazable"},
   configuracion:{title:"Configuración académica",sub:"Prepara los periodos, niveles y parámetros académicos de tu institución.",eyebrow:"Configuración académica",intro:"Prepara el entorno de aprendizaje"},
   usuarios:{title:"Cuentas y permisos académicos",sub:"Invita docentes, estudiantes y acudientes y administra sus permisos académicos.",eyebrow:"Comunidad educativa",intro:"Cada integrante con el acceso que necesita"},
   estructura:{title:"Estructura académica",sub:"Organiza sedes, niveles, grados, jornadas, grupos y periodos.",eyebrow:"Organización académica",intro:"La estructura de tu institución"},
@@ -42,7 +43,7 @@
   informes:{title:"Informes académicos",sub:"Consulta indicadores autorizados de aprendizaje, asistencia y seguimiento.",eyebrow:"Analítica educativa",intro:"Información clara para orientar el aprendizaje"},
   alertas:{title:"Alertas tempranas",sub:"Identifica señales agregadas de asistencia y desempeño para orientar el acompañamiento escolar.",eyebrow:"Prevención y acompañamiento",intro:"Señales pedagógicas para actuar a tiempo"}
  };
- const connected=new Set(["inicio","informes","alertas","carnes","instituciones","configuracion","usuarios","estructura","academico","planeacion","horarios","clases-virtuales","cobertura","acompanamiento-docente","mejoramiento","tutorias","guias","asistencia","evaluacion","competencias","preguntas","simulacros","instrumentos","revision-hojas","docentes","estudiantes","vinculos","mi-espacio","plan-estudio","acudientes","recursos","actividades","seguimiento","comunicados","novedades","calendario","boletines","documentos","reconocimientos","portafolio","progreso"]);
+ const connected=new Set(["inicio","secretaria","informes","alertas","carnes","instituciones","configuracion","usuarios","estructura","academico","planeacion","horarios","clases-virtuales","cobertura","acompanamiento-docente","mejoramiento","tutorias","guias","asistencia","evaluacion","competencias","preguntas","simulacros","instrumentos","revision-hojas","docentes","estudiantes","vinculos","mi-espacio","plan-estudio","acudientes","recursos","actividades","seguimiento","comunicados","novedades","calendario","boletines","documentos","reconocimientos","portafolio","progreso"]);
  const labels={platform_admin:"Administrador de plataforma",institution_admin:"Responsable institucional",academic_coordinator:"Coordinación académica",administrative_staff:"Apoyo institucional",teacher:"Docente",student:"Estudiante",guardian:"Acudiente"};
  const content=document.querySelector(".content"),hero=document.querySelector(".hero");if(!content||!hero)return;
  let activeView="inicio";
