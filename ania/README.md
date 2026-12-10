@@ -18,13 +18,16 @@ ANIA es una plataforma educativa institucional nueva, con identidad, infraestruc
 
 ## Estructura actual
 - `index.html`: punto de entrada visual.
-- `app.js`: shell y navegación; el selector de rol es exploratorio y nunca concede permisos.
+- `app.js`: shell de navegación institucional; los roles visibles proceden de la sesión autenticada y nunca se simulan.
 - `auth.js` y `access-control.js`: sesión y control de acceso.
 - `instituciones.js`: directorio institucional.
 - `configuracion.js`: administración institucional e invitaciones.
 - `estructura-academica.js`: sedes, grados, años, periodos y grupos.
 - `docentes-asignaciones.js`: módulo de personal y asignaciones en desarrollo.
-- `gestion-academica.js`: currículo y planeación en desarrollo.
+- `gestion-academica.js`: currículo y planes de área.
+- `planeacion-clases.js`: programación de sesiones por asignación docente.
+- `asistencia.js`: registro de asistencia por sesión y matrícula activa.
+- `evaluaciones.js`: evaluaciones, publicación, calificaciones y retroalimentación con validación de puntaje en PostgreSQL.
 - `MODULARIDAD_Y_CONTRATOS.md`: límites, contratos y organización modular.
 - `INFRAESTRUCTURA_Y_ENTORNOS.md`: entornos e infraestructura vigente.
 - `MODELO_AUTORIZACION.md`: membresías, roles, invitaciones y auditoría.
@@ -35,4 +38,4 @@ ANIA es una plataforma educativa institucional nueva, con identidad, infraestruc
 Configuración institucional; estructura académica; docentes y asignaciones; matrícula y estudiantes; asistencia y convivencia; currículo; evaluación; aula virtual y recursos; informes y analítica; comunicación; documentos; sincronización offline segura. Cada dominio se implementará y probará de forma independiente.
 
 ## Estado
-La base de datos exclusiva de ANIA y las primeras tablas institucionales/académicas existen. La interfaz está dividida en archivos por módulo y algunos flujos iniciales ya están conectados. No se debe considerar terminada la autenticación ni la autorización hasta completar pruebas end-to-end con un administrador autorizado y dos instituciones de prueba.
+La base de datos exclusiva de ANIA y los primeros dominios institucionales, académicos, de asistencia y evaluación están conectados. La plataforma continúa en construcción. No se debe considerar terminada la autenticación ni la autorización hasta completar pruebas end-to-end con cuentas reales, dos instituciones aisladas, pruebas negativas de acceso y revisión de recuperación de cuenta. No se han creado registros académicos ficticios.
