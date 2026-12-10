@@ -4,7 +4,7 @@
  const DB_NAME="ania-offline-v1",DB_VERSION=1;
  let dbPromise=null;
  const listeners=new Set();
- const isCurrentOwner=ownerId=>Boolean(ownerId&&window.ANIA_AUTH_CONTEXT?.user?.id===ownerId&&!window.ANIA_AUTH_CONTEXT?.error);
+ const isCurrentOwner=ownerId=>{const auth=window.ANIA_AUTH_CONTEXT;return Boolean(ownerId&&auth?.ready===true&&auth.user?.id===ownerId&&!auth.error);};
  const emit=()=>{for(const fn of listeners){try{fn(api.status());}catch(_){}}window.dispatchEvent(new CustomEvent("ania:offline:change",{detail:api.status()}));};
  function openDB(){
   if(dbPromise)return dbPromise;
