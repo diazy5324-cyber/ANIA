@@ -6,6 +6,7 @@
   };
   const views = {
     inicio: {title:"Una institución, una visión integral.", sub:"Organiza la gestión escolar y conecta el trabajo de toda la comunidad educativa.", eyebrow:"Panel institucional", intro:"Bienvenido al espacio de gestión de ANIA", body:"Desde aquí se conectarán los procesos académicos, administrativos y pedagógicos de la institución."},
+    instituciones:{title:"Directorio institucional",sub:"Consulta el directorio público de instituciones educativas.",eyebrow:"Directorio público",intro:"Encuentra una institución",items:[["Búsqueda institucional","Busca por nombre o código oficial."],["Ubicación","Consulta el municipio asociado a cada institución."]]},
     academico:{title:"Gestión académica",sub:"Currículo, planeación y seguimiento pedagógico en un flujo coherente.",eyebrow:"Dominio académico",intro:"Del currículo a la práctica de aula",items:[["Plan de estudios","Estructura áreas, asignaturas, grados y periodos."],["Plan de Área","Organiza estándares, competencias, DBA y evidencias."],["Planeación pedagógica","Construye planeaciones anuales, por periodo y por clase."],["Seguimiento curricular","Registra avances, pendientes y reprogramaciones."]]},
     evaluacion:{title:"Evaluación y resultados",sub:"Diseña instrumentos y analiza el aprendizaje con trazabilidad.",eyebrow:"Dominio evaluativo",intro:"Evaluar para orientar el aprendizaje",items:[["Banco de preguntas","Clasifica preguntas por área, grado, tema y competencia."],["Evaluaciones","Prepara actividades, pruebas y rúbricas."],["Calificación y retroalimentación","Registra resultados y observaciones con trazabilidad."],["Planes de mejoramiento","Identifica oportunidades de refuerzo y seguimiento."]]},
     docentes:{title:"Docentes y grupos",sub:"Organiza asignaciones, cursos y procesos de acompañamiento.",eyebrow:"Comunidad docente",intro:"Equipos de trabajo conectados",items:[["Personal docente","Gestiona solicitudes, perfiles y asignaciones autorizadas."],["Cursos y grupos","Organiza grupos, estudiantes y responsables."],["Horarios","Coordina jornadas, espacios y carga académica."],["Acompañamiento","Da seguimiento a procesos y compromisos pedagógicos."]]},
@@ -61,4 +62,5 @@
   });
   // El panel estático de tarjetas se conserva como referencia visual; la navegación usa el workspace dinámico.
   render();
+  window.dispatchEvent(new CustomEvent("ania:view",{detail:{view:activeView}}));
 })();
