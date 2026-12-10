@@ -17,6 +17,7 @@
     horarios: ["platform_admin", "institution_admin", "academic_coordinator", "teacher", "student", "guardian"],
     academico: ["platform_admin", "institution_admin", "academic_coordinator", "teacher"],
     evaluacion: ["platform_admin", "institution_admin", "academic_coordinator", "teacher"],
+    competencias: ["academic_coordinator", "teacher"],
     preguntas: ["platform_admin", "institution_admin", "academic_coordinator", "teacher"],
     simulacros: ["platform_admin", "institution_admin", "academic_coordinator", "teacher"],
     "revision-hojas": ["platform_admin", "institution_admin", "academic_coordinator", "teacher"],
