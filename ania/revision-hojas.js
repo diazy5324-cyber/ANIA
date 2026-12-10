@@ -56,7 +56,7 @@
    const c=auth(),payload={id,institution_id:state.institutionId,exam_id:exam.id,assignment_id:exam.assignment_id,academic_group_id:exam.academic_group_id,academic_year_id:exam.academic_year_id,enrollment_id:f.elements.enrollment_id.value||null,storage_path:path,original_filename:file.name.slice(0,255),mime_type:file.type,size_bytes:file.size,review_status:"uploaded",created_by:c.user.id};
    const inserted=await db().from("ania_answer_sheet_reviews").insert(payload);if(inserted.error)throw inserted.error;
    const uploaded=await db().storage.from(BUCKET).upload(path,file,{contentType:file.type,upsert:false});
-   if(uploaded.error){await db().from("ania_answer_sheet_reviews").update({review_status:"needs_resubmission",feedback:"La carga del archivo falló. Vuelve a cargarlo desde el mismo registro."}).eq("id",id);throw new Error("El registro se creó, pero el archivo no terminó de cargarse: "+uploaded.error.message);}
+   if(uploaded.error){await db().from("ania_answer_sheet_reviews").update({review_status:"needs_resubmission",feedback:"La carga del archivo falló. Conserva el registro de incidencia y crea una nueva carga cuando el archivo esté listo."}).eq("id",id);throw new Error("El registro de incidencia se conservó; crea una nueva carga cuando el archivo esté listo. Detalle: "+uploaded.error.message);}
    await load();render();say("Hoja cargada correctamente. Quedó disponible para revisión docente.");
   }catch(err){say(err.message||"No se pudo cargar la hoja.",true);}finally{state.busy=false;}
  }
