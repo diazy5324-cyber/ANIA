@@ -31,7 +31,8 @@ panel.innerHTML = `
   <p id="ania-auth-message" role="status" aria-live="polite" style="margin:13px 0 0;font-size:12px;color:#53697b"></p>
 `;
 const hero = root.querySelector(".hero");
-(hero || root.firstElementChild)?.insertAdjacentElement("afterend", panel);
+const workspace = document.getElementById("ania-workspace");
+(workspace || hero || root.firstElementChild)?.insertAdjacentElement("afterend", panel);
 
 const state = panel.querySelector("#ania-auth-state");
 const help = panel.querySelector("#ania-auth-help");
