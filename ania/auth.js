@@ -1,6 +1,6 @@
 /* ANIA · autenticación base.
  * No asigna roles ni institución desde el navegador. Eso requiere validación servidor/RLS.
- * Registro público deshabilitado: las cuentas deben provisionarse según política institucional.
+ * El registro crea una cuenta sin permisos; los roles solo llegan por bootstrap del propietario o invitación verificada.
  */
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.0";
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
