@@ -31,6 +31,15 @@
     const isPlatformAdmin = Boolean(snapshot.isPlatformAdmin);
     const visible = institutions.filter(item => isPlatformAdmin || allowed.has(item.id));
     const previous = snapshot.activeInstitutionId || "";
+    if (!previous && snapshot.userId) {
+      try {
+        const saved = sessionStorage.getItem("ania-active-institution:" + snapshot.userId);
+        if (saved && visible.some(item => item.id === saved)) {
+          core().select(saved);
+          return;
+        }
+      } catch (_) {}
+    }
     select.replaceChildren();
 
     const placeholder = document.createElement("option");
@@ -61,6 +70,10 @@
     if (!id) return;
     try {
       core().select(id);
+      try {
+        const userId = window.ANIA_AUTH_CONTEXT?.user?.id;
+        if (userId) sessionStorage.setItem("ania-active-institution:" + userId, id);
+      } catch (_) {}
       const status = window.ANIA_AUTH_CONTEXT;
       if (status) status.error = null;
     } catch (error) {
