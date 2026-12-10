@@ -50,7 +50,7 @@
       if(!ids.length) return [];
       query=query.in("academic_year_id",ids);
     } else query=query.eq("institution_id",institutionId);
-    const {data,error}=await query.order(tab==="grades"?"sort_order":tab==="periods"?"sequence_no":"created_at",{ascending:true});
+    const {data,error}=await query.order(tab==="grades"?"sort_order":tab==="periods"?"sequence_no":tab==="subjects"?"name":"created_at",{ascending:true});
     if(error) throw error;
     return data||[];
   }
