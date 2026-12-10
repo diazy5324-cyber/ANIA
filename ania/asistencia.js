@@ -5,7 +5,7 @@
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const roles=()=>window.ANIA_AUTH_CONTEXT?.roles||[];
  const isTeacher=()=>roles().includes("teacher");
- const canReview=()=>roles().some(r=>["academic_coordinator","platform_admin"].includes(r));
+ const canReview=()=>roles().some(r=>["academic_coordinator","institution_admin","platform_admin"].includes(r));
  const snap=()=>window.ANIA_CORE?.context.getSnapshot();
  const msg=(s,bad=false)=>{const n=host.querySelector("#ania-attendance-message");if(n)n.innerHTML='<p role="status" style="font-size:12px;color:'+(bad?"#a33b35":"#24745b")+'">'+esc(s)+'</p>';};
  async function load(){
