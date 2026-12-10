@@ -37,7 +37,8 @@ const message = panel.querySelector("#ania-auth-message");
 const form = panel.querySelector("#ania-login-form");
 const email = panel.querySelector("#ania-email");
 const password = panel.querySelector("#ania-password");
-const login = panel.querySelector("#ania-login");\nconst signup = panel.querySelector("#ania-signup");
+const login = panel.querySelector("#ania-login");
+const signup = panel.querySelector("#ania-signup");
 const reset = panel.querySelector("#ania-reset");
 const logout = panel.querySelector("#ania-logout");
 
