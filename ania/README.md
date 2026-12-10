@@ -30,7 +30,7 @@ ANIA es una plataforma educativa institucional nueva, con identidad, infraestruc
 - `horarios.js`: horario semanal por grupo y asignación docente, con detección de cruces de grupo/docente en PostgreSQL.
 - `actividades.js`: creación y publicación de tareas, talleres y proyectos; entregas de texto del estudiante y calificación con retroalimentación.
 - `seguimiento.js`: observaciones académicas, convivencia, logros y seguimiento con control de visibilidad para acudientes vinculados.
-- `comunicados.js`: avisos institucionales o por grupo, publicación controlada y confirmaciones de lectura por usuario.
+- `comunicados.js`: avisos institucionales o por grupo, publicación controlada y confirmaciones de lectura por usuario.\n- `calendario.js`: eventos académicos, reuniones, evaluaciones y fechas importantes con alcance institucional o por grupo.
 - `evaluaciones.js`: evaluaciones, publicación, calificaciones y retroalimentación con validación de puntaje en PostgreSQL.
 - `informes.js`: indicadores agregados de matrícula, clases, asistencia y resultados según el alcance autorizado.
 - `banco-preguntas.js`: bancos por asignación, preguntas de selección única/múltiple, verdadero-falso y respuesta corta; claves separadas y creación transaccional.
