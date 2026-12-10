@@ -26,6 +26,30 @@ main{min-width:0}.topbar{height:76px;background:#fff;border-bottom:1px solid var
 .notice{margin-top:20px;padding:14px 16px;border:1px solid #f0dfb8;background:#fffaf0;color:#725c2d;border-radius:12px;font-size:12px}
 @media(max-width:1050px){.grid{grid-template-columns:repeat(2,1fr)}.modules{grid-template-columns:repeat(2,1fr)}.content{padding:28px}}
 @media(max-width:720px){.layout{grid-template-columns:1fr}aside{padding:13px 15px}.brand{padding:0 5px 12px}.navlabel,.sidefoot{display:none}nav{display:flex;overflow:auto}.navitem{white-space:nowrap;padding:8px 10px;font-size:12px}.topbar{height:58px;padding:0 18px}.content{padding:22px 16px}.heading{display:block}.date{display:inline-block;margin-top:15px}.hero{padding:24px 22px}.hero h2{font-size:21px}.grid{gap:10px}.stat{padding:13px}.stat strong{font-size:23px}.modules{grid-template-columns:1fr}.user>div:last-child{display:none}}
+
+/* Navegación móvil accesible: panel lateral desplazable y menú visible. */
+.menu-toggle{display:none;border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:10px;width:42px;height:42px;align-items:center;justify-content:center;font-size:22px;cursor:pointer;flex:0 0 auto}
+.menu-overlay{display:none}
+@media(max-width:720px){
+ .layout{display:block;min-height:100dvh}
+ aside{position:fixed;z-index:1002;inset:0 auto 0 0;width:min(86vw,330px);height:100dvh;padding:16px 14px;overflow-y:auto;overscroll-behavior:contain;box-shadow:12px 0 32px #071d3155;transform:translateX(-110%);transition:transform .22s ease}
+ .layout.menu-open aside{transform:translateX(0)}
+ .brand{padding:4px 5px 16px;flex:0 0 auto}
+ .navlabel{display:block;padding:12px 10px 8px}
+ nav{display:grid;grid-template-columns:1fr;gap:5px;overflow:visible;min-height:0}
+ .navitem{width:100%;min-height:43px;white-space:normal;text-align:left;font-size:13px;padding:10px 11px;flex:0 0 auto}
+ .navitem .navicon{flex:0 0 22px}
+ .sidefoot{display:block;margin-top:18px;padding-bottom:12px}
+ .menu-toggle{display:inline-flex}
+ .topbar{height:64px;padding:0 13px;gap:10px;justify-content:flex-start}
+ .topbar .crumb{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .topbar .user{margin-left:auto;flex:0 0 auto}
+ .content{padding:20px 14px}
+ .menu-overlay{display:block;position:fixed;inset:0;z-index:1001;background:#071d3177;opacity:0;pointer-events:none;transition:opacity .2s}
+ .layout.menu-open .menu-overlay{opacity:1;pointer-events:auto}
+}
+@media(prefers-reduced-motion:reduce){aside,.menu-overlay{transition:none}}
+
 </style>
 </head>
 <body>
@@ -33,7 +57,7 @@ main{min-width:0}.topbar{height:76px;background:#fff;border-bottom:1px solid var
 <aside>
  <div class="brand"><div class="mark">A</div><div><strong>ANIA</strong><small>Plataforma académica</small></div></div>
  <div class="navlabel">Espacio institucional</div>
- <nav aria-label="Navegación principal">
+ <nav id="ania-navigation" aria-label="Navegación principal">
   <button class="navitem active" data-view="inicio"><span class="navicon">⌂</span>Resumen general</button>
   <button class="navitem" data-view="instituciones"><span class="navicon">⌕</span>Directorio institucional</button>
   <button class="navitem" data-view="configuracion"><span class="navicon">⚙</span>Configuración institucional</button>
@@ -75,7 +99,7 @@ main{min-width:0}.topbar{height:76px;background:#fff;border-bottom:1px solid var
  <div class="sidefoot">ANIA · Plataforma educativa<br>Plataforma académica institucional</div>
 </aside>
 <main>
- <header class="topbar"><div class="crumb">Institución / <strong id="crumb">Resumen general</strong></div><div class="user"><div class="avatar">D</div><div><strong style="font-size:12px">Acceso ANIA</strong><small>Inicia sesión para comenzar</small></div></div></header>
+ <header class="topbar"><button class="menu-toggle" id="ania-menu-toggle" type="button" aria-label="Abrir menú de módulos" aria-expanded="false" aria-controls="ania-navigation">☰</button><div class="crumb">Institución / <strong id="crumb">Resumen general</strong></div><div class="user"><div class="avatar">D</div><div><strong style="font-size:12px">Acceso ANIA</strong><small>Inicia sesión para comenzar</small></div></div></header>
  <section class="content">
   <div class="heading"><div><div class="eyebrow">Panel de control · ANIA</div><h1 id="pageTitle">Una institución, una visión integral.</h1><p id="pageSub">Organiza la enseñanza, el aprendizaje y el seguimiento de toda la comunidad educativa.</p></div><div class="date">ANIA · Entorno institucional</div></div>
   <div class="hero"><div class="eyebrow">Inteligencia para educar mejor</div><h2>La plataforma académica, conectada en un solo lugar.</h2><p>Una experiencia clara para directivos, docentes y estudiantes. <strong>Más organización, seguimiento y decisiones con sentido.</strong></p></div>
@@ -126,4 +150,18 @@ main{min-width:0}.topbar{height:76px;background:#fff;border-bottom:1px solid var
 <script src="plan-estudio.js"></script>
 <script src="portafolio-academico.js"></script>
 <script src="progreso-academico.js"></script>
+
+<script>
+(()=> {
+ const layout=document.querySelector(".layout"),toggle=document.getElementById("ania-menu-toggle"),nav=document.getElementById("ania-navigation");
+ if(!layout||!toggle||!nav)return;
+ const overlay=document.createElement("div");overlay.className="menu-overlay";overlay.setAttribute("aria-hidden","true");layout.appendChild(overlay);
+ const close=()=>{layout.classList.remove("menu-open");toggle.setAttribute("aria-expanded","false");toggle.setAttribute("aria-label","Abrir menú de módulos");};
+ toggle.addEventListener("click",()=>{const open=!layout.classList.contains("menu-open");layout.classList.toggle("menu-open",open);toggle.setAttribute("aria-expanded",String(open));toggle.setAttribute("aria-label",open?"Cerrar menú de módulos":"Abrir menú de módulos");});
+ overlay.addEventListener("click",close);
+ nav.addEventListener("click",e=>{if(e.target.closest(".navitem"))close();});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
+ window.addEventListener("resize",()=>{if(window.innerWidth>720)close();});
+})();
+</script>
 </body></html>
