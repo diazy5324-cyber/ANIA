@@ -29,9 +29,9 @@ Los siguientes dominios son módulos independientes; el estado indica qué exist
 | Matrícula y estudiantes | Matrícula, acudientes, trayectorias y grupos | `estudiantes.js`, `vinculos-estudiantes.js`; CRUD y vinculación verificada, pendiente pruebas end-to-end |
 | Asistencia y convivencia | Asistencia, observador y seguimiento | `asistencia.js`; asistencia conectada, observador y convivencia pendientes |
 | Evaluación | Banco, pruebas, rúbricas, calificación y resultados | `evaluaciones.js`, `banco-preguntas.js`, `simulacros.js`, `mi-espacio.js`; flujos base conectados, rúbricas y pruebas integrales pendientes |
-| Aula virtual y recursos | Clases, tareas, entregas, biblioteca y comunicación | `recursos.js`; biblioteca privada conectada; tareas, entregas y comunicación pendientes |
+| Aula virtual y recursos | Clases, tareas, entregas, biblioteca y comunicación | `recursos.js`, `actividades.js`; biblioteca privada y entregas de texto conectadas; archivos de entregas y comunicación pendientes |
 | Informes y analítica | Boletines, reportes, indicadores y certificados | `informes.js`; indicadores agregados conectados; boletines y certificados pendientes |
-| Operación offline | Caché, cola y sincronización segura | `offline.js`, `sw.js`; shell, asistencia, planeación y caché de portales; cobertura completa y pruebas de conflicto pendientes |
+| Operación offline | Caché, cola y sincronización segura | `offline.js`, `sw.js`; shell, asistencia, planeación y caché de portales; actividades y recursos aún requieren conexión |
 
 ## Contrato obligatorio de cada módulo
 Cada módulo debe:
