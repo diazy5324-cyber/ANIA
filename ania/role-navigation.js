@@ -23,7 +23,7 @@
   {key:"teacher",title:"Docente",icon:"▤",sections:[
    ["Mi actividad docente",[["Mi panel docente","inicio"],["Mis grupos y estudiantes","estudiantes"],["Mi horario","horarios"],["Calendario académico","calendario"],["Clases virtuales","clases-virtuales"],["Aula virtual de inglés","aula-ingles"]]],
    ["Enseñanza y planeación",[["Planeación de clases","planeacion"],["Planes de área y gestión académica","academico"],["Guías y talleres","guias"],["Recursos de aprendizaje","recursos"],["Actividades y entregas","actividades"]]],
-   ["Evaluación y calificación",[["Asistencia","asistencia"],["Centro integral de evaluación","evaluacion"],["Rúbricas y competencias","competencias"],["Calificación mediante rúbricas","calificacion-rubricas"],["Banco de preguntas","preguntas"],["Simulacros","simulacros"],["Instrumentos imprimibles","instrumentos"],["Revisión de hojas de respuesta","revision-hojas"]]],
+   ["Evaluación y calificación",[["Asistencia","asistencia"],["Centro integral de evaluación","evaluacion"],["Rúbricas y competencias","competencias"],["Calificación individual mediante rúbricas","competencias"],["Banco de preguntas","preguntas"],["Simulacros","simulacros"],["Instrumentos imprimibles","instrumentos"],["Revisión de hojas de respuesta","revision-hojas"]]],
    ["Seguimiento del aprendizaje",[["Cobertura curricular","cobertura"],["Tutorías académicas","tutorias"],["Planes de mejoramiento","mejoramiento"],["Observador y seguimiento","seguimiento"],["Informes académicos","informes"]]],
    ["Laboratorios y comunicación",[["Laboratorios virtuales","laboratorios"],["Salas y experiencias académicas 3D","espacios-academicos"],["Mensajería académica","mensajeria"],["Comunicados","comunicados"]]]
   ]},
