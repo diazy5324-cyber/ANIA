@@ -84,3 +84,20 @@ Las políticas RLS existentes son del sistema heredado. No se consideran suficie
 
 ### Decisión técnica
 La primera integración de ANIA debe ser de solo lectura y empezar por el perfil del usuario autenticado, sin habilitar consultas masivas a estudiantes ni escrituras. Antes de activar vistas por institución, se debe verificar la política de actualización propia de `profiles`, los privilegios de columnas y las funciones auxiliares usadas por las policies. No se ha ejecutado ninguna modificación en Supabase.
+
+
+## Hallazgo crítico: privilegios de actualización de `profiles` (9 de diciembre de 2026)
+
+La consulta `has_column_privilege` confirmó que el rol PostgreSQL `authenticated` tiene privilegio UPDATE en todas las columnas de `profiles`, incluidas `role`, `colegio_id`, `teacher_status`, `is_admin` y `activo`. También existe la política `profiles_update_own`, que permite UPDATE cuando `id = auth.uid()`.
+
+Esto representa un riesgo de escalamiento de privilegios: un usuario podría intentar modificar atributos que las funciones heredadas usan para determinar su rol. La política RLS no limita por sí sola qué columnas pueden actualizarse; el privilegio de columna y las políticas se combinan.
+
+**Medida aplicada en ANIA:** no consultar `profiles` para tomar decisiones de autorización ni habilitar módulos institucionales con base en esos campos. El inicio de sesión solo prueba identidad de Auth. La autorización permanece denegada hasta diseñar una fuente de permisos protegida por servidor.
+
+**Medida pendiente en Supabase heredado:** corregir privilegios UPDATE por columna y revisar todas las rutas de escritura (políticas, RPC, triggers, funciones y clientes existentes) en un entorno de pruebas. No se ejecutó ningún cambio porque esa base también soporta la aplicación heredada.
+
+## Primer módulo de datos permitido: directorio público
+
+Se autoriza técnicamente como lectura pública acotada el directorio `colegios`, `municipios` y `departamentos`, pues sus políticas SELECT observadas permiten lectura a `anon` y `authenticated` con condición `true`. ANIA limita la consulta a campos de identificación institucional y ubicación, filtra instituciones activas y pagina resultados. No permite escritura ni consulta de perfiles, matrículas, estudiantes o suscripciones.
+
+Este permiso de lectura pública no concede acceso a datos internos de ninguna institución.
