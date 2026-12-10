@@ -17,6 +17,7 @@
     { id:"lesson-planning", title:"Planeación de clases", version:"0.1.0", entrypoint:"planeacion-clases.js", maturity:"connected-offline-queue", dataSource:"Supabase + RLS + caché cifrada + cola idempotente" },
     { id:"attendance", title:"Asistencia", version:"0.1.0", entrypoint:"asistencia.js", maturity:"connected-crud", dataSource:"Supabase + RLS" },
     { id:"timetable", title:"Horarios institucionales", version:"0.1.0", entrypoint:"horarios.js", maturity:"connected-crud", dataSource:"Supabase + RLS + prevención de cruces SQL" },
+    { id:"learning-activities", title:"Actividades y entregas", version:"0.1.0", entrypoint:"actividades.js", maturity:"connected-workflow", dataSource:"Supabase + RLS + validación de plazos y calificaciones SQL" },
     { id:"evaluation", title:"Evaluaciones y calificaciones", version:"0.1.0", entrypoint:"evaluaciones.js", maturity:"connected-crud", dataSource:"Supabase + RLS + validación SQL" },
     { id:"question-bank", title:"Banco de preguntas", version:"0.1.0", entrypoint:"banco-preguntas.js", maturity:"connected-crud", dataSource:"Supabase + RLS + RPC transaccional" },
     { id:"mock-exams", title:"Simulacros", version:"0.1.0", entrypoint:"simulacros.js", maturity:"connected-crud", dataSource:"Supabase + RLS + validación SQL" },
