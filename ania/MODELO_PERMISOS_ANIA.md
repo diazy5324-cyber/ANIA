@@ -70,3 +70,7 @@ El permiso `students.read.assigned` permite al docente consultar únicamente est
 Los datos documentales y fecha de nacimiento se separaron en `ania_student_private_data`, protegida por `students.manage`. El directorio principal expone al cliente solo identificador, nombre, código y estado; no expone número de documento ni fecha de nacimiento al docente. No se cargaron registros de estudiantes ficticios.
 
 La interfaz `estudiantes.js` permite consultar directorio, registrar estudiantes y crear/finalizar matrículas cuando el rol tiene autorización. Las pruebas con usuarios reales siguen pendientes porque no se han creado cuentas vinculadas ni matrículas reales.
+
+## Auditoría automática de registros académicos
+
+Los registros de estudiantes, matrículas y asignaciones docentes completan automáticamente `created_by` desde `auth.uid()` y actualizan `updated_at` mediante triggers de base de datos. El navegador no puede declarar otro autor para esas operaciones. La lectura de documentos y fecha de nacimiento se mantiene aislada en `ania_student_private_data`.
