@@ -42,3 +42,13 @@ Los registros de `ania_membership_permission_overrides` se escriben únicamente 
 3. Migrar cada política RLS al permiso y alcance correspondiente.
 4. Crear la consola administrativa de delegación individual.
 5. Probar casos positivos y negativos con usuarios reales de al menos dos instituciones.
+
+## Asignaciones docentes conectadas
+
+Se creó `ania_teacher_assignments` con llaves foráneas compuestas hacia membresía, grupo y asignatura, todas ligadas a la misma institución. La asignación exige que el usuario destino tenga membresía activa y rol `teacher`. Los perfiles con `assignments.manage` pueden crear, consultar, actualizar y finalizar asignaciones; el docente puede consultar sus propias asignaciones.
+
+La interfaz `docentes-asignaciones.js` dejó de utilizar registros locales de ejemplo y consulta membresías, perfiles, grupos, asignaturas y asignaciones reales desde Supabase. No crea docentes ni usuarios: estos ingresan por invitación institucional aceptada.
+
+## Protección de perfiles
+
+Se retiró el permiso general de UPDATE en `ania_profiles` y se concedió únicamente sobre `full_name`, `phone` y `avatar_path`. El usuario no puede modificar `account_status`, `created_at` ni `updated_at` desde el cliente.
