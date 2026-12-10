@@ -1,0 +1,75 @@
+/* ANIA · gestión de usuarios e invitaciones institucionales. */
+(() => {
+ const host=document.getElementById("ania-workspace");if(!host)return;
+ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const state={institutions:[],members:[],activeId:null,busy:false};
+ const roles=()=>window.ANIA_AUTH_CONTEXT?.roles||[];
+ const allowed=()=>roles().some(r=>["institution_admin","platform_admin"].includes(r));
+ function picker(){
+  return '<label style="display:grid;gap:6px;max-width:500px;font-size:12px;color:#53697b">Institución activa<select id="ania-users-institution" style="padding:10px;border:1px solid #dce5ec;border-radius:8px">'+state.institutions.map(i=>'<option value="'+esc(i.id)+'" '+(i.id===state.activeId?"selected":"")+'>'+esc(i.display_name||i.legal_name)+'</option>').join("")+'</select></label>';
+ }
+ async function load(){
+  const db=window.ANIA_SUPABASE,ctx=window.ANIA_AUTH_CONTEXT;
+  if(!db||!ctx?.user)throw new Error("Inicia sesión para administrar usuarios.");
+  const snap=window.ANIA_CORE?.context.getSnapshot();
+  const ids=(snap?.memberships||[]).filter(m=>(m.ania_role_assignments||[]).some(r=>r.active&&r.role_key==="institution_admin")).map(m=>m.institution_id);
+  if(snap?.isPlatformAdmin){
+   const q=await db.from("ania_institutions").select("id,legal_name,display_name,status").order("display_name");
+   if(q.error)throw q.error;state.institutions=q.data||[];
+  }else{
+   const q=await db.from("ania_memberships").select("institution_id,ania_institutions(id,legal_name,display_name,status)").eq("user_id",ctx.user.id).eq("membership_status","active");
+   if(q.error)throw q.error;
+   state.institutions=(q.data||[]).filter(x=>ids.includes(x.institution_id)).map(x=>x.ania_institutions).filter(Boolean);
+  }
+  if(!state.activeId||!state.institutions.some(x=>x.id===state.activeId))state.activeId=state.institutions.length===1?state.institutions[0].id:snap?.activeInstitutionId;
+  if(!state.institutions.some(x=>x.id===state.activeId))state.activeId=state.institutions[0]?.id||null;
+  if(!state.activeId){state.members=[];return;}
+  const m=await db.from("ania_memberships").select("id,user_id,membership_status,ania_role_assignments(role_key,active)").eq("institution_id",state.activeId).order("created_at",{ascending:false});
+  if(m.error)throw m.error;state.members=m.data||[];
+ }
+ function render(){
+  const roleNames={institution_admin:"Administrador institucional",academic_coordinator:"Coordinador",administrative_staff:"Secretaría / administrativo",teacher:"Docente",student:"Estudiante",guardian:"Acudiente"};
+  host.innerHTML='<div class="sectionhead" style="margin-top:25px"><h3>Usuarios y permisos</h3><span>Administración institucional segura</span></div>'+
+   '<section class="panel" style="padding:20px">'+picker()+
+   '<div id="ania-users-message"></div>'+
+   '<h3 style="margin:20px 0 8px">Invitar a la comunidad educativa</h3>'+
+   '<p style="font-size:13px;color:#68798a">La invitación se envía al correo indicado. El usuario solo recibe acceso después de aceptar el enlace y verificar esa misma dirección.</p>'+
+   '<form id="ania-users-invite" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;align-items:end">'+
+   '<label class="ania-field">Correo electrónico<input name="email" type="email" maxlength="254" required placeholder="persona@correo.com"></label>'+
+   '<label class="ania-field">Perfil institucional<select name="role_key" required><option value="academic_coordinator">Coordinador académico</option><option value="administrative_staff">Secretaría / administrativo</option><option value="teacher">Docente</option><option value="student">Estudiante</option><option value="guardian">Acudiente</option><option value="institution_admin">Administrador institucional</option></select></label>'+
+   '<button type="submit" style="border:0;border-radius:8px;background:#153a5b;color:#fff;padding:11px 14px;font-weight:700">Enviar invitación</button></form>'+
+   '<h3 style="margin:24px 0 10px">Membresías de la institución</h3>'+
+   '<div style="display:grid;gap:8px">'+(state.members.length?state.members.map(m=>{
+    const active=(m.ania_role_assignments||[]).filter(r=>r.active).map(r=>roleNames[r.role_key]||r.role_key);
+    return '<article style="border:1px solid #e4eaf0;border-radius:9px;padding:11px 13px"><div style="display:flex;justify-content:space-between;gap:10px"><strong>'+esc(m.user_id.slice(0,8))+'…</strong><span class="status">'+esc(m.membership_status)+'</span></div><div style="font-size:11px;color:#68798a;margin-top:4px">'+esc(active.join(" · ")||"Sin rol activo")+'</div></article>';
+   }).join(""):'<p style="font-size:13px;color:#68798a">No hay membresías registradas.</p>')+'</div></section>'+
+   '<p class="notice">La interfaz no puede asignar roles directamente. El servidor valida los permisos users.invite y users.roles.manage, y registra la aceptación de cada invitación.</p>';
+  host.querySelector("#ania-users-institution")?.addEventListener("change",async e=>{state.activeId=e.target.value;try{await load();render();}catch(err){host.innerHTML='<div class="notice">'+esc(err.message)+'</div>';}});
+  host.querySelector("#ania-users-invite")?.addEventListener("submit",invite);
+ }
+ async function invite(e){
+  e.preventDefault();if(state.busy)return;state.busy=true;
+  const form=e.currentTarget,button=form.querySelector("button"),msg=host.querySelector("#ania-users-message");button.disabled=true;button.textContent="Enviando…";
+  try{
+   const fd=new FormData(form);
+   const {data,error}=await window.ANIA_SUPABASE.functions.invoke("ania-invitations",{body:{action:"invite",institution_id:state.activeId,email:String(fd.get("email")||"").trim(),role_key:String(fd.get("role_key"))}});
+   if(error||!data?.ok)throw new Error(data?.error||error?.message||"No se pudo enviar la invitación.");
+   msg.innerHTML='<p role="status" style="color:#24745b;font-size:12px">'+esc(data.message||"Invitación enviada.")+'</p>';
+   form.reset();await load();render();
+   host.querySelector("#ania-users-message").innerHTML='<p role="status" style="color:#24745b;font-size:12px">'+esc(data.message||"Invitación enviada.")+'</p>';
+  }catch(err){msg.innerHTML='<p role="status" style="color:#a33b35;font-size:12px">'+esc(err.message||"No se pudo enviar la invitación.")+'</p>';}
+  finally{state.busy=false;if(button.isConnected){button.disabled=false;button.textContent="Enviar invitación";}}
+ }
+ async function draw(){
+  const ctx=window.ANIA_AUTH_CONTEXT,snap=window.ANIA_CORE?.context.getSnapshot();
+  if(!ctx?.ready){host.innerHTML='<section class="panel" style="padding:20px">Validando sesión…</section>';return;}
+  if(!ctx.user){host.innerHTML='<section class="panel" style="padding:20px">Inicia sesión para administrar usuarios.</section>';return;}
+  if(!allowed()){host.innerHTML='<div class="notice">Este módulo requiere permisos de administración institucional.</div>';return;}
+  if(ctx.error){host.innerHTML='<div class="notice">No fue posible validar los permisos.</div>';return;}
+  try{await load();render();}catch(err){host.innerHTML='<div class="notice">No fue posible cargar usuarios: '+esc(err.message||"Error")+'</div>';}
+ }
+ window.addEventListener("ania:view",e=>{if(e.detail?.view==="usuarios")draw();});
+ window.addEventListener("ania:authorization",()=>{if(document.querySelector('.navitem.active[data-view="usuarios"]'))draw();});
+ window.addEventListener("ania:core:institution-context",()=>{if(document.querySelector('.navitem.active[data-view="usuarios"]'))draw();});
+ if(document.querySelector('.navitem.active[data-view="usuarios"]'))draw();
+})();
