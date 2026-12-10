@@ -39,6 +39,7 @@
     "mi-espacio": ["student"],
     "plan-estudio": ["student"],
     recursos: ["platform_admin", "institution_admin", "academic_coordinator", "teacher", "student"],
+    laboratorios: ["platform_admin", "institution_admin", "academic_coordinator", "teacher", "student"],
     actividades: ["platform_admin", "institution_admin", "academic_coordinator", "teacher", "student"],
     seguimiento: ["platform_admin", "institution_admin", "academic_coordinator", "teacher"],
     mensajeria: ["platform_admin", "institution_admin", "academic_coordinator", "administrative_staff", "teacher", "student", "guardian"],
