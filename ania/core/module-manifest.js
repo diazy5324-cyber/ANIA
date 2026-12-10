@@ -39,7 +39,8 @@
     { id:"early-warning", title:"Alertas tempranas", version:"0.1.0", entrypoint:"alertas-tempranas.js", maturity:"connected-read", dataSource:"Vinculación académica + asistencia + resultados agregados con RLS" },
     { id:"learning-resources", title:"Recursos y aula virtual", version:"0.1.0", entrypoint:"recursos.js", maturity:"connected-storage", dataSource:"Supabase Storage privado + RLS + metadatos por asignación" },
     { id:"academic-portfolio", title:"Portafolio e historial académico", version:"0.1.0", entrypoint:"portafolio-academico.js", maturity:"connected-read", dataSource:"Resultados, asistencia, entregas, observaciones y reconocimientos existentes + RLS" },
-    { id:"academic-progress", title:"Progreso académico por asignatura", version:"0.1.0", entrypoint:"progreso-academico.js", maturity:"connected-read", dataSource:"Resultados normalizados contra puntaje máximo + asistencia + RLS" }
+    { id:"academic-progress", title:"Progreso académico por asignatura", version:"0.1.0", entrypoint:"progreso-academico.js", maturity:"connected-read", dataSource:"Resultados normalizados contra puntaje máximo + asistencia + RLS" },
+    { id:"competency-assessment", title:"Rúbricas y evaluación por competencias", version:"0.1.0", entrypoint:"evaluacion-competencias.js", maturity:"connected-crud", dataSource:"Supabase + RLS + asignaciones docentes + criterios ponderados" }
   ];
   for (const definition of definitions) {
     try { window.ANIA_CORE.modules.register(definition); }
