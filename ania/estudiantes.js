@@ -142,7 +142,7 @@
    if(error)throw error;state.importSummary=data;state.importRows=[];await load();state.tab="students";render();
    host.querySelector("#ania-student-feedback").innerHTML=note("Importación procesada. Revisa el resumen y las filas omitidas.");
   }catch(err){host.querySelector("#ania-student-feedback").innerHTML=note(err.message||"No fue posible importar el archivo.",true);}
-  finally{state.busy=false;}
+  finally{state.busy=false;if(btn.isConnected){btn.disabled=!state.importRows.length;btn.textContent="Importar "+state.importRows.length+" filas válidas";}}
  }
  async function createStudent(e){
   e.preventDefault();if(state.busy)return;state.busy=true;
