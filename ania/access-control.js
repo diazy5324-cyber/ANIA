@@ -40,6 +40,7 @@
     recursos: ["platform_admin", "institution_admin", "academic_coordinator", "teacher", "student"],
     actividades: ["platform_admin", "institution_admin", "academic_coordinator", "teacher", "student"],
     seguimiento: ["platform_admin", "institution_admin", "academic_coordinator", "teacher"],
+    mensajeria: ["platform_admin", "institution_admin", "academic_coordinator", "administrative_staff", "teacher", "student", "guardian"],
     comunicados: ["platform_admin", "institution_admin", "academic_coordinator", "administrative_staff", "teacher", "student", "guardian"],
     novedades: ["platform_admin", "institution_admin", "academic_coordinator", "administrative_staff", "teacher", "student", "guardian"],
     calendario: ["platform_admin", "institution_admin", "academic_coordinator", "administrative_staff", "teacher", "student", "guardian"],
