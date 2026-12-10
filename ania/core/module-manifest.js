@@ -13,6 +13,7 @@
     { id:"identity", title:"Identidad y sesión", version:"0.1.0", entrypoint:"auth.js", maturity:"foundation", dataSource:"Supabase Auth" },
     { id:"offline-core", title:"Operación sin conexión", version:"0.1.0", entrypoint:"offline.js", maturity:"foundation", dataSource:"Service Worker + IndexedDB cifrado + sincronización RLS" },
     { id:"institution-admin", title:"Administración institucional", version:"0.1.0", entrypoint:"configuracion.js", maturity:"connected-crud", dataSource:"Supabase" },
+    { id:"institution-directory", title:"Directorio institucional", version:"0.1.0", entrypoint:"instituciones.js", maturity:"connected-read-paginated", dataSource:"Instituciones activas visibles por sesión + RLS; sin exposición de expedientes escolares" },
     { id:"academic-structure", title:"Estructura académica", version:"0.1.0", entrypoint:"estructura-academica.js", maturity:"connected-crud", dataSource:"Supabase + RLS" },
     { id:"teacher-assignments", title:"Docentes y asignaciones", version:"0.1.0", entrypoint:"docentes-asignaciones.js", maturity:"connected-crud", dataSource:"Supabase + RLS" },
     { id:"students-enrollment", title:"Estudiantes y vinculación académica", version:"0.1.0", entrypoint:"estudiantes.js", maturity:"connected-crud", dataSource:"Supabase + RLS" },
@@ -47,7 +48,8 @@
     { id:"learning-resources", title:"Recursos y aula virtual", version:"0.1.0", entrypoint:"recursos.js", maturity:"connected-storage-curriculum-search", dataSource:"Supabase Storage privado + RLS + tema, palabras clave, etiquetas, competencias y unidades curriculares" },
     { id:"academic-portfolio", title:"Portafolio e historial académico", version:"0.1.0", entrypoint:"portafolio-academico.js", maturity:"connected-portfolio-competency-evidence-rubric-history", dataSource:"Supabase + RLS + resultados + evidencias de competencias + calificación por rúbricas + asistencia + actividades + observaciones + reconocimientos" },
     { id:"academic-progress", title:"Progreso académico por asignatura", version:"0.1.0", entrypoint:"progreso-academico.js", maturity:"connected-read", dataSource:"Resultados normalizados contra puntaje máximo + asistencia + RLS" },
-    { id:"competency-assessment", title:"Rúbricas y evaluación por competencias", version:"0.1.0", entrypoint:"evaluacion-competencias.js", maturity:"connected-crud", dataSource:"Supabase + RLS + asignaciones docentes + criterios ponderados" }
+    { id:"competency-assessment", title:"Rúbricas y evaluación por competencias", version:"0.1.0", entrypoint:"evaluacion-competencias.js", maturity:"connected-crud", dataSource:"Supabase + RLS + asignaciones docentes + criterios ponderados" },
+    { id:"rubric-grading", title:"Calificación individual mediante rúbricas", version:"0.1.0", entrypoint:"calificacion-rubricas.js", maturity:"connected-grading-workflow", dataSource:"Evaluaciones publicadas + rúbricas publicadas + grupos asignados + resultados por criterio + RLS" }
   ];
   for (const definition of definitions) {
     try { window.ANIA_CORE.modules.register(definition); }
