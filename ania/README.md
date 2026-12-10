@@ -23,17 +23,19 @@ ANIA es una plataforma educativa institucional nueva, con identidad, infraestruc
 - `instituciones.js`: directorio institucional.
 - `configuracion.js`: administración institucional e invitaciones.
 - `estructura-academica.js`: sedes, grados, años, periodos y grupos.
-- `docentes-asignaciones.js`: módulo de personal y asignaciones en desarrollo.
-- `gestion-academica.js`: currículo y planes de área.
+- `docentes-asignaciones.js`: directorio de personal y asignaciones docentes conectado a Supabase.
+- `gestion-academica.js`: currículo y planes de área conectados a Supabase.
 - `planeacion-clases.js`: programación de sesiones por asignación docente, consulta desde caché cifrada y creación offline en cola con revalidación RLS al sincronizar.
-- `asistencia.js`: registro de asistencia por sesión y matrícula activa.\n- `horarios.js`: horario semanal por grupo y asignación docente, con detección de cruces de grupo/docente en PostgreSQL.
+- `asistencia.js`: registro de asistencia por sesión y matrícula activa.
+- `horarios.js`: horario semanal por grupo y asignación docente, con detección de cruces de grupo/docente en PostgreSQL.
 - `evaluaciones.js`: evaluaciones, publicación, calificaciones y retroalimentación con validación de puntaje en PostgreSQL.
 - `informes.js`: indicadores agregados de matrícula, clases, asistencia y resultados según el alcance autorizado.
 - `banco-preguntas.js`: bancos por asignación, preguntas de selección única/múltiple, verdadero-falso y respuesta corta; claves separadas y creación transaccional.
 - `simulacros.js`: creación y configuración de simulacros, armado con preguntas publicadas, duración, intentos, fechas y publicación controlada por base de datos.
 - `mi-espacio.js`: panel estudiantil con intentos temporizados, guardado de respuestas, entrega y calificación automática en PostgreSQL; las claves de respuesta no se exponen al navegador.
 - `vinculos-estudiantes.js`: verificación administrativa entre la cuenta Auth con rol estudiante y su ficha escolar; suspensiones y reactivaciones.
-- `mi-espacio.js`: panel personal con matrícula, asistencia, clases, calificaciones y simulacros, protegido por vínculo verificado.\n- `recursos.js`: biblioteca de aprendizaje con archivos privados y enlaces externos, limitada por asignación y matrícula; los archivos se autorizan en Supabase Storage y en la tabla de metadatos.
+- `mi-espacio.js`: panel personal con matrícula, asistencia, clases, calificaciones y simulacros, protegido por vínculo verificado.
+- `recursos.js`: biblioteca de aprendizaje con archivos privados y enlaces externos, limitada por asignación y matrícula; los archivos se autorizan en Supabase Storage y en la tabla de metadatos.
 - `offline.js` y `sw.js`: shell instalable, almacenamiento local cifrado AES-GCM, contexto institucional local con vigencia máxima de 12 horas, cola de asistencia y creación offline de borradores de planeación; los portales de estudiante y acudiente permiten lectura desde caché cifrada. Al reconectar, las colas se sincronizan y el servidor vuelve a validar permisos mediante RLS.
 - `MODULARIDAD_Y_CONTRATOS.md`: límites, contratos y organización modular.
 - `INFRAESTRUCTURA_Y_ENTORNOS.md`: entornos e infraestructura vigente.
