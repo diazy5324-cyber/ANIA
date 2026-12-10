@@ -6,7 +6,7 @@ Fecha de corte: 10 de diciembre de 2026.
 
 - Repositorio: `diazy5324-cyber/ANIA`.
 - Rama de trabajo: `ania-foundation`.
-- Commit desplegado: `a62e8b050ce48e3000282cf61f906292229db913`.
+- Último commit de código registrado en la rama: `fc32aaa91412aeca4412e759ba54cf1230b68dbc`.
 - Proyecto Vercel: `ania`, raíz `ania`.
 - Estado del último despliegue: `READY`.
 - URL de preview por rama: `https://ania-git-ania-foundation-yerson-morenomosquera-ania.vercel.app`.
@@ -68,3 +68,13 @@ Por tanto, no existe una cuenta real con la que iniciar sesión, una institució
 7. Tras aprobar la prueba, se autoriza explícitamente la promoción de la rama a producción.
 
 **Conclusión:** la base de software y la infraestructura de preview están implementadas y desplegadas; ANIA todavía no está operativamente terminada ni validada end-to-end porque no existe el bootstrap inicial ni datos institucionales reales. No afirmar lo contrario.
+
+
+## Correcciones de seguridad adicionales — 10 de diciembre de 2026
+
+- Edge Function `ania-invitations`, versión 10: la aceptación reclama la invitación con compare-and-set antes de crear/activar perfil, membresía o rol. Si falla la provisión, revierte la marca de aceptación solo si la invitación no fue revocada, permitiendo reintento sin otorgar acceso por invitaciones vencidas/revocadas.
+- Edge Function `ania-academic-workflows`, versión 3: la revisión consulta la membresía propietaria de la planeación y falla cerrada si no puede verificarla; ningún actor, incluido platform admin, puede aprobar o devolver su propia planeación.
+- Política RLS de `ania_profiles`: el directorio ya no expone perfiles de cualquier miembro institucional a quien tenga `teachers.read`. Los perfiles de docentes se consultan con ese permiso y rol docente activo; los perfiles de acudientes solo se exponen a quien tenga `guardian.links.manage` y rol acudiente activo. Cada usuario conserva lectura/edición de su propio perfil y el administrador de plataforma conserva acceso global.
+- Verificación posterior: ambas Edge Functions están ACTIVE con `verify_jwt=true`; Supabase Security, Performance y Health checks completados sin incidencias.
+- Revisión de almacenamiento: el bucket `ania-learning-resources` es privado, limita el tamaño a 20 MiB y restringe tipos MIME; las cargas usan `upsert:false`, por lo que no requieren una política UPDATE de objetos.
+
