@@ -11,13 +11,15 @@
  async function loadBase(){
   const c=auth(),x=snap();if(!db()||!c?.user||!x?.activeInstitutionId)throw new Error("Inicia sesión y selecciona una institución.");
   state.institutionId=x.activeInstitutionId;
-  const [e,s,p]=await Promise.all([
+  const [e,s,y]=await Promise.all([
    db().from("ania_enrollments").select("id,student_id,academic_group_id,academic_year_id,enrollment_status,enrolled_on").eq("institution_id",state.institutionId).eq("enrollment_status","active").order("enrolled_on",{ascending:false}),
    db().from("ania_students").select("id,first_names,last_names,student_code").eq("institution_id",state.institutionId).order("last_names"),
-   db().from("ania_grading_periods").select("id,name,sequence_no,academic_year_id").eq("institution_id",state.institutionId).order("sequence_no")
+   db().from("ania_academic_years").select("id").eq("institution_id",state.institutionId)
   ]);
-  for(const q of [e,s,p])if(q.error)throw q.error;
-  state.enrollments=e.data||[];state.students=s.data||[];state.periods=p.data||[];
+  for(const q of [e,s,y])if(q.error)throw q.error;
+  state.enrollments=e.data||[];state.students=s.data||[];
+  const yearIds=[...new Set((y.data||[]).map(x=>x.id))];
+  if(yearIds.length){const p=await db().from("ania_grading_periods").select("id,name,sequence_no,academic_year_id").in("academic_year_id",yearIds).order("sequence_no");if(p.error)throw p.error;state.periods=p.data||[];}else state.periods=[];
   if(!state.enrollments.length)throw new Error("No hay vinculaciones académicas activas visibles para esta cuenta.");
   if(!state.selected||!state.enrollments.some(e=>e.id===state.selected))state.selected=state.enrollments[0].id;
  }
