@@ -4,6 +4,7 @@
  const DB_NAME="ania-offline-v1",DB_VERSION=1;
  let dbPromise=null;
  const listeners=new Set();
+ const isCurrentOwner=ownerId=>Boolean(ownerId&&window.ANIA_AUTH_CONTEXT?.user?.id===ownerId&&!window.ANIA_AUTH_CONTEXT?.error);
  const emit=()=>{for(const fn of listeners){try{fn(api.status());}catch(_){}}window.dispatchEvent(new CustomEvent("ania:offline:change",{detail:api.status()}));};
  function openDB(){
   if(dbPromise)return dbPromise;
@@ -67,8 +68,10 @@
   let synced=0;
   for(const item of items){
    try{
+    if(!isCurrentOwner(ownerId))break;
     const payload=await unseal(ownerId,item);
-    if(payload.recorded_by!==ownerId)throw new Error("La identidad de la operación no coincide.");
+    if(!isCurrentOwner(ownerId))break;
+    if(payload.recorded_by!==ownerId||payload.institution_id!==item.institutionId)throw new Error("La identidad o institución de la operación no coincide.");
     const {error}=await supabase.from("ania_attendance_records").upsert(payload,{onConflict:"lesson_plan_id,enrollment_id"});
     if(error){await request("queue","readwrite",s=>s.put({...item,attempts:(item.attempts||0)+1,lastError:String(error.message||"No autorizado").slice(0,180)}));continue;}
     await request("queue","readwrite",s=>s.delete(item.id));synced++;
@@ -89,7 +92,9 @@
   let synced=0;
   for(const item of items){
    try{
+    if(!isCurrentOwner(ownerId))break;
     const payload=await unseal(ownerId,item);
+    if(!isCurrentOwner(ownerId))break;
     if(payload.created_by!==ownerId||payload.institution_id!==item.institutionId||payload.lesson_status!=="draft")throw new Error("La identidad o el alcance de la planeación cambió.");
     const {error}=await supabase.from("ania_lesson_plans").upsert(payload,{onConflict:"id"});
     if(error){await request("queue","readwrite",s=>s.put({...item,attempts:(item.attempts||0)+1,lastError:String(error.message||"No autorizado").slice(0,180)}));continue;}
@@ -115,7 +120,9 @@
   let synced=0;
   for(const item of items){
    try{
+    if(!isCurrentOwner(ownerId))break;
     const payload=await unseal(ownerId,item);
+    if(!isCurrentOwner(ownerId))break;
     if(payload.student_user_id!==ownerId||payload.institution_id!==item.institutionId||payload.submission_status!=="submitted")throw new Error("La identidad o institución de la entrega cambió.");
     const {error}=await supabase.from("ania_activity_submissions").upsert(payload,{onConflict:"activity_id,enrollment_id"});
     if(error){await request("queue","readwrite",s=>s.put({...item,attempts:(item.attempts||0)+1,lastError:String(error.message||"No autorizado").slice(0,180)}));continue;}
