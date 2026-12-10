@@ -17,7 +17,7 @@ ANIA es una plataforma educativa institucional nueva, con identidad, infraestruc
 - Supabase AulaICFES `pmigzkhhqxzhspqmkbvf`: separado y sin modificaciones para ANIA.
 
 ## Estructura actual
-- `index.html`: punto de entrada visual.
+- `index.html`: punto de entrada visual.\n- `inicio.js`: tablero por rol con indicadores agregados y accesos directos, limitados por RLS.
 - `app.js`: shell de navegación institucional; los roles visibles proceden de la sesión autenticada y nunca se simulan.
 - `auth.js` y `access-control.js`: sesión y control de acceso.
 - `instituciones.js`: directorio institucional.
