@@ -7,7 +7,7 @@
   usuarios:{title:"Cuentas y permisos académicos",sub:"Invita docentes, estudiantes y acudientes y administra sus permisos académicos.",eyebrow:"Comunidad educativa",intro:"Cada integrante con el acceso que necesita"},
   estructura:{title:"Estructura académica",sub:"Organiza sedes, niveles, grados, jornadas, grupos y periodos.",eyebrow:"Organización académica",intro:"La estructura de tu institución"},
   academico:{title:"Gestión académica",sub:"Currículo, planeación y seguimiento pedagógico en un flujo coherente.",eyebrow:"Dominio académico",intro:"Del currículo a la práctica de aula"},
-  planeacion:{title:"Planeación de clases",sub:"Programa sesiones vinculadas a grupos, asignaturas y periodos académicos.",eyebrow:"Trabajo docente",intro:"De la planeación curricular a cada sesión"},
+  planeacion:{title:"Planeación de clases",sub:"Prepara sesiones con unidades curriculares, secuencias didácticas y recursos de aprendizaje.",eyebrow:"Trabajo docente",intro:"De la planeación curricular a cada sesión"},
   horarios:{title:"Horarios académicos",sub:"Organiza las franjas de clase por grupo, asignatura y docente.",eyebrow:"Organización académica",intro:"La jornada escolar organizada"},
   "clases-virtuales":{title:"Clases virtuales y reuniones",sub:"Programa sesiones virtuales por asignación docente y comparte enlaces de acceso privados.",eyebrow:"Aula conectada",intro:"Encuentros virtuales de aprendizaje"},
   cobertura:{title:"Cobertura curricular",sub:"Sigue el avance de unidades curriculares a partir de las planeaciones de clase completadas.",eyebrow:"Seguimiento pedagógico",intro:"Del plan de área al desarrollo de aula"},
