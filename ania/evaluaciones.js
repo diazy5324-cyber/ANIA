@@ -1,0 +1,106 @@
+/* ANIA · evaluaciones, publicación y calificaciones con control por asignación. */
+(() => {
+ const host=document.getElementById("ania-workspace"); if(!host)return;
+ const state={institutionId:null,membershipId:null,assignments:[],groups:[],subjects:[],years:[],periods:[],assessments:[],roster:[],students:[],results:[],selected:null,busy:false};
+ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const ctx=()=>window.ANIA_AUTH_CONTEXT, snap=()=>window.ANIA_CORE?.context.getSnapshot(), db=()=>window.ANIA_SUPABASE;
+ const roles=()=>ctx()?.roles||[];
+ const teacher=()=>roles().includes("teacher");
+ const reviewer=()=>roles().some(r=>["academic_coordinator","institution_admin","platform_admin"].includes(r));
+ const canUse=()=>teacher()||reviewer();
+ const note=(s,bad=false)=>{const n=host.querySelector("#ania-eval-message");if(n)n.innerHTML='<p role="status" style="color:'+(bad?"#a33b35":"#24745b")+';font-size:12px">'+esc(s)+'</p>';};
+ function group(id){return state.groups.find(x=>x.id===id)}
+ function subject(id){return state.subjects.find(x=>x.id===id)}
+ function year(id){return state.years.find(x=>x.id===id)}
+ async function load(){
+  const x=snap(),c=ctx();if(!db()||!c?.user||!x?.activeInstitutionId)throw new Error("Inicia sesión y selecciona una institución.");
+  state.institutionId=x.activeInstitutionId;
+  const m=(x.memberships||[]).find(v=>v.institution_id===state.institutionId&&v.user_id===c.user.id);
+  state.membershipId=m?.id||null;
+  const [ar,gr,sr,yr,er]=await Promise.all([
+   db().from("ania_teacher_assignments").select("id,teacher_membership_id,academic_group_id,subject_id,assignment_status").eq("institution_id",state.institutionId).eq("assignment_status","active"),
+   db().from("ania_academic_groups").select("id,name,academic_year_id").eq("institution_id",state.institutionId).eq("status","active").order("name"),
+   db().from("ania_subjects").select("id,name").eq("institution_id",state.institutionId).order("name"),
+   db().from("ania_academic_years").select("id,name").eq("institution_id",state.institutionId).order("starts_on",{ascending:false}),
+   db().from("ania_assessments").select("id,institution_id,academic_year_id,academic_group_id,subject_id,teacher_membership_id,assignment_id,grading_period_id,title,description,assessment_type,max_score,weight,due_date,assessment_status,created_at").eq("institution_id",state.institutionId).order("created_at",{ascending:false})
+  ]);
+  for(const r of [ar,gr,sr,yr,er])if(r.error)throw r.error;
+  state.assignments=ar.data||[];state.groups=gr.data||[];state.subjects=sr.data||[];state.years=yr.data||[];state.assessments=er.data||[];
+  const ids=state.years.map(v=>v.id);
+  const pr=ids.length?await db().from("ania_grading_periods").select("id,academic_year_id,name,sequence_no,status").in("academic_year_id",ids).order("sequence_no"):{data:[],error:null};
+  if(pr.error)throw pr.error;state.periods=pr.data||[];
+  if(state.selected&&!state.assessments.some(a=>a.id===state.selected))state.selected=null;
+  if(state.selected)await loadRoster();
+ }
+ function ownAssignments(){return state.assignments.filter(a=>a.teacher_membership_id===state.membershipId)}
+ function assignmentLabel(a){const g=group(a.academic_group_id),s=subject(a.subject_id),y=g&&year(g.academic_year_id);return g&&s&&y?s.name+" · "+g.name+" · "+y.name:"Asignación"}
+ async function loadRoster(){
+  const a=state.assessments.find(v=>v.id===state.selected);if(!a)return;
+  const [e,s,r]=await Promise.all([
+   db().from("ania_enrollments").select("id,student_id,enrollment_status").eq("institution_id",state.institutionId).eq("academic_year_id",a.academic_year_id).eq("academic_group_id",a.academic_group_id).eq("enrollment_status","active"),
+   db().from("ania_students").select("id,first_names,last_names,student_code").eq("institution_id",state.institutionId).eq("student_status","active").order("last_names"),
+   db().from("ania_assessment_results").select("id,enrollment_id,score,feedback,graded_at").eq("institution_id",state.institutionId).eq("assessment_id",a.id)
+  ]);
+  for(const v of [e,s,r])if(v.error)throw v.error;
+  state.roster=e.data||[];state.students=s.data||[];state.results=r.data||[];
+ }
+ function render(){
+  const own=ownAssignments();
+  const assignmentOptions=own.map(a=>'<option value="'+esc(a.id)+'">'+esc(assignmentLabel(a))+'</option>').join("");
+  const periods=state.periods.map(p=>'<option value="'+esc(p.id)+'" data-year="'+esc(p.academic_year_id)+'">'+esc(p.name)+'</option>').join("");
+  const chosen=state.assessments.find(a=>a.id===state.selected);
+  const canCreate=teacher()&&own.length>0;
+  const cards=state.assessments.map(a=>{const s=subject(a.subject_id),g=group(a.academic_group_id),mine=a.teacher_membership_id===state.membershipId;return '<article style="border:1px solid #e4eaf0;border-radius:10px;padding:13px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><strong>'+esc(a.title)+'</strong><span class="status">'+esc(({draft:"Borrador",published:"Publicada",closed:"Cerrada"})[a.assessment_status]||a.assessment_status)+'</span></div><small style="color:#68798a">'+esc((s?.name||"Asignatura")+" · "+(g?.name||"Grupo")+" · Máximo "+a.max_score+" · Peso "+a.weight)+'</small><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" data-open="'+esc(a.id)+'" style="border:1px solid #dce5ec;background:#fff;border-radius:7px;padding:7px 10px">Ver calificaciones</button>'+(mine&&teacher()&&a.assessment_status==="draft"?'<button type="button" data-publish="'+esc(a.id)+'" style="border:0;background:#1c6c68;color:#fff;border-radius:7px;padding:7px 10px">Publicar evaluación</button>':'')+(mine&&teacher()&&a.assessment_status==="published"?'<button type="button" data-close="'+esc(a.id)+'" style="border:1px solid #dce5ec;background:#fff;border-radius:7px;padding:7px 10px">Cerrar evaluación</button>':'')+'</div></article>'}).join("");
+  let roster="";
+  if(chosen){
+   roster=state.roster.map(e=>{const st=state.students.find(v=>v.id===e.student_id),r=state.results.find(v=>v.enrollment_id===e.id);return '<div data-enrollment="'+esc(e.id)+'" style="display:grid;grid-template-columns:minmax(130px,1fr) 110px minmax(140px,1fr);gap:9px;align-items:center;padding:10px 0;border-bottom:1px solid #e9eef2"><div><strong style="font-size:13px">'+esc(st?st.last_names+", "+st.first_names:"Estudiante")+'</strong><small style="display:block;color:#68798a">'+esc(st?.student_code||"")+'</small></div><input class="ania-score" type="number" min="0" max="'+esc(chosen.max_score)+'" step="0.01" value="'+(r?esc(r.score):"")+'" placeholder="0–'+esc(chosen.max_score)+'" aria-label="Calificación" style="width:100%;padding:9px;border:1px solid #dce5ec;border-radius:7px" '+(chosen.assessment_status!=="published"||!teacher()?"disabled":"")+'><input class="ania-feedback" maxlength="8000" value="'+esc(r?.feedback||"")+'" placeholder="Retroalimentación" aria-label="Retroalimentación" style="width:100%;padding:9px;border:1px solid #dce5ec;border-radius:7px" '+(chosen.assessment_status!=="published"||!teacher()?"disabled":"")+'></div>'}).join("");
+  }
+  host.innerHTML='<div class="sectionhead" style="margin-top:25px"><h3>Evaluación y calificaciones</h3><span>Evaluaciones y resultados conectados a Supabase</span></div><section class="panel" style="padding:20px"><div id="ania-eval-message"></div>'+
+   (canCreate?'<h3 style="margin:4px 0 12px">Crear evaluación</h3><form id="ania-eval-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px"><label class="ania-field">Grupo y asignatura<select name="assignment_id" required><option value="">Selecciona asignación</option>'+assignmentOptions+'</select></label><label class="ania-field">Periodo académico<select name="grading_period_id" required><option value="">Selecciona periodo</option>'+periods+'</select></label><label class="ania-field">Título<input name="title" maxlength="180" required></label><label class="ania-field">Tipo<select name="assessment_type"><option value="activity">Actividad</option><option value="quiz">Cuestionario</option><option value="exam">Examen</option><option value="project">Proyecto</option><option value="workshop">Taller</option><option value="oral">Evaluación oral</option><option value="rubric">Rúbrica</option><option value="other">Otro</option></select></label><label class="ania-field">Puntaje máximo<input name="max_score" type="number" min="0.01" max="100000" step="0.01" value="5" required></label><label class="ania-field">Peso (%)<input name="weight" type="number" min="0.01" max="100" step="0.01" value="1" required></label><label class="ania-field">Fecha límite<input name="due_date" type="date"></label><label class="ania-field" style="grid-column:1/-1">Descripción<textarea name="description" rows="2" maxlength="8000"></textarea></label><button type="submit" style="grid-column:1/-1;border:0;border-radius:8px;background:#153a5b;color:#fff;padding:11px;font-weight:700">Guardar borrador</button></form>':'')+
+   '<h3 style="margin:24px 0 10px">Evaluaciones registradas</h3><div style="display:grid;gap:9px">'+(cards||'<p style="font-size:13px;color:#68798a">No hay evaluaciones. No se cargan datos de demostración.</p>')+'</div>'+
+   (chosen?'<div style="margin-top:22px;border-top:1px solid #e4eaf0;padding-top:16px"><h3 style="margin:0 0 4px">'+esc(chosen.title)+'</h3><p style="font-size:12px;color:#68798a;margin:0 0 14px">Puntaje máximo: '+esc(chosen.max_score)+' · Estado: '+esc(chosen.assessment_status)+'</p><div style="display:grid;grid-template-columns:minmax(130px,1fr) 110px minmax(140px,1fr);gap:9px;font-size:11px;color:#68798a;font-weight:700;padding-bottom:6px"><span>ESTUDIANTE</span><span>NOTA</span><span>RETROALIMENTACIÓN</span></div>'+(roster||'<p style="font-size:13px;color:#68798a">No hay estudiantes con matrícula activa en este grupo.</p>')+(chosen.assessment_status==="published"&&teacher()?'<button id="ania-eval-save" style="margin-top:15px;border:0;border-radius:8px;background:#153a5b;color:#fff;padding:10px 15px;font-weight:700">Guardar calificaciones</button>':'')+'</div>':'')+
+   '</section><p class="notice">Las calificaciones se validan en PostgreSQL contra el puntaje máximo, la matrícula activa, el grupo, la asignación docente y el estado publicado de la evaluación. Los datos sensibles se filtran mediante RLS.</p>';
+  host.querySelector("#ania-eval-form")?.addEventListener("submit",create);
+  host.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",async()=>{state.selected=b.dataset.open;try{await loadRoster();render();}catch(e){note(e.message,true);}}));
+  host.querySelectorAll("[data-publish]").forEach(b=>b.addEventListener("click",()=>changeStatus(b.dataset.publish,"published")));
+  host.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>changeStatus(b.dataset.close,"closed")));
+  host.querySelector("#ania-eval-save")?.addEventListener("click",saveGrades);
+  const f=host.querySelector("#ania-eval-form");
+  if(f){const a=f.elements.assignment_id,p=f.elements.grading_period_id;a.addEventListener("change",()=>{const x=state.assignments.find(v=>v.id===a.value),g=x&&group(x.academic_group_id),y=g?.academic_year_id;[...p.options].forEach(o=>{if(o.value)o.hidden=o.dataset.year!==y;});p.value="";});}
+ }
+ async function create(e){
+  e.preventDefault();if(state.busy)return;state.busy=true;const f=e.currentTarget,b=f.querySelector("button");b.disabled=true;
+  try{const fd=new FormData(f),a=state.assignments.find(v=>v.id===String(fd.get("assignment_id")));if(!a||a.teacher_membership_id!==state.membershipId)throw new Error("Selecciona una asignación docente propia y activa.");
+   const g=group(a.academic_group_id);if(!g)throw new Error("Grupo no disponible.");const period=state.periods.find(v=>v.id===String(fd.get("grading_period_id")));if(!period||period.academic_year_id!==g.academic_year_id)throw new Error("El periodo no corresponde al año del grupo.");
+   const payload={institution_id:state.institutionId,academic_year_id:g.academic_year_id,academic_group_id:g.id,subject_id:a.subject_id,teacher_membership_id:state.membershipId,assignment_id:a.id,grading_period_id:period.id,title:String(fd.get("title")).trim(),description:String(fd.get("description")||"").trim(),assessment_type:String(fd.get("assessment_type")),max_score:Number(fd.get("max_score")),weight:Number(fd.get("weight")),due_date:String(fd.get("due_date")||"")||null};
+   const {error}=await db().from("ania_assessments").insert(payload);if(error)throw error;await load();render();note("Borrador de evaluación guardado.");
+  }catch(err){note(err.message||"No se pudo crear la evaluación.",true);}finally{state.busy=false;if(b.isConnected)b.disabled=false;}
+ }
+ async function changeStatus(id,status){
+  if(state.busy)return;state.busy=true;
+  try{const {error}=await db().from("ania_assessments").update({assessment_status:status}).eq("id",id);if(error)throw error;await load();render();note(status==="published"?"Evaluación publicada. Ya se pueden registrar calificaciones.":"Evaluación cerrada.");}
+  catch(e){note(e.message||"No se pudo cambiar el estado.",true);}finally{state.busy=false;}
+ }
+ async function saveGrades(){
+  if(state.busy)return;state.busy=true;const b=host.querySelector("#ania-eval-save");if(b){b.disabled=true;b.textContent="Guardando…";}
+  try{const a=state.assessments.find(v=>v.id===state.selected);if(!a||a.assessment_status!=="published")throw new Error("La evaluación debe estar publicada.");
+   const rows=[...host.querySelectorAll("[data-enrollment]")];let saved=0;
+   for(const row of rows){const raw=row.querySelector(".ania-score").value.trim();if(!raw)continue;const score=Number(raw);if(!Number.isFinite(score)||score<0||score>Number(a.max_score))throw new Error("Cada nota debe estar entre 0 y "+a.max_score+".");
+    const {error}=await db().from("ania_assessment_results").upsert({institution_id:state.institutionId,assessment_id:a.id,academic_year_id:a.academic_year_id,academic_group_id:a.academic_group_id,enrollment_id:row.dataset.enrollment,score,feedback:row.querySelector(".ania-feedback").value.trim(),graded_by:ctx().user.id},{onConflict:"assessment_id,enrollment_id"});if(error)throw error;saved++;
+   }
+   await loadRoster();render();note("Se guardaron "+saved+" calificaciones.");
+  }catch(e){note(e.message||"No se pudieron guardar las calificaciones.",true);}finally{state.busy=false;if(b?.isConnected){b.disabled=false;b.textContent="Guardar calificaciones";}}
+ }
+ async function draw(){
+  const c=ctx(),x=snap();if(!c?.ready){host.innerHTML='<section class="panel" style="padding:20px">Validando sesión…</section>';return;}
+  if(!c.user){host.innerHTML='<section class="panel" style="padding:20px">Inicia sesión para consultar evaluaciones.</section>';return;}
+  if(c.error){host.innerHTML='<div class="notice">No se pudieron validar los permisos. El módulo permanece bloqueado.</div>';return;}
+  if(!canUse()){host.innerHTML='<div class="notice">Tu rol no tiene acceso a evaluación y calificaciones.</div>';return;}
+  if(!x?.activeInstitutionId){host.innerHTML='<div class="notice">Selecciona una institución activa.</div>';return;}
+  try{await load();render();}catch(e){host.innerHTML='<div class="notice">'+esc(e.message||"No se pudo cargar evaluación.")+'</div>';}
+ }
+ window.addEventListener("ania:view",e=>{if(e.detail?.view==="evaluacion")draw();});
+ window.addEventListener("ania:authorization",()=>{if(document.querySelector('.navitem.active[data-view="evaluacion"]'))draw();});
+ window.addEventListener("ania:core:institution-context",()=>{if(document.querySelector('.navitem.active[data-view="evaluacion"]'))draw();});
+ if(document.querySelector('.navitem.active[data-view="evaluacion"]'))draw();
+})();
