@@ -195,3 +195,17 @@ Por tanto, no existe una cuenta real con la que iniciar sesión, una institució
 - Integración completada en navegación, manifiesto, control de roles, carga de scripts y service worker `ania-shell-v50`.
 - Migración registrada en Supabase y versionada en GitHub como `20261210135207_academic_tutoring_sessions_module.sql`.
 - No se insertaron tutorías de demostración. La validación funcional entre docente, coordinación, estudiante y acudiente requiere cuentas reales y vinculaciones institucionales; el proyecto sigue sin usuarios ni institución creados.
+
+
+## Constructor de guías y talleres — 10 de diciembre de 2026
+
+- Se implementó `guias-aprendizaje.js`, conectado a Supabase, para diseñar talleres, lecturas guiadas, proyectos, laboratorios, refuerzos y prácticas.
+- Cada guía queda asociada a una asignación docente activa, grupo, asignatura y año académico; permite asociar una competencia existente de la misma asignación.
+- La estructura incluye objetivo de aprendizaje, saberes previos, indicaciones, materiales, secuencia de actividades, evidencias, criterios de valoración y duración estimada.
+- Las guías se guardan como borrador, pueden publicarse al grupo autorizado, archivarse y abrirse en una vista imprimible.
+- Se creó `ania_learning_guides` con RLS, políticas de lectura institucional/asignación/estudiante vinculado, escritura docente por asignación y validación SQL de correspondencia académica y autoría inmutable.
+- La función de validación usa `SECURITY INVOKER`; no se expone para ejecución directa.
+- El módulo está integrado en navegación, manifiesto, control de roles y service worker `ania-shell-v51`.
+- La construcción es una herramienta de autoría pedagógica basada en estructura editable; no se presenta como generador con IA. La integración de IA queda pendiente de proveedor y credenciales configurados de forma segura.
+- La migración está versionada en `ania/supabase/migrations/20261210141000_academic_learning_guides_builder.sql`.
+- No se generaron datos ficticios. Las pruebas de creación/publicación entre docente y estudiante siguen pendientes porque el proyecto no tiene cuentas ni institución real.
