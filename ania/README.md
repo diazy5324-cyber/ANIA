@@ -26,7 +26,7 @@ ANIA es una plataforma educativa institucional nueva, con identidad, infraestruc
 - `docentes-asignaciones.js`: módulo de personal y asignaciones en desarrollo.
 - `gestion-academica.js`: currículo y planes de área.
 - `planeacion-clases.js`: programación de sesiones por asignación docente, consulta desde caché cifrada y creación offline en cola con revalidación RLS al sincronizar.
-- `asistencia.js`: registro de asistencia por sesión y matrícula activa.
+- `asistencia.js`: registro de asistencia por sesión y matrícula activa.\n- `horarios.js`: horario semanal por grupo y asignación docente, con detección de cruces de grupo/docente en PostgreSQL.
 - `evaluaciones.js`: evaluaciones, publicación, calificaciones y retroalimentación con validación de puntaje en PostgreSQL.
 - `informes.js`: indicadores agregados de matrícula, clases, asistencia y resultados según el alcance autorizado.
 - `banco-preguntas.js`: bancos por asignación, preguntas de selección única/múltiple, verdadero-falso y respuesta corta; claves separadas y creación transaccional.
