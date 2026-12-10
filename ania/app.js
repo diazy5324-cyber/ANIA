@@ -11,7 +11,7 @@
   estructura:{title:"Estructura académica",sub:"Organiza sedes, niveles, grados, jornadas, grupos y periodos.",eyebrow:"Organización académica",intro:"La estructura de tu institución"},
   academico:{title:"Gestión académica",sub:"Currículo, planeación y seguimiento pedagógico en un flujo coherente.",eyebrow:"Dominio académico",intro:"Del currículo a la práctica de aula"},
   planeacion:{title:"Planeación de clases",sub:"Prepara sesiones con unidades curriculares, secuencias didácticas y recursos de aprendizaje.",eyebrow:"Trabajo docente",intro:"De la planeación curricular a cada sesión"},
-  horarios:{title:"Horarios académicos",sub:"Organiza las franjas de clase por grupo, asignatura y docente.",eyebrow:"Organización académica",intro:"La jornada escolar organizada"},
+  horarios:{title:"Horarios académicos",sub:"Organiza horarios manualmente o genera propuestas inteligentes según las cargas semanales de grupos y docentes.",eyebrow:"Organización académica",intro:"La jornada escolar organizada"},
   "clases-virtuales":{title:"Clases virtuales y reuniones",sub:"Programa sesiones virtuales por asignación docente y comparte enlaces de acceso privados.",eyebrow:"Aula conectada",intro:"Encuentros virtuales de aprendizaje"},
   cobertura:{title:"Cobertura curricular",sub:"Sigue el avance de unidades curriculares a partir de las planeaciones de clase completadas.",eyebrow:"Seguimiento pedagógico",intro:"Del plan de área al desarrollo de aula"},
   "acompanamiento-docente":{title:"Acompañamiento a la práctica docente",sub:"Orienta conversaciones pedagógicas a partir de planeaciones y planes de área, sin calificar ni clasificar docentes.",eyebrow:"Desarrollo profesional docente",intro:"Acompañamiento formativo basado en evidencias"},
