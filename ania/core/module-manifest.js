@@ -13,7 +13,8 @@
     { id:"academic-management", title:"Gestión académica y planes de área", version:"0.3.0", entrypoint:"gestion-academica.js", maturity:"connected-crud", dataSource:"Supabase + RLS + Edge Functions" },
     { id:"lesson-planning", title:"Planeación de clases", version:"0.1.0", entrypoint:"planeacion-clases.js", maturity:"connected-crud", dataSource:"Supabase + RLS" },
     { id:"attendance", title:"Asistencia", version:"0.1.0", entrypoint:"asistencia.js", maturity:"connected-crud", dataSource:"Supabase + RLS" },
-    { id:"evaluation", title:"Evaluaciones y calificaciones", version:"0.1.0", entrypoint:"evaluaciones.js", maturity:"connected-crud", dataSource:"Supabase + RLS + validación SQL" }
+    { id:"evaluation", title:"Evaluaciones y calificaciones", version:"0.1.0", entrypoint:"evaluaciones.js", maturity:"connected-crud", dataSource:"Supabase + RLS + validación SQL" },
+    { id:"reports", title:"Informes académicos", version:"0.1.0", entrypoint:"informes.js", maturity:"connected-crud", dataSource:"Agregados de Supabase + RLS" }
   ];
   for (const definition of definitions) {
     try { window.ANIA_CORE.modules.register(definition); }
