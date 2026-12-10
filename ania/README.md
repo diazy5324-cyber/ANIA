@@ -12,7 +12,13 @@ Construir una plataforma educativa institucional nueva, con identidad y estructu
 
 ## Estructura inicial
 - `index.html`: punto de entrada visual independiente de ANIA.
-- Próximo paso: separar autenticación, shell de navegación, módulos y capa de datos en archivos pequeños; incorporar pruebas por rol y pruebas de regresión antes de conectar datos reales.
+- `app.js`: navegación del espacio ANIA; el selector de rol es solo exploratorio y no concede permisos.
+- `auth.js`: autenticación base con Supabase Auth, pendiente de credenciales públicas.
+- `instituciones.js`: directorio público institucional en solo lectura.
+- `configuracion.js`: prototipo visual de configuración institucional, sin escrituras.
+- `MODELO_AUTORIZACION.md`: contrato objetivo para membresías, roles, invitaciones, revocación y auditoría.
+- `SEGURIDAD_Y_AUTORIZACION.md`: restricciones de seguridad heredadas y controles pendientes.
+- `CONTRATO_SUPABASE.md`: mapa de integración con la base existente.
 
 ## Principios de producto
 1. Una experiencia diferenciada para cada rol.
@@ -23,4 +29,4 @@ Construir una plataforma educativa institucional nueva, con identidad y estructu
 6. La IA genera borradores revisables; no modifica registros oficiales sin aprobación.
 
 ## Estado
-**Fundación visual y autenticación base.** El formulario de acceso está implementado, pero la conexión requiere configurar la URL y clave pública de Supabase. No se han conectado datos académicos, perfiles institucionales ni permisos; los módulos siguen sin ser operativos.
+**Fundación visual, autenticación base y prototipos de módulos.** El formulario de acceso requiere configurar la URL y clave pública de Supabase. El directorio público requiere esa configuración para consultar instituciones. La configuración institucional es solo una maqueta: no guarda datos. No se han conectado datos académicos ni se han creado tablas, funciones, políticas o migraciones nuevas en Supabase. Los permisos institucionales siguen pendientes de implementación y pruebas.
