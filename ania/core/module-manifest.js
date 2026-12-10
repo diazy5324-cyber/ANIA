@@ -6,6 +6,7 @@
     { id:"dashboard", title:"Tablero institucional", version:"0.1.0", entrypoint:"inicio.js", maturity:"connected-read", dataSource:"Indicadores agregados de Supabase + RLS" },
     { id:"report-cards", title:"Boletín académico", version:"0.1.0", entrypoint:"boletines.js", maturity:"connected-read", dataSource:"Resultados ponderados + asistencia acumulada + RLS" },
     { id:"documents", title:"Documentos y constancias", version:"0.1.0", entrypoint:"documentos.js", maturity:"connected-workflow", dataSource:"RPC de emisión numerada + RLS + revocación auditada" },
+    { id:"student-id-cards", title:"Carnés estudiantiles", version:"0.1.0", entrypoint:"carnes-estudiantiles.js", maturity:"connected-print", dataSource:"Matrículas activas + fichas de estudiante + RLS" },
     { id:"identity", title:"Identidad y sesión", version:"0.1.0", entrypoint:"auth.js", maturity:"foundation", dataSource:"Supabase Auth" },
     { id:"offline-core", title:"Operación sin conexión", version:"0.1.0", entrypoint:"offline.js", maturity:"foundation", dataSource:"Service Worker + IndexedDB cifrado + sincronización RLS" },
     { id:"institution-admin", title:"Administración institucional", version:"0.1.0", entrypoint:"configuracion.js", maturity:"connected-crud", dataSource:"Supabase" },
