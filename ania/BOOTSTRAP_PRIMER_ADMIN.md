@@ -45,9 +45,10 @@ begin
   values (v_user_id, true)
   on conflict (user_id) do update set active = true;
 
-  update public.ania_profiles
-     set account_status = 'active', updated_at = now()
-   where user_id = v_user_id;
+  insert into public.ania_profiles(user_id, account_status, updated_at)
+  values (v_user_id, 'active', now())
+  on conflict (user_id) do update
+     set account_status = 'active', updated_at = now();
 
   insert into public.ania_audit_log(actor_user_id, action, resource_type, resource_id, metadata)
   values (
