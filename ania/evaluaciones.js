@@ -123,10 +123,9 @@
    const max=Number(a.max_score),current=state.assessmentQuestions.reduce((n,q)=>n+Number(q.points),0);
    if(current+count*points>max)throw new Error("La propuesta sumaría "+(current+count*points)+" puntos y supera el máximo de "+max+".");
    for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
-   const start=state.assessmentQuestions.reduce((m,q)=>Math.max(m,Number(q.position)||0),0);
-   const rows=pool.slice(0,count).map((q,i)=>({institution_id:state.institutionId,assessment_id:a.id,question_id:q.id,position:start+i+1,points,created_by:ctx().user.id}));
-   const {error}=await db().from("ania_assessment_questions").insert(rows);if(error)throw error;
-   await loadRoster();render();note("Se agregaron "+rows.length+" preguntas como propuesta revisable. Verifica su pertinencia antes de publicar.");
+   const questions=pool.slice(0,count).map(q=>({question_id:q.id,points}));
+   const {data,error}=await db().rpc("ania_compose_assessment_questions",{p_institution_id:state.institutionId,p_assessment_id:a.id,p_questions:questions});if(error)throw error;
+   await loadRoster();render();note("Se agregaron "+data+" preguntas como propuesta revisable. Verifica su pertinencia antes de publicar.");
   }catch(err){note(err.message||"No se pudo generar la composición.",true);}finally{state.busy=false;}
  }
  async function removeAssessmentQuestion(id){
