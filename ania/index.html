@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b46">
+<meta name="description" content="ANIA — Plataforma integral de gestión educativa.">
+<title>ANIA | Gestión educativa</title>
+<style>
+:root{color-scheme:light;--navy:#102b46;--blue:#245b88;--cyan:#5ac6c2;--gold:#e8b85c;--ink:#182b3d;--muted:#68798a;--line:#e4eaf0;--paper:#f4f7fa;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button{font:inherit}.layout{min-height:100vh;display:grid;grid-template-columns:260px 1fr}
+aside{background:var(--navy);color:#fff;padding:28px 18px;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:12px;padding:0 8px 30px}.mark{height:43px;width:43px;border-radius:14px;background:linear-gradient(145deg,var(--cyan),#328ca2);display:grid;place-items:center;color:var(--navy);font-weight:900;font-size:22px;box-shadow:0 8px 22px #071d3155}
+.brand strong{font-size:22px;letter-spacing:3px}.brand small{display:block;color:#a9c2d5;font-size:10px;letter-spacing:1.5px;text-transform:uppercase}
+.navlabel{font-size:10px;letter-spacing:1.8px;color:#83a1b8;padding:14px 12px 8px;text-transform:uppercase}
+nav{display:grid;gap:6px}.navitem{border:0;background:transparent;color:#c3d3df;text-align:left;padding:11px 12px;border-radius:10px;display:flex;align-items:center;gap:12px;cursor:pointer}.navitem.active,.navitem:hover{background:#ffffff16;color:#fff}.navitem.active{box-shadow:inset 3px 0 var(--cyan)}.navicon{width:22px;text-align:center;font-size:17px}
+.sidefoot{margin-top:auto;border-top:1px solid #ffffff22;padding:18px 10px 0;color:#a9c2d5;font-size:12px}
+main{min-width:0}.topbar{height:76px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 38px}
+.crumb{color:var(--muted);font-size:13px}.user{display:flex;align-items:center;gap:11px}.avatar{height:36px;width:36px;border-radius:50%;background:#e1f2f1;color:#176d70;display:grid;place-items:center;font-weight:700}.user small{display:block;color:var(--muted);font-size:11px}
+.content{max-width:1440px;margin:auto;padding:38px}.eyebrow{color:#2b8990;font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:800}.heading{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin:6px 0 26px}.heading h1{font-size:clamp(27px,3vw,38px);line-height:1.15;letter-spacing:-1.2px;margin:7px 0}.heading p{color:var(--muted);margin:0}.date{font-size:12px;color:var(--muted);background:#fff;border:1px solid var(--line);padding:10px 14px;border-radius:10px}
+.hero{background:linear-gradient(112deg,#153a5b,#1b6680);border-radius:18px;padding:30px 34px;color:#fff;position:relative;overflow:hidden;box-shadow:0 14px 30px #153a5b20}.hero:after{content:"A";position:absolute;right:5%;top:-65px;font-size:260px;font-weight:900;color:#ffffff0b;line-height:1}.hero .eyebrow{color:#80e0d8}.hero h2{font-size:25px;margin:8px 0 5px;max-width:600px}.hero p{color:#d1e4ee;margin:0;max-width:620px}.hero strong{color:#f3cc7c}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:20px 0}.stat,.panel,.module{background:#fff;border:1px solid var(--line);border-radius:15px}.stat{padding:18px}.stathead{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.staticon{height:34px;width:34px;border-radius:10px;background:#edf5f8;display:grid;place-items:center;font-size:17px}.stat strong{display:block;font-size:27px;margin:12px 0 1px;letter-spacing:-1px}.stat small{color:var(--muted);font-size:11px}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:28px 0 13px}.sectionhead h3{font-size:17px;margin:0}.sectionhead span{color:var(--muted);font-size:12px}
+.modules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.module{padding:18px;display:flex;gap:14px;align-items:flex-start;transition:.18s}.module:hover{transform:translateY(-2px);box-shadow:0 12px 24px #102b4610}.moduleicon{flex:0 0 42px;height:42px;border-radius:12px;background:#eef6f7;display:grid;place-items:center;font-size:19px}.module h4{margin:1px 0 4px;font-size:14px}.module p{margin:0;color:var(--muted);font-size:12px}.status{display:inline-flex;margin-top:9px;border-radius:20px;background:#f1f3f5;color:#657585;padding:3px 8px;font-size:10px;font-weight:700}
+.notice{margin-top:20px;padding:14px 16px;border:1px solid #f0dfb8;background:#fffaf0;color:#725c2d;border-radius:12px;font-size:12px}
+@media(max-width:1050px){.grid{grid-template-columns:repeat(2,1fr)}.modules{grid-template-columns:repeat(2,1fr)}.content{padding:28px}}
+@media(max-width:720px){.layout{grid-template-columns:1fr}aside{padding:13px 15px}.brand{padding:0 5px 12px}.navlabel,.sidefoot{display:none}nav{display:flex;overflow:auto}.navitem{white-space:nowrap;padding:8px 10px;font-size:12px}.topbar{height:58px;padding:0 18px}.content{padding:22px 16px}.heading{display:block}.date{display:inline-block;margin-top:15px}.hero{padding:24px 22px}.hero h2{font-size:21px}.grid{gap:10px}.stat{padding:13px}.stat strong{font-size:23px}.modules{grid-template-columns:1fr}.user>div:last-child{display:none}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside>
+ <div class="brand"><div class="mark">A</div><div><strong>ANIA</strong><small>Gestión educativa</small></div></div>
+ <div class="navlabel">Espacio institucional</div>
+ <nav aria-label="Navegación principal">
+  <button class="navitem active" data-view="inicio"><span class="navicon">⌂</span>Resumen general</button>
+  <button class="navitem" data-view="academico"><span class="navicon">▤</span>Gestión académica</button>
+  <button class="navitem" data-view="evaluacion"><span class="navicon">◈</span>Evaluación</button>
+  <button class="navitem" data-view="docentes"><span class="navicon">♙</span>Docentes y grupos</button>
+  <button class="navitem" data-view="estudiantes"><span class="navicon">♧</span>Estudiantes</button>
+  <button class="navitem" data-view="recursos"><span class="navicon">▧</span>Recursos y aula</button>
+  <button class="navitem" data-view="informes"><span class="navicon">▥</span>Informes</button>
+ </nav>
+ <div class="sidefoot">ANIA · Plataforma educativa<br>Fundación visual · versión inicial</div>
+</aside>
+<main>
+ <header class="topbar"><div class="crumb">Institución / <strong id="crumb">Resumen general</strong></div><div class="user"><div class="avatar">D</div><div><strong style="font-size:12px">Vista de demostración</strong><small>Sin sesión conectada</small></div></div></header>
+ <section class="content">
+  <div class="heading"><div><div class="eyebrow">Panel de control · ANIA</div><h1 id="pageTitle">Una institución, una visión integral.</h1><p id="pageSub">Organiza la gestión escolar y conecta el trabajo de toda la comunidad educativa.</p></div><div class="date">✦ &nbsp; Entorno de diseño</div></div>
+  <div class="hero"><div class="eyebrow">Inteligencia para educar mejor</div><h2>La gestión educativa, conectada en un solo lugar.</h2><p>Una experiencia clara para directivos, docentes y estudiantes. <strong>Más organización, seguimiento y decisiones con sentido.</strong></p></div>
+  <div class="grid">
+   <article class="stat"><div class="stathead"><span>Gestión institucional</span><span class="staticon">⌂</span></div><strong>360°</strong><small>Visión integral del colegio</small></article>
+   <article class="stat"><div class="stathead"><span>Espacios de trabajo</span><span class="staticon">♙</span></div><strong>4</strong><small>Directivos · docentes · estudiantes · apoyo</small></article>
+   <article class="stat"><div class="stathead"><span>Dominios funcionales</span><span class="staticon">▦</span></div><strong>6</strong><small>Áreas conectadas de gestión</small></article>
+   <article class="stat"><div class="stathead"><span>Modo de operación</span><span class="staticon">⌁</span></div><strong>Seguro</strong><small>Conectividad y permisos por validar</small></article>
+  </div>
+  <div class="sectionhead"><h3>Áreas principales de ANIA</h3><span>Arquitectura funcional propuesta</span></div>
+  <div class="modules">
+   <article class="module"><div class="moduleicon">▤</div><div><h4>Gestión académica</h4><p>Currículo, planes de área, planeación, horarios y seguimiento pedagógico.</p><span class="status">En estructuración</span></div></article>
+   <article class="module"><div class="moduleicon">◈</div><div><h4>Evaluación y resultados</h4><p>Instrumentos, rúbricas, evaluaciones, análisis y planes de mejoramiento.</p><span class="status">En estructuración</span></div></article>
+   <article class="module"><div class="moduleicon">♙</div><div><h4>Docentes y grupos</h4><p>Asignaciones, cursos, grupos, asistencia y acompañamiento.</p><span class="status">En estructuración</span></div></article>
+   <article class="module"><div class="moduleicon">♧</div><div><h4>Estudiantes</h4><p>Trayectoria académica, actividades, entregas y seguimiento individual.</p><span class="status">En estructuración</span></div></article>
+   <article class="module"><div class="moduleicon">▧</div><div><h4>Recursos y aula virtual</h4><p>Materiales, tareas, biblioteca, comunicación y experiencias de aprendizaje.</p><span class="status">En estructuración</span></div></article>
+   <article class="module"><div class="moduleicon">✧</div><div><h4>Analítica e IA educativa</h4><p>Indicadores, alertas y asistentes que apoyan decisiones con revisión humana.</p><span class="status">En estructuración</span></div></article>
+  </div>
+  <div class="notice"><strong>Transparencia:</strong> esta es la primera base visual de ANIA. No muestra información real ni permite iniciar sesión todavía. La conexión a Supabase y la activación de módulos se harán después de validar permisos, estructura de datos y aislamiento institucional.</div>
+ </section>
+</main>
+</div>
+<script>
+const titles={inicio:["Una institución, una visión integral.","Organiza la gestión escolar y conecta el trabajo de toda la comunidad educativa."],academico:["Gestión académica","Currículo, planeación y seguimiento pedagógico en un flujo coherente."],evaluacion:["Evaluación y resultados","Diseña instrumentos y analiza el aprendizaje con trazabilidad."],docentes:["Docentes y grupos","Organiza asignaciones, cursos y procesos de acompañamiento."],estudiantes:["Estudiantes","Consulta y acompaña la trayectoria de aprendizaje de cada estudiante."],recursos:["Recursos y aula virtual","Conecta materiales, actividades, entregas y comunicación."],informes:["Informes institucionales","Convierte la información autorizada en seguimiento y decisiones."]};
+document.querySelectorAll(".navitem").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".navitem").forEach(x=>x.classList.remove("active"));b.classList.add("active");const t=titles[b.dataset.view];document.getElementById("crumb").textContent=b.textContent.trim();document.getElementById("pageTitle").textContent=t[0];document.getElementById("pageSub").textContent=t[1];}));
+</script>
+</body></html>
