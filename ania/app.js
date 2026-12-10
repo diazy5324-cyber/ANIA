@@ -87,6 +87,8 @@
   comunicados:{label:"Comunicación escolar",links:[["Novedades","novedades"],["Mensajería","mensajeria"],["Calendario","calendario"],["Grupos","docentes"]]},
   novedades:{label:"Actualidad académica",links:[["Comunicados","comunicados"],["Calendario","calendario"],["Mensajería","mensajeria"],["Mi espacio","mi-espacio"]]},
   seguimiento:{label:"Observación y acompañamiento",links:[["Estudiantes","estudiantes"],["Competencias","competencias"],["Tutorías","tutorias"],["Mejoramiento","mejoramiento"]]},
+  laboratorios:{label:"Ciencia y experimentación",links:[["Centro de experiencias","espacios-academicos"],["Recursos","recursos"],["Actividades","actividades"],["Planeación","planeacion"]]},
+  "espacios-academicos":{label:"Campus de experiencias",links:[["Laboratorios virtuales","laboratorios"],["Clases virtuales","clases-virtuales"],["Recursos","recursos"],["Actividades","actividades"]]},
   recursos:{label:"Biblioteca de aprendizaje",links:[["Guías","guias"],["Actividades","actividades"],["Planeación","planeacion"],["Mi espacio","mi-espacio"]]},
   alertas:{label:"Prevención y permanencia",links:[["Informes","informes"],["Asistencia","asistencia"],["Progreso","progreso"],["Seguimiento","seguimiento"]]},
   secretaria:{label:"Gestión escolar",links:[["Estudiantes","estudiantes"],["Vinculaciones","vinculos"],["Documentos","documentos"],["Boletines","boletines"]]},
