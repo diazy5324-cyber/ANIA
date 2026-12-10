@@ -16,6 +16,7 @@ La «vinculación académica» se entiende únicamente como **vinculación acad�
 
 ## Portafolio académico
 
+- `progreso-academico.js`: consulta resultados por asignatura y periodo, normaliza puntajes respecto al máximo de cada evaluación y resume asistencia; es descriptivo y no sustituye la escala institucional ni el boletín.
 - `portafolio-academico.js`: reúne en una trayectoria de consulta los resultados, asistencia, entregas, observaciones formativas y reconocimientos emitidos, usando registros existentes y respetando RLS.
 
 ## Infraestructura
