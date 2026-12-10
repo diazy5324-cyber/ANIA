@@ -1,3 +1,17 @@
+## Alcance vinculante de ANIA — exclusivamente académico
+
+ANIA es una plataforma de enseñanza, aprendizaje, evaluación y seguimiento académico. Esta definición prevalece sobre cualquier inventario histórico de funciones de AulaICFES incluido más abajo.
+
+**Incluye:** estructura académica mínima; vinculación académica de estudiantes a grupos y años; docentes y asignaciones; currículo y planeación; horarios; asistencia; actividades y entregas; recursos de aprendizaje; clases virtuales; evaluación, banco de preguntas y simulacros; calificaciones y boletines; observaciones y acompañamiento pedagógico; planes de mejoramiento; informes académicos; comunicaciones escolares; documentos que acrediten hechos académicos; identidad, permisos, auditoría y operación offline como capacidades técnicas de soporte.
+
+**No incluye:** cobro de matrícula o pensiones, cartera, facturación, contabilidad, nómina, pagos, tesorería, compras, inventarios comerciales, contratos laborales, admisiones comerciales, CRM, suscripciones facturables ni gestión financiera. No se crearán módulos ni tablas para esos procesos.
+
+La expresión interna «matrícula» puede permanecer en nombres técnicos heredados como `ania_enrollments` mientras se evalúa una migración segura; en la interfaz y documentación funcional se utilizará **«vinculación académica»**. Esta vinculación solo relaciona al estudiante con institución, año lectivo y grupo para habilitar sus procesos académicos; no representa matrícula financiera ni genera obligaciones de pago.
+
+Los roles de administración institucional o apoyo existen únicamente para configurar la estructura académica, gestionar accesos y custodiar registros académicos dentro de sus permisos. No convierten ANIA en un sistema de administración financiera o administrativa general.
+
+---
+
 # ANIA — Alcance funcional y reorganización de AulaICFES
 
 ## Propósito
