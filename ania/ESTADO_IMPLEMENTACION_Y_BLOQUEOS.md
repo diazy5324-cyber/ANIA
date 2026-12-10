@@ -144,3 +144,17 @@ Por tanto, no existe una cuenta real con la que iniciar sesión, una institució
 - El porcentaje se calcula como puntaje obtenido sobre puntaje máximo y se presenta como indicador descriptivo; no altera ponderaciones ni escala de valoración institucional.
 - El módulo usa consultas de solo lectura y conserva RLS. Su visibilidad efectiva debe validarse con cuentas de docente, estudiante y acudiente en las pruebas finales.
 - Navegación, manifiesto y service worker actualizados a `ania-shell-v41`.
+
+
+## Centro integral de evaluación y versionado — 10 de diciembre de 2026
+
+- El centro permite crear evaluaciones diagnósticas, actividades, cuestionarios, exámenes, proyectos, talleres, evaluaciones orales, rúbricas y recuperaciones, vinculadas a una asignación docente y un periodo académico válido.
+- Los listados incorporan filtros por tipo y estado, indicadores de borrador/publicada/cerrada y seguimiento de número de calificaciones y promedio como porcentaje del puntaje máximo.
+- Se amplió la restricción SQL de `assessment_type` para admitir `diagnostic` y `recovery`, conservando los tipos previos.
+- Se creó `ania_assessment_versions` con RLS, lectura limitada por permiso institucional o asignación docente, inserción desde el trigger y sin permisos de actualización/eliminación directa.
+- El trigger `private.capture_ania_assessment_version()` conserva instantáneas JSON de creación y cambios de campos relevantes de la evaluación. El historial comienza a registrarse desde la activación del trigger; no reconstruye versiones históricas anteriores.
+- No se han cargado datos de prueba ni se han alterado resultados académicos existentes.
+- Verificación: RLS habilitado y dos políticas en la tabla de versiones; trigger confirmado; Supabase Security/Performance/Health checks sin incidencias reportadas.
+- GitHub Actions #40: SUCCESS. Vercel preview: READY, commit `2314d4156de647703e2ea1419f9b5d76b46a8813`.
+- Se desactivó SSO Protection de Vercel para que el preview no redirija a la autenticación de Vercel. La autenticación de ANIA mediante Supabase permanece intacta.
+- Pruebas funcionales E2E siguen pendientes hasta contar con una cuenta, institución, docentes, asignaciones y estudiantes reales.
