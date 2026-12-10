@@ -12,6 +12,7 @@
     docentes: ["platform_admin", "institution_admin", "academic_coordinator", "administrative_staff"],
     estudiantes: ["platform_admin", "institution_admin", "academic_coordinator", "administrative_staff", "teacher", "student", "guardian"],
     vinculos: ["platform_admin", "institution_admin", "administrative_staff"],
+    "mi-espacio": ["student"],
     recursos: ["platform_admin", "institution_admin", "academic_coordinator", "teacher", "student", "guardian"],
     informes: ["platform_admin", "institution_admin", "academic_coordinator", "teacher"]
   };
