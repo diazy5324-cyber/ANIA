@@ -146,6 +146,111 @@ export type Database = {
           },
         ]
       }
+      ania_area_plans: {
+        Row: {
+          academic_group_id: string
+          academic_year_id: string
+          assessment_strategy: string
+          competencies: string
+          content_outline: string
+          created_at: string
+          created_by: string | null
+          id: string
+          institution_id: string
+          learning_goals: string
+          methodology: string
+          resources: string
+          review_notes: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          standards: string
+          subject_id: string
+          submitted_at: string | null
+          teacher_membership_id: string
+          title: string
+          updated_at: string
+          workflow_status: string
+        }
+        ComputedFields: never
+        Insert: {
+          academic_group_id: string
+          academic_year_id: string
+          assessment_strategy?: string
+          competencies?: string
+          content_outline?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          institution_id: string
+          learning_goals?: string
+          methodology?: string
+          resources?: string
+          review_notes?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          standards?: string
+          subject_id: string
+          submitted_at?: string | null
+          teacher_membership_id: string
+          title: string
+          updated_at?: string
+          workflow_status?: string
+        }
+        Update: {
+          academic_group_id?: string
+          academic_year_id?: string
+          assessment_strategy?: string
+          competencies?: string
+          content_outline?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          institution_id?: string
+          learning_goals?: string
+          methodology?: string
+          resources?: string
+          review_notes?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          standards?: string
+          subject_id?: string
+          submitted_at?: string | null
+          teacher_membership_id?: string
+          title?: string
+          updated_at?: string
+          workflow_status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ania_area_plans_group_year_fk"
+            columns: ["academic_group_id", "institution_id", "academic_year_id"]
+            isOneToOne: false
+            referencedRelation: "ania_academic_groups"
+            referencedColumns: ["id", "institution_id", "academic_year_id"]
+          },
+          {
+            foreignKeyName: "ania_area_plans_institution_id_fkey"
+            columns: ["institution_id"]
+            isOneToOne: false
+            referencedRelation: "ania_institutions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ania_area_plans_subject_fk"
+            columns: ["subject_id", "institution_id"]
+            isOneToOne: false
+            referencedRelation: "ania_subjects"
+            referencedColumns: ["id", "institution_id"]
+          },
+          {
+            foreignKeyName: "ania_area_plans_teacher_fk"
+            columns: ["teacher_membership_id", "institution_id"]
+            isOneToOne: false
+            referencedRelation: "ania_memberships"
+            referencedColumns: ["id", "institution_id"]
+          },
+        ]
+      }
       ania_audit_log: {
         Row: {
           action: string
