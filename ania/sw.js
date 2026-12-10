@@ -1,4 +1,4 @@
-const CACHE="ania-shell-v12";
+const CACHE="ania-shell-v13";
 const ASSETS=["./","./index.html","./app.js","./offline.js","./config.js","./auth.js","./core/context.js","./core/module-manifest.js","./access-control.js","./instituciones.js","./configuracion.js","./estructura-academica.js","./docentes-asignaciones.js","./estudiantes.js","./acudientes.js","./usuarios.js","./gestion-academica.js","./planeacion-clases.js","./asistencia.js","./evaluaciones.js","./banco-preguntas.js","./simulacros.js","./vinculos-estudiantes.js","./mi-espacio.js","./informes.js","./recursos.js","./horarios.js","./actividades.js","./seguimiento.js","./comunicados.js","./calendario.js","./inicio.js","./boletines.js","./manifest.webmanifest","./ania-icon.svg"];
 self.addEventListener("install",event=>{event.waitUntil(Promise.all([
  caches.open(CACHE).then(cache=>cache.addAll(ASSETS.map(path=>new Request(path,{cache:"reload"})))),
