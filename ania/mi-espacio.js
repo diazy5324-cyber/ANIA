@@ -25,7 +25,7 @@
    db().from("ania_assessments").select("id,title,subject_id,grading_period_id,due_date,assessment_status").eq("institution_id",state.institutionId).in("assessment_status",["published","closed"]),
    enrollmentIds.length?db().from("ania_attendance_records").select("id,lesson_plan_id,enrollment_id,attendance_status,arrival_time,created_at").eq("institution_id",state.institutionId).in("enrollment_id",enrollmentIds):Promise.resolve({data:[],error:null}),
    groupIds.length?db().from("ania_lesson_plans").select("id,title,scheduled_on,lesson_status,academic_group_id,academic_year_id").eq("institution_id",state.institutionId).in("academic_group_id",groupIds).in("lesson_status",["planned","completed"]).order("scheduled_on",{ascending:false}).limit(20):Promise.resolve({data:[],error:null}),
-   db().from("ania_mock_exams").select("id,title,description,duration_minutes,attempts_allowed,available_from,available_to,exam_status,academic_group_id,academic_year_id").eq("institution_id",state.institutionId).in("exam_status",["published","closed"]).order("created_at",{ascending:false}),
+   db().from("ania_mock_exams").select("id,title,description,duration_minutes,attempts_allowed,shuffle_questions,available_from,available_to,exam_status,academic_group_id,academic_year_id").eq("institution_id",state.institutionId).in("exam_status",["published","closed"]).order("created_at",{ascending:false}),
    db().from("ania_mock_exam_attempts").select("id,exam_id,enrollment_id,attempt_no,attempt_status,started_at,submitted_at,score,max_score").eq("institution_id",state.institutionId).order("started_at",{ascending:false})
   ]);
   for(const q of [gr,yr,rr,ar,att,lp,ex,at])if(q.error)throw q.error;
