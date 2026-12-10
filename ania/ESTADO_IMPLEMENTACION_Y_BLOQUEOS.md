@@ -224,3 +224,12 @@ Por tanto, no existe una cuenta real con la que iniciar sesión, una institució
 - El bucket sigue siendo privado (20 MB, tipos permitidos existentes); las políticas de Storage y RLS existentes se conservaron. No se abrieron archivos al público.
 - Verificación SQL: las cinco columnas nuevas existen. Supabase Security/Performance/Health: comprobación completada sin incidencias de severidad warning en la consulta realizada.
 - Pendiente: prueba funcional con docentes/estudiantes reales y comprobar carga/descarga en sesión autenticada. La base aún carece de institución y usuarios reales, por lo que no se inventaron registros.
+
+
+## Preparador guiado de clases y biblioteca — 10 de diciembre de 2026
+
+- Se amplió la biblioteca para filtrar también por unidad curricular, además de texto, grupo, asignatura, competencia, tipo y estado. Los metadatos de competencia/unidad se validan en PostgreSQL mediante trigger `SECURITY INVOKER`; los archivos continúan en bucket privado con políticas de Storage y RLS existentes.
+- Se integró en la planeación el selector de unidad curricular, restringido en la interfaz al mismo grupo, año y asignatura de la asignación docente. La columna `area_plan_unit_id` ya existe en `ania_lesson_plans`; no se duplicó el modelo.
+- El preparador guiado incorpora una estructura didáctica editable (inicio, desarrollo, aplicación y cierre), criterios de evidencia y la posibilidad de insertar recursos publicados de la biblioteca en la planeación. Se conserva el guardado offline y la cola de sincronización existentes.
+- La estructura guiada no se presenta como IA generativa. La IA real requiere proveedor y secreto configurados en backend; no se expone ninguna clave al navegador.
+- Pendiente prueba E2E de docente, coordinación y estudiante, porque el proyecto aún no tiene usuarios, institución ni asignaciones reales.
