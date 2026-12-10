@@ -377,6 +377,71 @@ export type Database = {
           },
         ]
       }
+      ania_guardian_student_links: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          guardian_membership_id: string
+          id: string
+          institution_id: string
+          link_status: string
+          relationship: string
+          student_id: string
+          updated_at: string
+          verified_at: string | null
+          verified_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          guardian_membership_id: string
+          id?: string
+          institution_id: string
+          link_status?: string
+          relationship: string
+          student_id: string
+          updated_at?: string
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          guardian_membership_id?: string
+          id?: string
+          institution_id?: string
+          link_status?: string
+          relationship?: string
+          student_id?: string
+          updated_at?: string
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ania_guardian_link_membership_fk"
+            columns: ["guardian_membership_id", "institution_id"]
+            isOneToOne: false
+            referencedRelation: "ania_memberships"
+            referencedColumns: ["id", "institution_id"]
+          },
+          {
+            foreignKeyName: "ania_guardian_link_student_fk"
+            columns: ["student_id", "institution_id"]
+            isOneToOne: false
+            referencedRelation: "ania_students"
+            referencedColumns: ["id", "institution_id"]
+          },
+          {
+            foreignKeyName: "ania_guardian_student_links_institution_id_fkey"
+            columns: ["institution_id"]
+            isOneToOne: false
+            referencedRelation: "ania_institutions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ania_institutions: {
         Row: {
           country_code: string
