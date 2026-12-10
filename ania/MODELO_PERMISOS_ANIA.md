@@ -60,3 +60,13 @@ Se añadió `private.has_assignment_permission(institution_id, permission_key, g
 La función está en el esquema privado, usa `SECURITY DEFINER` con `search_path` vacío, rechaza usuarios sin identidad y no puede ejecutarse por `anon`. Se verificó que una identidad no vinculada no obtiene permiso y que `anon` no tiene EXECUTE.
 
 Este evaluador ya está disponible para que los módulos académicos siguientes lo utilicen en sus políticas RLS. No se han concedido todavía permisos de acceso a tablas académicas que aún no existen.
+
+## Estudiantes y matrícula
+
+Se añadieron `ania_students` y `ania_enrollments`. Las matrículas vinculan estudiante, grupo y año lectivo con llaves foráneas compuestas; no se puede matricular a un estudiante en un grupo de otro año o institución. Se impide tener dos matrículas activas del mismo estudiante en el mismo año lectivo.
+
+El permiso `students.read.assigned` permite al docente consultar únicamente estudiantes de grupos con asignación activa. `students.manage` permite gestionar el directorio y `enrollment.manage` administrar matrículas. Secretaría recibe esos permisos en la matriz inicial; coordinación puede consultar, pero no matricular por defecto.
+
+Los datos documentales y fecha de nacimiento se separaron en `ania_student_private_data`, protegida por `students.manage`. El directorio principal expone al cliente solo identificador, nombre, código y estado; no expone número de documento ni fecha de nacimiento al docente. No se cargaron registros de estudiantes ficticios.
+
+La interfaz `estudiantes.js` permite consultar directorio, registrar estudiantes y crear/finalizar matrículas cuando el rol tiene autorización. Las pruebas con usuarios reales siguen pendientes porque no se han creado cuentas vinculadas ni matrículas reales.
