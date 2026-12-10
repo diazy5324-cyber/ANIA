@@ -8,6 +8,7 @@
   estructura:{title:"Estructura académica",sub:"Organiza sedes, niveles, grados, jornadas, grupos y periodos.",eyebrow:"Organización escolar",intro:"La estructura de tu institución"},
   academico:{title:"Gestión académica",sub:"Currículo, planeación y seguimiento pedagógico en un flujo coherente.",eyebrow:"Dominio académico",intro:"Del currículo a la práctica de aula"},
   planeacion:{title:"Planeación de clases",sub:"Programa sesiones vinculadas a grupos, asignaturas y periodos académicos.",eyebrow:"Trabajo docente",intro:"De la planeación curricular a cada sesión"},
+  horarios:{title:"Horarios institucionales",sub:"Organiza las franjas de clase por grupo, asignatura y docente.",eyebrow:"Organización académica",intro:"La jornada escolar organizada"},
   asistencia:{title:"Asistencia",sub:"Registra y consulta la asistencia por sesión, grupo y asignatura.",eyebrow:"Seguimiento de aula",intro:"Acompañamiento y permanencia escolar"},
   evaluacion:{title:"Evaluación y resultados",sub:"Diseña instrumentos y analiza el aprendizaje con trazabilidad.",eyebrow:"Dominio evaluativo",intro:"Evaluar para orientar el aprendizaje"},
   preguntas:{title:"Banco de preguntas",sub:"Construye y organiza preguntas por asignatura, grupo y asignación docente.",eyebrow:"Evaluación y medición",intro:"Preguntas con trazabilidad pedagógica"},
@@ -20,7 +21,7 @@
   recursos:{title:"Recursos y aula virtual",sub:"Conecta materiales, actividades, entregas y comunicación.",eyebrow:"Enseñanza y aprendizaje",intro:"Recursos disponibles para aprender y enseñar"},
   informes:{title:"Informes institucionales",sub:"Convierte la información autorizada en seguimiento y decisiones.",eyebrow:"Analítica educativa",intro:"Información clara para decidir mejor"}
  };
- const connected=new Set(["instituciones","configuracion","usuarios","estructura","academico","planeacion","asistencia","evaluacion","preguntas","simulacros","docentes","estudiantes","vinculos","mi-espacio","acudientes","recursos"]);
+ const connected=new Set(["instituciones","configuracion","usuarios","estructura","academico","planeacion","horarios","asistencia","evaluacion","preguntas","simulacros","docentes","estudiantes","vinculos","mi-espacio","acudientes","recursos"]);
  const labels={platform_admin:"Administrador de plataforma",institution_admin:"Administrador institucional",academic_coordinator:"Coordinación académica",administrative_staff:"Personal administrativo",teacher:"Docente",student:"Estudiante",guardian:"Acudiente"};
  const content=document.querySelector(".content"),hero=document.querySelector(".hero");if(!content||!hero)return;
  let activeView="inicio";
