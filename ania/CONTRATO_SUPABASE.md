@@ -53,3 +53,34 @@ La lista anterior no sustituye la inspección del esquema actual. No se han conf
 
 ## Próximo hito
 Inspeccionar de forma dirigida el esquema de `profiles`, `colegios`, `courses` y `roster`, junto con sus RLS y relaciones, para definir una capa de perfil institucional de solo lectura. No realizar escrituras ni migraciones hasta cerrar esa verificación.
+
+
+## Verificación de esquema existente (consulta de solo lectura, 9 de diciembre de 2026)
+
+El proyecto está activo y utiliza PostgreSQL 17.11. La consulta no modificó tablas, filas, políticas ni funciones.
+
+### Estructura confirmada
+- `profiles`: 33 filas; PK `id` enlazada a `auth.users`. Campos relevantes: `role`, `colegio_id`, `course_id`, `teacher_status`, `is_admin` y `activo`. La restricción actual de `role` solo acepta `est`, `prof`, `rector` y `coordinador`. `is_admin` es un indicador separado, no un rol adicional.
+- `colegios`: 2.084 filas; PK entera `id`; directorio de instituciones con código, nombre, municipio y estado.
+- `courses`: 33 filas; PK UUID; tiene `teacher_id`, pero no tiene `colegio_id`. La pertenencia institucional se infiere a través del perfil del docente, por lo que no debe tratarse como una relación directa.
+- `roster`: 157 filas; PK UUID; se relaciona con `courses` por `course_id`; incluye nombre, correo y documento. Es información personal de estudiantes y debe tratarse como sensible.
+- `suscripciones`: 2 filas; distingue suscripción institucional/docente y enlaza opcionalmente institución o usuario.
+- `secretaria_delegaciones` y `secretaria_delegacion_permisos`: ambas tablas existen y están vacías al momento de la consulta. La delegación relaciona rector, secretaria e institución y tiene vigencia/estado; el permiso observado es `institucion.ver_datos_basicos`.
+
+### Modelo de roles heredado y límites
+Las funciones de autorización consultadas reconocen docente aprobado (`prof`), rector aprobado (`rector`), coordinación a través de `is_coord()`, estudiante (`est`) y administrador mediante `is_admin=true` junto con perfil `prof` aprobado. La restricción de `profiles.role` no incluye `secretaria`, ni existe un rol institucional global independiente en esa columna.
+
+Por tanto, la matriz de roles de ANIA es un objetivo de producto, no una equivalencia directa con los roles existentes. No se debe crear un usuario, cambiar un rol ni mapear secretaría a docente para “hacerlo funcionar”. Primero debe definirse el modelo de autorización de ANIA y cómo convive con las delegaciones existentes.
+
+### Políticas RLS observadas
+- `profiles`: el usuario puede consultar su propio perfil; también hay reglas específicas para administrador, docente y directivo. Hay una política de actualización propia basada en `id = auth.uid()`; antes de usar esta tabla como fuente de autorización de ANIA se deben revisar privilegios por columna y todas las políticas que se combinan.
+- `colegios`: la política de lectura `col_read` permite SELECT a `anon` y `authenticated` con condición `true`. Tratarla como directorio público de instituciones, no como permiso para ver datos internos del colegio.
+- `courses`: el docente puede ver/gestionar cursos propios; el acceso directivo depende de `ve_docente(teacher_id)`.
+- `roster`: lectura docente por `owns_course(course_id)); lectura directiva por `ve_curso(course_id)`. No asumir acceso de estudiante o acudiente a esta tabla.
+- `suscripciones`: lectura propia por usuario o institucional por directivo del colegio; administración global según `is_admin()`.
+- `secretaria_delegaciones`: SELECT limitado a rector o secretaria que sean parte de la delegación; los permisos se consultan mediante `secretaria_puede_ver_delegacion(delegacion_id)`.
+
+Las políticas RLS existentes son del sistema heredado. No se consideran suficientes por sí solas para autorizar todos los módulos nuevos de ANIA.
+
+### Decisión técnica
+La primera integración de ANIA debe ser de solo lectura y empezar por el perfil del usuario autenticado, sin habilitar consultas masivas a estudiantes ni escrituras. Antes de activar vistas por institución, se debe verificar la política de actualización propia de `profiles`, los privilegios de columnas y las funciones auxiliares usadas por las policies. No se ha ejecutado ninguna modificación en Supabase.
