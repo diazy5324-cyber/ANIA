@@ -16,6 +16,7 @@
     asistencia: ["platform_admin", "institution_admin", "academic_coordinator", "teacher"],
     "clases-virtuales": ["platform_admin", "institution_admin", "academic_coordinator", "teacher"],
     cobertura: ["platform_admin", "institution_admin", "academic_coordinator", "teacher"],
+    "acompanamiento-docente": ["platform_admin", "institution_admin", "academic_coordinator"],
     mejoramiento: ["platform_admin", "institution_admin", "academic_coordinator", "teacher"],
     tutorias: ["platform_admin", "institution_admin", "academic_coordinator", "administrative_staff", "teacher", "student", "guardian"],
     guias: ["platform_admin", "institution_admin", "academic_coordinator", "teacher", "student"],
