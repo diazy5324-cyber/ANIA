@@ -29,9 +29,10 @@
   seguimiento:{title:"Observador y seguimiento",sub:"Registra observaciones académicas, convivencia, logros y planes de acompañamiento.",eyebrow:"Acompañamiento escolar",intro:"Seguimiento integral del estudiante"},
   actividades:{title:"Actividades y entregas",sub:"Asigna tareas, talleres y proyectos; recibe y califica entregas.",eyebrow:"Aula y aprendizaje",intro:"Actividades que conectan enseñanza y práctica"},
   recursos:{title:"Recursos y aula virtual",sub:"Conecta materiales, actividades, entregas y comunicación.",eyebrow:"Enseñanza y aprendizaje",intro:"Recursos disponibles para aprender y enseñar"},
-  informes:{title:"Informes institucionales",sub:"Convierte la información autorizada en seguimiento y decisiones.",eyebrow:"Analítica educativa",intro:"Información clara para decidir mejor"}
+  informes:{title:"Informes institucionales",sub:"Convierte la información autorizada en seguimiento y decisiones.",eyebrow:"Analítica educativa",intro:"Información clara para decidir mejor"},
+  alertas:{title:"Alertas tempranas",sub:"Identifica señales agregadas de asistencia y desempeño para orientar el acompañamiento escolar.",eyebrow:"Prevención y acompañamiento",intro:"Señales pedagógicas para actuar a tiempo"}
  };
- const connected=new Set(["inicio","informes","instituciones","configuracion","usuarios","estructura","academico","planeacion","horarios","clases-virtuales","cobertura","mejoramiento","asistencia","evaluacion","preguntas","simulacros","instrumentos","docentes","estudiantes","vinculos","mi-espacio","acudientes","recursos","actividades","seguimiento","comunicados","calendario","boletines","documentos"]);
+ const connected=new Set(["inicio","informes","alertas","instituciones","configuracion","usuarios","estructura","academico","planeacion","horarios","clases-virtuales","cobertura","mejoramiento","asistencia","evaluacion","preguntas","simulacros","instrumentos","docentes","estudiantes","vinculos","mi-espacio","acudientes","recursos","actividades","seguimiento","comunicados","calendario","boletines","documentos"]);
  const labels={platform_admin:"Administrador de plataforma",institution_admin:"Administrador institucional",academic_coordinator:"Coordinación académica",administrative_staff:"Personal administrativo",teacher:"Docente",student:"Estudiante",guardian:"Acudiente"};
  const content=document.querySelector(".content"),hero=document.querySelector(".hero");if(!content||!hero)return;
  let activeView="inicio";
