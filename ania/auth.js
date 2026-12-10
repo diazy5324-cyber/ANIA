@@ -74,8 +74,34 @@ if (!configured) {
   });
   const { data: initial, error: sessionError } = await supabase.auth.getSession();
   if (sessionError) say("No fue posible consultar la sesión. Intenta nuevamente.", true);
+  async function refreshAuthorization(user) {
+    if (!user) {
+      window.ANIA_AUTH_CONTEXT = { user: null, roles: [], memberships: [], ready: true, error: null };
+      window.dispatchEvent(new CustomEvent("ania:authorization", { detail: window.ANIA_AUTH_CONTEXT }));
+      return;
+    }
+    const { data, error } = await supabase
+      .from("ania_memberships")
+      .select("id,institution_id,membership_status,ania_role_assignments(role_key,active)")
+      .eq("user_id", user.id)
+      .eq("membership_status", "active");
+    if (error) {
+      window.ANIA_AUTH_CONTEXT = { user, roles: [], memberships: [], ready: true, error: "No fue posible validar tus permisos institucionales." };
+    } else {
+      const memberships = data || [];
+      const roles = [...new Set(memberships.flatMap(m =>
+        (m.ania_role_assignments || []).filter(r => r.active).map(r => r.role_key)
+      ))];
+      window.ANIA_AUTH_CONTEXT = { user, roles, memberships, ready: true, error: null };
+    }
+    window.dispatchEvent(new CustomEvent("ania:authorization", { detail: window.ANIA_AUTH_CONTEXT }));
+  }
   setSession(initial?.session || null);
-  supabase.auth.onAuthStateChange((_event, session) => setSession(session));
+  await refreshAuthorization(initial?.session?.user || null);
+  supabase.auth.onAuthStateChange((_event, session) => {
+    setSession(session);
+    queueMicrotask(() => refreshAuthorization(session?.user || null));
+  });
 
   form.addEventListener("submit", async e => {
     e.preventDefault();
