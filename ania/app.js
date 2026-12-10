@@ -16,7 +16,7 @@
   evaluacion:{title:"Evaluación y resultados",sub:"Diseña instrumentos y analiza el aprendizaje con trazabilidad.",eyebrow:"Dominio evaluativo",intro:"Evaluar para orientar el aprendizaje"},
   preguntas:{title:"Banco de preguntas",sub:"Construye y organiza preguntas por asignatura, grupo y asignación docente.",eyebrow:"Evaluación y medición",intro:"Preguntas con trazabilidad pedagógica"},
   simulacros:{title:"Simulacros",sub:"Construye pruebas a partir de preguntas publicadas y configura su disponibilidad.",eyebrow:"Evaluación aplicada",intro:"Instrumentos listos para la práctica evaluativa"},
-  instrumentos:{title:"Instrumentos imprimibles",sub:"Prepara cuadernillos y hojas de respuesta para pruebas y simulacros publicados.",eyebrow:"Evaluación en papel",intro:"Pruebas listas para imprimir y aplicar"},
+  instrumentos:{title:"Instrumentos imprimibles",sub:"Prepara cuadernillos y hojas de respuesta para pruebas y simulacros publicados.",eyebrow:"Evaluación en papel",intro:"Pruebas listas para imprimir y aplicar"},\n  "revision-hojas":{title:"Revisión de hojas de respuesta",sub:"Recibe fotografías o escaneos y registra la revisión manual docente.",eyebrow:"Evaluación en papel",intro:"De la hoja física al seguimiento docente"},
   docentes:{title:"Docentes y grupos",sub:"Organiza asignaciones, cursos y procesos de acompañamiento.",eyebrow:"Comunidad docente",intro:"Equipos de trabajo conectados"},
   estudiantes:{title:"Estudiantes",sub:"Consulta y acompaña la trayectoria de aprendizaje de cada estudiante.",eyebrow:"Comunidad estudiantil",intro:"Cada estudiante, una trayectoria"},
   vinculos:{title:"Vinculación de cuentas de estudiantes",sub:"Verifica qué cuenta autenticada corresponde a cada ficha oficial.",eyebrow:"Identidad estudiantil",intro:"Una identidad digital vinculada a cada ficha escolar"},
@@ -33,7 +33,7 @@
   informes:{title:"Informes institucionales",sub:"Convierte la información autorizada en seguimiento y decisiones.",eyebrow:"Analítica educativa",intro:"Información clara para decidir mejor"},
   alertas:{title:"Alertas tempranas",sub:"Identifica señales agregadas de asistencia y desempeño para orientar el acompañamiento escolar.",eyebrow:"Prevención y acompañamiento",intro:"Señales pedagógicas para actuar a tiempo"}
  };
- const connected=new Set(["inicio","informes","alertas","carnes","instituciones","configuracion","usuarios","estructura","academico","planeacion","horarios","clases-virtuales","cobertura","mejoramiento","asistencia","evaluacion","preguntas","simulacros","instrumentos","docentes","estudiantes","vinculos","mi-espacio","acudientes","recursos","actividades","seguimiento","comunicados","calendario","boletines","documentos"]);
+ const connected=new Set(["inicio","informes","alertas","carnes","instituciones","configuracion","usuarios","estructura","academico","planeacion","horarios","clases-virtuales","cobertura","mejoramiento","asistencia","evaluacion","preguntas","simulacros","instrumentos","revision-hojas","docentes","estudiantes","vinculos","mi-espacio","acudientes","recursos","actividades","seguimiento","comunicados","calendario","boletines","documentos"]);
  const labels={platform_admin:"Administrador de plataforma",institution_admin:"Administrador institucional",academic_coordinator:"Coordinación académica",administrative_staff:"Personal administrativo",teacher:"Docente",student:"Estudiante",guardian:"Acudiente"};
  const content=document.querySelector(".content"),hero=document.querySelector(".hero");if(!content||!hero)return;
  let activeView="inicio";
