@@ -15,7 +15,7 @@
     academico: ["platform_admin", "institution_admin", "academic_coordinator", "teacher"],
     evaluacion: ["platform_admin", "institution_admin", "academic_coordinator", "teacher"],
     preguntas: ["platform_admin", "institution_admin", "academic_coordinator", "teacher"],
-    simulacros: ["platform_admin", "institution_admin", "academic_coordinator", "teacher"],
+    simulacros: ["platform_admin", "institution_admin", "academic_coordinator", "teacher"],\n    "revision-hojas": ["platform_admin", "institution_admin", "academic_coordinator", "teacher"],
     docentes: ["platform_admin", "institution_admin", "academic_coordinator", "administrative_staff"],
     estudiantes: ["platform_admin", "institution_admin", "academic_coordinator", "administrative_staff", "teacher", "student", "guardian"],
     vinculos: ["platform_admin", "institution_admin", "administrative_staff"],
