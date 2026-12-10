@@ -32,6 +32,7 @@
   progreso:{title:"Progreso académico",sub:"Consulta resultados normalizados por asignatura y periodo, junto con los registros de asistencia.",eyebrow:"Analítica del aprendizaje",intro:"Una lectura clara del avance académico"},
   acudientes:{title:"Familia y acudientes",sub:"Consulta la información académica autorizada de los estudiantes vinculados.",eyebrow:"Comunidad familiar",intro:"Familia e institución conectadas"},
   documentos:{title:"Documentos académicos",sub:"Emite y consulta constancias de estudio y documentos de trayectoria académica.",eyebrow:"Documentación académica",intro:"Registros académicos con trazabilidad"},
+  reconocimientos:{title:"Reconocimientos y menciones",sub:"Crea, emite, consulta e imprime menciones internas por logros y progreso académico.",eyebrow:"Trayectoria y mérito académico",intro:"Reconocer el esfuerzo y los logros de aprendizaje"},
   carnes:{title:"Identificación estudiantil",sub:"Prepara e imprime identificaciones internas de estudiantes vinculados.",eyebrow:"Comunidad estudiantil",intro:"Identificación para la vida escolar"},
   boletines:{title:"Boletín académico",sub:"Consulta el promedio ponderado de evaluaciones calificadas y la asistencia acumulada.",eyebrow:"Seguimiento académico",intro:"Una visión del progreso del estudiante"},
   calendario:{title:"Calendario académico",sub:"Consulta y organiza eventos académicos, reuniones, evaluaciones y fechas importantes.",eyebrow:"Calendario escolar",intro:"La vida académica organizada"},
