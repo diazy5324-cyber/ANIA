@@ -40,7 +40,7 @@
     { id:"reports", title:"Informes académicos", version:"0.1.0", entrypoint:"informes.js", maturity:"connected-read", dataSource:"Agregados de Supabase + RLS" },
     { id:"early-warning", title:"Alertas tempranas", version:"0.1.0", entrypoint:"alertas-tempranas.js", maturity:"connected-read", dataSource:"Vinculación académica + asistencia + resultados agregados con RLS" },
     { id:"learning-resources", title:"Recursos y aula virtual", version:"0.1.0", entrypoint:"recursos.js", maturity:"connected-storage-curriculum-search", dataSource:"Supabase Storage privado + RLS + tema, palabras clave, etiquetas, competencias y unidades curriculares" },
-    { id:"academic-portfolio", title:"Portafolio e historial académico", version:"0.1.0", entrypoint:"portafolio-academico.js", maturity:"connected-read", dataSource:"Resultados, asistencia, entregas, observaciones y reconocimientos existentes + RLS" },
+    { id:"academic-portfolio", title:"Portafolio e historial académico", version:"0.1.0", entrypoint:"portafolio-academico.js", maturity:"connected-portfolio-competency-evidence-rubric-history", dataSource:"Supabase + RLS + resultados + evidencias de competencias + calificación por rúbricas + asistencia + actividades + observaciones + reconocimientos" },
     { id:"academic-progress", title:"Progreso académico por asignatura", version:"0.1.0", entrypoint:"progreso-academico.js", maturity:"connected-read", dataSource:"Resultados normalizados contra puntaje máximo + asistencia + RLS" },
     { id:"competency-assessment", title:"Rúbricas y evaluación por competencias", version:"0.1.0", entrypoint:"evaluacion-competencias.js", maturity:"connected-crud", dataSource:"Supabase + RLS + asignaciones docentes + criterios ponderados" }
   ];
