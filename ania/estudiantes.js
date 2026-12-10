@@ -1,4 +1,4 @@
-/* ANIA · estudiantes y matrícula institucional.
+/* ANIA · estudiantes y vinculación académica institucional.
  * Directorio y matrículas persistentes; datos documentales sensibles viven
  * en ania_student_private_data y no se exponen al rol docente.
  */
@@ -35,7 +35,7 @@
  }
  function render(){
   const filtered=state.students.filter(s=>(s.first_names+" "+s.last_names+" "+(s.student_code||"")).toLowerCase().includes(state.search.toLowerCase()));
-  const importPanel=canEnroll()?'<section style="border:1px solid #e4eaf0;border-radius:9px;padding:12px;margin:14px 0"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><strong>Importar estudiantes desde CSV</strong><button type="button" data-template style="border:1px solid #dce5ec;background:#fff;border-radius:7px;padding:7px 10px">Descargar plantilla</button></div><p style="font-size:11px;color:#68798a">Crea estudiantes y matrículas activas. Los códigos existentes se reutilizan sin duplicar matrículas. Máximo 500 filas. No incluye documentos de identidad.</p><form id="ania-student-import" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:9px"><label class="ania-field">Año lectivo<select name="academic_year_id" required><option value="">Selecciona año</option>'+state.years.map(y=>'<option value="'+esc(y.id)+'">'+esc(y.name)+'</option>').join("")+'</select></label><label class="ania-field">Grupo destino<select name="academic_group_id" required><option value="">Selecciona grupo</option>'+state.groups.map(g=>'<option value="'+esc(g.id)+'" data-year="'+esc(g.academic_year_id)+'">'+esc(g.name)+'</option>').join("")+'</select></label><label class="ania-field" style="grid-column:1/-1">Archivo CSV<input name="file" type="file" accept=".csv,text/csv" required></label><button type="submit" style="grid-column:1/-1;border:0;border-radius:8px;background:#153a5b;color:#fff;padding:10px;font-weight:700" '+(state.importRows.length?"":"disabled")+'>Importar '+state.importRows.length+' filas válidas</button></form><div id="ania-import-preview" style="font-size:11px;color:#53697b;margin-top:8px">'+(state.importFileName?'<strong>'+esc(state.importFileName)+'</strong> · '+state.importRows.length+' válidas · '+state.importErrors.length+' observaciones':"Selecciona un CSV para validar antes de importar.")+(state.importErrors.length?'<ul>'+state.importErrors.slice(0,8).map(x=>'<li>Fila '+x.row+': '+esc(x.reason)+'</li>').join("")+'</ul>':"")+(state.importSummary?'<p>Resultado: '+state.importSummary.created_students+' estudiantes nuevos, '+state.importSummary.existing_students+' fichas existentes, '+state.importSummary.created_enrollments+' matrículas creadas, '+state.importSummary.skipped_rows+' filas omitidas.</p>':"")+'</div></section>':'';
+  const importPanel=canEnroll()?'<section style="border:1px solid #e4eaf0;border-radius:9px;padding:12px;margin:14px 0"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><strong>Importar estudiantes desde CSV</strong><button type="button" data-template style="border:1px solid #dce5ec;background:#fff;border-radius:7px;padding:7px 10px">Descargar plantilla</button></div><p style="font-size:11px;color:#68798a">Crea estudiantes y vinculación académicas activas. Los códigos existentes se reutilizan sin duplicar matrículas. Máximo 500 filas. No incluye documentos de identidad.</p><form id="ania-student-import" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:9px"><label class="ania-field">Año lectivo<select name="academic_year_id" required><option value="">Selecciona año</option>'+state.years.map(y=>'<option value="'+esc(y.id)+'">'+esc(y.name)+'</option>').join("")+'</select></label><label class="ania-field">Grupo destino<select name="academic_group_id" required><option value="">Selecciona grupo</option>'+state.groups.map(g=>'<option value="'+esc(g.id)+'" data-year="'+esc(g.academic_year_id)+'">'+esc(g.name)+'</option>').join("")+'</select></label><label class="ania-field" style="grid-column:1/-1">Archivo CSV<input name="file" type="file" accept=".csv,text/csv" required></label><button type="submit" style="grid-column:1/-1;border:0;border-radius:8px;background:#153a5b;color:#fff;padding:10px;font-weight:700" '+(state.importRows.length?"":"disabled")+'>Importar '+state.importRows.length+' filas válidas</button></form><div id="ania-import-preview" style="font-size:11px;color:#53697b;margin-top:8px">'+(state.importFileName?'<strong>'+esc(state.importFileName)+'</strong> · '+state.importRows.length+' válidas · '+state.importErrors.length+' observaciones':"Selecciona un CSV para validar antes de importar.")+(state.importErrors.length?'<ul>'+state.importErrors.slice(0,8).map(x=>'<li>Fila '+x.row+': '+esc(x.reason)+'</li>').join("")+'</ul>':"")+(state.importSummary?'<p>Resultado: '+state.importSummary.created_students+' estudiantes nuevos, '+state.importSummary.existing_students+' fichas existentes, '+state.importSummary.created_enrollments+' vinculaciones creadas, '+state.importSummary.skipped_rows+' filas omitidas.</p>':"")+'</div></section>':'';
 
   host.innerHTML=`
    <div class="sectionhead" style="margin-top:25px"><h3>Estudiantes y matrícula</h3><span>Registros institucionales</span></div>
@@ -43,7 +43,7 @@
     ${picker()}
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin:18px 0">
      <button type="button" data-tab="students" class="ania-tab">Directorio</button>
-     <button type="button" data-tab="enrollments" class="ania-tab">Matrículas</button>
+     <button type="button" data-tab="enrollments" class="ania-tab">Vinculaciones académicas</button>
     </div>
     <div id="ania-student-feedback"></div>
     ${state.tab==="students"?`
@@ -61,16 +61,16 @@
      ${importPanel}<div style="display:flex;justify-content:space-between;margin:18px 0 8px"><strong>Estudiantes registrados</strong><span style="font-size:11px;color:#68798a">${filtered.length} de ${state.students.length}</span></div>
      <div style="display:grid;gap:8px">${filtered.length?filtered.map(s=>'<article style="display:flex;justify-content:space-between;gap:12px;border:1px solid #e4eaf0;border-radius:9px;padding:11px 13px"><div><strong>'+esc(s.last_names)+', '+esc(s.first_names)+'</strong><div style="font-size:11px;color:#68798a">'+(s.student_code?'Código '+esc(s.student_code)+' · ':'')+esc(s.student_status)+'</div></div><span class="status">'+(s.student_status==="active"?"Activo":"Inactivo")+'</span></article>').join(""):'<p style="color:#68798a;font-size:13px">No hay estudiantes disponibles para esta institución o tus grupos asignados.</p>'}</div>
     `: `
-     <h3 style="margin:4px 0 12px">Matrículas por año y grupo</h3>
+     <h3 style="margin:4px 0 12px">Vinculaciones académicas por año y grupo</h3>
      ${canEnroll()?`
       <form id="ania-enrollment-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:15px 0">
        <label class="ania-field">Estudiante<select name="student_id" required><option value="">Selecciona estudiante</option>${state.students.map(s=>'<option value="'+s.id+'">'+esc(s.last_names+', '+s.first_names)+'</option>').join("")}</select></label>
        <label class="ania-field">Año lectivo<select name="academic_year_id" required><option value="">Selecciona año</option>${state.years.map(y=>'<option value="'+y.id+'">'+esc(y.name)+(y.is_current?" · Actual":"")+'</option>').join("")}</select></label>
        <label class="ania-field">Grupo<select name="academic_group_id" required><option value="">Selecciona grupo</option>${state.groups.map(g=>'<option value="'+g.id+'" data-year="'+g.academic_year_id+'">'+esc(g.name)+'</option>').join("")}</select></label>
-       <label class="ania-field">Fecha de matrícula<input name="enrolled_on" type="date" value="${new Date().toISOString().slice(0,10)}" required></label>
-       <button type="submit" style="border:0;border-radius:8px;background:#153a5b;color:#fff;padding:10px 14px;font-weight:700">Guardar matrícula</button>
+       <label class="ania-field">Fecha de vinculación<input name="enrolled_on" type="date" value="${new Date().toISOString().slice(0,10)}" required></label>
+       <button type="submit" style="border:0;border-radius:8px;background:#153a5b;color:#fff;padding:10px 14px;font-weight:700">Guardar vinculación</button>
       </form>`:''}
-     <div style="display:grid;gap:8px">${state.enrollments.length?state.enrollments.map(e=>'<article style="border:1px solid #e4eaf0;border-radius:9px;padding:11px 13px"><div style="display:flex;justify-content:space-between;gap:10px"><strong>'+esc(studentName(e.student_id))+'</strong><span class="status">'+esc(e.enrollment_status)+'</span></div><div style="font-size:11px;color:#68798a">'+esc(yearName(e.academic_year_id))+' · '+esc(groupName(e.academic_group_id))+' · '+esc(e.enrolled_on)+'</div>'+(canEnroll()&&e.enrollment_status==="active"?'<button type="button" data-withdraw="'+e.id+'" style="margin-top:8px;border:1px solid #e4eaf0;background:#fff;border-radius:7px;padding:6px 9px;cursor:pointer;font-size:11px">Retirar matrícula</button>':'')+'</article>').join(""):'<p style="color:#68798a;font-size:13px">No hay matrículas registradas.</p>'}</div>
+     <div style="display:grid;gap:8px">${state.enrollments.length?state.enrollments.map(e=>'<article style="border:1px solid #e4eaf0;border-radius:9px;padding:11px 13px"><div style="display:flex;justify-content:space-between;gap:10px"><strong>'+esc(studentName(e.student_id))+'</strong><span class="status">'+esc(e.enrollment_status)+'</span></div><div style="font-size:11px;color:#68798a">'+esc(yearName(e.academic_year_id))+' · '+esc(groupName(e.academic_group_id))+' · '+esc(e.enrolled_on)+'</div>'+(canEnroll()&&e.enrollment_status==="active"?'<button type="button" data-withdraw="'+e.id+'" style="margin-top:8px;border:1px solid #e4eaf0;background:#fff;border-radius:7px;padding:6px 9px;cursor:pointer;font-size:11px">Finalizar vinculación</button>':'')+'</article>').join(""):'<p style="color:#68798a;font-size:13px">No hay vinculaciones académicas registradas.</p>'}</div>
     `}
    </section>
    <p class="notice">Los documentos de identidad y fechas de nacimiento se almacenan por separado en una tabla de acceso restringido. El directorio docente solo recibe nombres de estudiantes de grupos asignados. No se cargan datos de demostración.</p>`;
@@ -120,7 +120,7 @@
  }
  function updateImportPreview(){
   const preview=host.querySelector("#ania-import-preview"),button=host.querySelector("#ania-student-import button[type=submit]");
-  if(preview)preview.innerHTML=(state.importFileName?"<strong>"+esc(state.importFileName)+"</strong> · "+state.importRows.length+" filas válidas · "+state.importErrors.length+" observaciones":"Selecciona un CSV.")+(state.importErrors.length?"<ul>"+state.importErrors.slice(0,8).map(x=>"<li>Fila "+x.row+": "+esc(x.reason)+"</li>").join("")+"</ul>":"")+(state.importSummary?"<p>Resultado: "+state.importSummary.created_students+" estudiantes nuevos, "+state.importSummary.existing_students+" fichas existentes, "+state.importSummary.created_enrollments+" matrículas creadas, "+state.importSummary.skipped_rows+" filas omitidas.</p>":"");
+  if(preview)preview.innerHTML=(state.importFileName?"<strong>"+esc(state.importFileName)+"</strong> · "+state.importRows.length+" filas válidas · "+state.importErrors.length+" observaciones":"Selecciona un CSV.")+(state.importErrors.length?"<ul>"+state.importErrors.slice(0,8).map(x=>"<li>Fila "+x.row+": "+esc(x.reason)+"</li>").join("")+"</ul>":"")+(state.importSummary?"<p>Resultado: "+state.importSummary.created_students+" estudiantes nuevos, "+state.importSummary.existing_students+" fichas existentes, "+state.importSummary.created_enrollments+" vinculaciones creadas, "+state.importSummary.skipped_rows+" filas omitidas.</p>":"");
   if(button){button.disabled=!state.importRows.length;button.textContent="Importar "+state.importRows.length+" filas válidas";}
  }
  async function parseImportFile(e){
@@ -165,8 +165,8 @@
    const {error}=await window.ANIA_SUPABASE.from("ania_enrollments").insert(payload);
    if(error)throw error;
    await load();state.tab="enrollments";render();
-   host.querySelector("#ania-student-feedback").innerHTML=note("Matrícula registrada correctamente.");
-  }catch(err){host.querySelector("#ania-student-feedback").innerHTML=note(err.message||"No fue posible guardar la matrícula.",true);}
+   host.querySelector("#ania-student-feedback").innerHTML=note("Vinculación académica registrada correctamente.");
+  }catch(err){host.querySelector("#ania-student-feedback").innerHTML=note(err.message||"No fue posible guardar la vinculación académica.",true);}
   finally{state.busy=false;if(btn.isConnected)btn.disabled=false;}
  }
  async function withdraw(id){
@@ -174,8 +174,8 @@
   try{
    const {error}=await window.ANIA_SUPABASE.from("ania_enrollments").update({enrollment_status:"withdrawn",ended_on:new Date().toISOString().slice(0,10)}).eq("id",id);
    if(error)throw error;await load();render();
-   host.querySelector("#ania-student-feedback").innerHTML=note("Matrícula retirada.");
-  }catch(err){host.querySelector("#ania-student-feedback").innerHTML=note(err.message||"No fue posible retirar la matrícula.",true);}
+   host.querySelector("#ania-student-feedback").innerHTML=note("Vinculación académica finalizada.");
+  }catch(err){host.querySelector("#ania-student-feedback").innerHTML=note(err.message||"No fue posible finalizar la vinculación académica.",true);}
   finally{state.busy=false;}
  }
  async function draw(){
