@@ -4,6 +4,7 @@
  const host=document.getElementById("ania-workspace");if(!host)return;
  const state={institutionId:null,myMembershipId:null,plans:[],enrollments:[],students:[],groups:[],subjects:[],assignments:[],busy:false};
  const db=()=>window.ANIA_SUPABASE,auth=()=>window.ANIA_AUTH_CONTEXT,snap=()=>window.ANIA_CORE?.context.getSnapshot();
+ const roles=()=>auth()?.roles||[];
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const labels={draft:"Borrador",active:"Activo",monitoring:"En seguimiento",completed:"Completado",closed:"Cerrado"};
  const note=(s,bad=false)=>{const n=host.querySelector("#ania-improve-message");if(n)n.innerHTML='<p role="status" style="font-size:12px;color:'+(bad?"#a33b35":"#24745b")+'">'+esc(s)+'</p>';};
