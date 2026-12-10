@@ -1,0 +1,55 @@
+# ANIA — Contrato de integración con Supabase
+
+## Propósito
+Reutilizar con prudencia la instancia Supabase existente sin duplicar entidades ni alterar la aplicación heredada. Este documento es una guía de integración, no una autorización para modificar producción.
+
+## Estado de conexión
+- Proyecto identificado previamente: `pmigzkhhqxzhspqmkbvf`.
+- La URL y la clave pública de cliente deben copiarse desde la configuración oficial del proyecto; no se inventan ni se guardan secretos en Git.
+- `ania/config.js` contiene únicamente espacios para `SUPABASE_URL` y `SUPABASE_ANON_KEY`.
+- Está prohibido colocar `service_role), claves secretas o contraseñas en el navegador o en el repositorio.
+- La autenticación base usa Supabase Auth. No se ha habilitado registro público ni asignación automática de roles.
+
+## Entidades heredadas que deben verificarse antes de reutilizar
+| Entidad | Uso observado previamente | Regla para ANIA |
+|---|---|---|
+| `profiles` | Perfil asociado al usuario autenticado | Verificar columnas, relaciones, estados y políticas antes de leer/escribir |
+| `colegios` | Instituciones | No permitir que el cliente elija o cambie libremente su institución |
+| `courses` | Cursos/grupos | Confirmar relación institucional y semántica de cada columna |
+| `roster` | Vinculación de estudiantes | Proteger datos de menores y limitar consultas por institución/rol |
+| `suscripciones` | Estado de suscripción | Consultar solo mediante política o función autorizada |
+| `mensajes`, `permisos` | Comunicación y permisos | No asumir que el nombre de tabla representa autorización suficiente |
+
+La lista anterior no sustituye la inspección del esquema actual. No se han confirmado aquí todas las columnas, llaves foráneas, índices, triggers ni políticas.
+
+## Reglas obligatorias
+1. Identidad: usar el usuario de la sesión validada por Supabase Auth; nunca confiar en un UID enviado libremente por el navegador.
+2. Autorización: RLS y funciones servidor deben verificar rol, institución, estado de aprobación y alcance de cada operación.
+3. Aislamiento: toda consulta institucional debe demostrar que el usuario pertenece a la institución solicitada.
+4. Mínimo privilegio: denegar por defecto; conceder solo operaciones expresamente necesarias.
+5. Registro: no habilitar `signUp` público hasta definir invitaciones, aprobación, recuperación y aprovisionamiento de perfiles.
+6. Auditoría: las operaciones sensibles deben tener trazabilidad servidor, actor y marca temporal.
+7. Offline: no encolar escrituras oficiales hasta disponer de allowlist por tabla/operación, claves de idempotencia verificadas en servidor, resolución de conflictos y pruebas de revocación.
+8. Menores: no exponer datos personales, académicos o de contacto a terceros ni a servicios de IA sin controles y fundamento aplicable.
+9. Compatibilidad: ANIA debe coexistir en `/ania`; no renombrar ni sobrescribir tablas o funciones usadas por la aplicación heredada.
+10. Migraciones: primero entorno de pruebas, respaldo, revisión SQL y pruebas RLS; después aprobación explícita para producción.
+
+## Flujo de autenticación implementado
+1. El usuario escribe correo y contraseña.
+2. Supabase Auth valida las credenciales mediante `signInWithPassword`.
+3. El cliente mantiene la sesión mediante el mecanismo oficial de Supabase.
+4. La interfaz indica que la identidad está autenticada, pero no concede acceso a módulos.
+5. La siguiente fase debe consultar el perfil y las relaciones institucionales con políticas RLS verificadas. Si el perfil no existe, está pendiente o no pertenece a una institución autorizada, no se habilita el espacio institucional.
+
+## Pruebas necesarias antes de producción
+- Usuario sin perfil.
+- Docente pendiente y docente aprobado.
+- Directivo de institución A intentando consultar institución B.
+- Estudiante intentando consultar el registro de otro estudiante.
+- Sesión expirada, cierre de sesión y recuperación de contraseña.
+- Cuenta deshabilitada o sin suscripción cuando corresponda.
+- Acceso directo a tablas y RPC desde cliente con cada rol.
+- Pruebas automatizadas de regresión sobre la aplicación heredada.
+
+## Próximo hito
+Inspeccionar de forma dirigida el esquema de `profiles`, `colegios`, `courses` y `roster`, junto con sus RLS y relaciones, para definir una capa de perfil institucional de solo lectura. No realizar escrituras ni migraciones hasta cerrar esa verificación.
