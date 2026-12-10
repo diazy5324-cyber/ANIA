@@ -29,6 +29,7 @@ ANIA es una plataforma educativa institucional nueva, con identidad, infraestruc
 - `asistencia.js`: registro de asistencia por sesión y matrícula activa.
 - `evaluaciones.js`: evaluaciones, publicación, calificaciones y retroalimentación con validación de puntaje en PostgreSQL.
 - `informes.js`: indicadores agregados de matrícula, clases, asistencia y resultados según el alcance autorizado.
+- `banco-preguntas.js`: bancos por asignación, preguntas de selección única/múltiple, verdadero-falso y respuesta corta; claves separadas y creación transaccional.
 - `offline.js` y `sw.js`: shell instalable, almacenamiento local cifrado AES-GCM, contexto institucional local con vigencia máxima de 12 horas y cola de asistencia que se revalida mediante RLS al sincronizar.
 - `MODULARIDAD_Y_CONTRATOS.md`: límites, contratos y organización modular.
 - `INFRAESTRUCTURA_Y_ENTORNOS.md`: entornos e infraestructura vigente.
