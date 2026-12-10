@@ -46,6 +46,7 @@ function say(text, bad = false) {
   message.textContent = text;
   message.style.color = bad ? "#a33b35" : "#53697b";
 }
+let authGeneration = 0;
 function setSession(session) {
   const signedIn = Boolean(session?.user);
   state.textContent = signedIn ? "Sesión autenticada" : "Sin sesión";
@@ -76,7 +77,8 @@ if (!configured) {
   window.ANIA_SUPABASE = supabase;
   const { data: initial, error: sessionError } = await supabase.auth.getSession();
   if (sessionError) say("No fue posible consultar la sesión. Intenta nuevamente.", true);
-  async function refreshAuthorization(user) {
+  async function refreshAuthorization(user, generation = ++authGeneration) {
+    if (generation !== authGeneration) return;
     if (!user) {
       window.ANIA_CORE?.context.clear();
       window.ANIA_AUTH_CONTEXT = { user: null, roles: [], globalRoles: [], memberships: [], ready: true, error: null };
@@ -95,6 +97,7 @@ if (!configured) {
       .select("id,institution_id,membership_status,ania_institutions(id,display_name,legal_name),ania_role_assignments(role_key,active)")
       .eq("user_id", user.id)
       .eq("membership_status", "active");
+    if (generation !== authGeneration) return;
     const networkFailure = e => Boolean(e && (e.name === "TypeError" || e.status >= 500 || /failed to fetch|network|load failed|connection/i.test(String(e.message || ""))));
     if ((!navigator.onLine || networkFailure(error) || networkFailure(platformAdminError)) && (error || platformAdminError)) {
       const cached = await window.ANIA_OFFLINE?.authGet(user.id);
@@ -115,6 +118,7 @@ if (!configured) {
       const institutions = platformAdmin
         ? ((await supabase.from("ania_institutions").select("id,display_name,legal_name").order("display_name")).data || [])
         : memberships.map(m => m.ania_institutions).filter(Boolean);
+      if (generation !== authGeneration) return;
       const globalRoles = [...new Set([
         ...memberships.flatMap(m => (m.ania_role_assignments || []).filter(r => r.active).map(r => r.role_key)),
         ...(platformAdmin ? ["platform_admin"] : [])
@@ -122,8 +126,9 @@ if (!configured) {
       window.ANIA_CORE?.context.initialize({ user, memberships, institutions, isPlatformAdmin: Boolean(platformAdmin) });
       const active = window.ANIA_CORE?.context.getSnapshot();
       window.ANIA_AUTH_CONTEXT = { user, roles: active?.activeRoles || [], globalRoles, memberships, ready: true, error: null, offline: false };
+      if (generation !== authGeneration) return;
       try { await window.ANIA_OFFLINE?.authPut(user.id, { memberships, institutions, isPlatformAdmin: Boolean(platformAdmin), globalRoles, activeInstitutionId: active?.activeInstitutionId || null }); } catch (cacheError) { console.warn("ANIA: no se pudo guardar el contexto offline", cacheError); }
-      if (navigator.onLine) { try { await window.ANIA_OFFLINE?.flushLessonPlans(supabase, user.id); await window.ANIA_OFFLINE?.flushAttendance(supabase, user.id); await window.ANIA_OFFLINE?.flushActivitySubmissions(supabase, user.id); } catch (syncError) { console.warn("ANIA: sincronización pendiente", syncError); } }
+      if (navigator.onLine && generation === authGeneration) { try { await window.ANIA_OFFLINE?.flushLessonPlans(supabase, user.id); if (generation !== authGeneration) return; await window.ANIA_OFFLINE?.flushAttendance(supabase, user.id); if (generation !== authGeneration) return; await window.ANIA_OFFLINE?.flushActivitySubmissions(supabase, user.id); } catch (syncError) { console.warn("ANIA: sincronización pendiente", syncError); } }
     }
     window.dispatchEvent(new CustomEvent("ania:authorization", { detail: window.ANIA_AUTH_CONTEXT }));
   }
@@ -157,13 +162,15 @@ if (!configured) {
     }
   }
   setSession(initial?.session || null);
-  await refreshAuthorization(initial?.session?.user || null);
+  const initialGeneration = ++authGeneration;
+  await refreshAuthorization(initial?.session?.user || null, initialGeneration);
   await acceptPendingInvitation(initial?.session || null);
   supabase.auth.onAuthStateChange((_event, session) => {
     setSession(session);
+    const generation = ++authGeneration;
     queueMicrotask(async () => {
-      await refreshAuthorization(session?.user || null);
-      await acceptPendingInvitation(session || null);
+      await refreshAuthorization(session?.user || null, generation);
+      if (generation === authGeneration) await acceptPendingInvitation(session || null);
     });
   });
   window.addEventListener("online", () => {
