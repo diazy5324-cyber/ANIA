@@ -21,6 +21,7 @@
   if(!db||!ctx?.user||!snap?.activeInstitutionId)throw new Error("Inicia sesión y selecciona una institución.");
   state.institutionId=snap.activeInstitutionId;
   const iid=state.institutionId;
+  if(!navigator.onLine){const cached=await window.ANIA_OFFLINE?.cacheGet(ctx.user.id,"guardian-space:"+iid);if(!cached)throw new Error("No hay información familiar guardada en este dispositivo. Conéctate para cargarla primero.");for(const key of ["links","students","enrollments","groups","years","results","guardians"])state[key]=cached[key]||[];return;}
   const [links,students,enrollments,groups,years]=await Promise.all([
    db.from("ania_guardian_student_links").select("id,guardian_membership_id,student_id,relationship,link_status,created_at").eq("institution_id",iid).order("created_at",{ascending:false}),
    db.from("ania_students").select("id,institution_id,first_names,last_names,student_code,student_status").eq("institution_id",iid).order("last_names"),
@@ -46,6 +47,7 @@
     state.guardians=gs.map(x=>({id:x.id,name:p.data.find(z=>z.user_id===x.user_id)?.full_name||"Acudiente"}));
    }
   }
+  try{await window.ANIA_OFFLINE?.cachePut(ctx.user.id,"guardian-space:"+iid,{links:state.links,students:state.students,enrollments:state.enrollments,groups:state.groups,years:state.years,results:state.results,guardians:state.guardians});}catch(cacheError){console.warn("ANIA: no se pudo guardar la información familiar offline",cacheError);}
  }
  const childName=id=>{const s=state.students.find(x=>x.id===id);return s?s.last_names+", "+s.first_names:"Estudiante";};
  const guardianName=id=>state.guardians.find(x=>x.id===id)?.name||"Acudiente";
