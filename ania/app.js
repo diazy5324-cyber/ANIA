@@ -51,13 +51,14 @@
     workspace.innerHTML = '<div class="sectionhead" style="margin-top:25px"><h3>'+esc(v.intro)+'</h3><span>'+esc(roleNames[activeRole])+'</span></div>'+
       '<div class="panel" style="padding:20px 22px;margin-bottom:16px;background:linear-gradient(110deg,#fff,#f5fafb)"><div class="eyebrow">'+esc(v.eyebrow)+'</div><p style="margin:7px 0 0;color:#53697b;font-size:13px">'+esc(roleCopy[activeRole])+'</p></div>'+
       '<div class="modules">'+items.map((it,i)=>'<article class="module"><div class="moduleicon">'+["▤","◈","♙","✧"][i%4]+'</div><div><h4>'+esc(it[0])+'</h4><p>'+esc(it[1])+'</p><span class="status">Módulo por implementar</span></div></article>').join("")+'</div>'+
-      '<div class="notice" style="margin-top:18px"><strong>Estado de esta vista:</strong> estructura de navegación y alcance funcional. No hay datos reales, autenticación ni permisos conectados en este entorno.</div>';
+      '<div class="notice" style="margin-top:18px"><strong>Estado de esta vista:</strong> estructura de navegación y alcance funcional. No se cargan datos académicos reales ni se conceden permisos desde esta vista.</div>';
   }
   document.querySelectorAll(".navitem").forEach(btn=>{
     btn.addEventListener("click",()=>{
       document.querySelectorAll(".navitem").forEach(x=>x.classList.toggle("active",x===btn));
       activeView=btn.dataset.view || "inicio";
       render();
+      window.dispatchEvent(new CustomEvent("ania:view",{detail:{view:activeView}}));
     });
   });
   // El panel estático de tarjetas se conserva como referencia visual; la navegación usa el workspace dinámico.
