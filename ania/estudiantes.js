@@ -94,7 +94,7 @@
  }
  function downloadStudentsCsv(){
   const rows=state.students.filter(s=>(s.first_names+" "+s.last_names+" "+(s.student_code||"")).toLowerCase().includes(state.search.toLowerCase()));
-  const quote=v=>{let value=String(v??"");if(/^[\\s\\u0000-\\u001f]*[=+\\-@]/.test(value))value="\'"+value;return '"' + value.replace(/"/g,'""') + '"';};
+  const quote=v=>{let value=String(v??"");if(/^[\s\u0000-\u001f]*[=+\-@]/.test(value))value="\'"+value;return '"' + value.replace(/"/g,'""') + '"';};
   const csv=["student_code,first_names,last_names,student_status",...rows.map(s=>[s.student_code,s.first_names,s.last_names,s.student_status].map(quote).join(","))].join("\r\n");
   const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="estudiantes_ania.csv";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
  }
