@@ -6,7 +6,7 @@
     { id:"identity", title:"Identidad y sesión", version:"0.1.0", entrypoint:"auth.js", maturity:"foundation", dataSource:"Supabase Auth" },
     { id:"institution-admin", title:"Administración institucional", version:"0.1.0", entrypoint:"configuracion.js", maturity:"connected-crud", dataSource:"Supabase" },
     { id:"academic-structure", title:"Estructura académica", version:"0.1.0", entrypoint:"estructura-academica.js", maturity:"connected-crud", dataSource:"Supabase + RLS" },
-    { id:"teacher-assignments", title:"Docentes y asignaciones", version:"0.1.0", entrypoint:"docentes-asignaciones.js", maturity:"prototype", dataSource:"Memoria del navegador" },
+    { id:"teacher-assignments", title:"Docentes y asignaciones", version:"0.1.0", entrypoint:"docentes-asignaciones.js", maturity:"connected-crud", dataSource:"Supabase + RLS" },
     { id:"academic-management", title:"Gestión académica", version:"0.1.0", entrypoint:"gestion-academica.js", maturity:"prototype", dataSource:"Memoria del navegador" }
   ];
   for (const definition of definitions) {
