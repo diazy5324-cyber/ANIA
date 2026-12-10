@@ -1,0 +1,12 @@
+{
+ "name":"ANIA · Gestión educativa",
+ "short_name":"ANIA",
+ "description":"Plataforma integral de gestión educativa.",
+ "lang":"es-CO",
+ "start_url":"./",
+ "scope":"./",
+ "display":"standalone",
+ "background_color":"#f4f7fa",
+ "theme_color":"#102b46",
+ "icons":[{"src":"./ania-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
