@@ -1,6 +1,9 @@
 const CACHE="ania-shell-v1";
 const ASSETS=["./","./index.html","./app.js","./offline.js","./config.js","./auth.js","./core/context.js","./core/module-manifest.js","./access-control.js","./instituciones.js","./configuracion.js","./estructura-academica.js","./docentes-asignaciones.js","./estudiantes.js","./acudientes.js","./usuarios.js","./gestion-academica.js","./planeacion-clases.js","./asistencia.js","./evaluaciones.js","./informes.js","./manifest.webmanifest","./ania-icon.svg"];
-self.addEventListener("install",event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS.map(path=>new Request(path,{cache:"reload"})))).then(()=>self.skipWaiting()));});
+self.addEventListener("install",event=>{event.waitUntil(Promise.all([
+ caches.open(CACHE).then(cache=>cache.addAll(ASSETS.map(path=>new Request(path,{cache:"reload"})))),
+ caches.open("ania-cdn-v1").then(async cache=>{const request=new Request("https://esm.sh/@supabase/supabase-js@2.57.0",{mode:"cors"});try{const response=await fetch(request);if(response.ok)await cache.put(request,response);}catch(_) {}})
+]).then(()=>self.skipWaiting()));});
 self.addEventListener("activate",event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith("ania-")&&key!==CACHE&&key!=="ania-cdn-v1").map(key=>caches.delete(key)))).then(()=>self.clients.claim()));});
 self.addEventListener("fetch",event=>{
  const req=event.request;if(req.method!=="GET")return;
