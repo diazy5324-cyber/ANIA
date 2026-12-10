@@ -209,3 +209,7 @@ Por tanto, no existe una cuenta real con la que iniciar sesión, una institució
 - La construcción es una herramienta de autoría pedagógica basada en estructura editable; no se presenta como generador con IA. La integración de IA queda pendiente de proveedor y credenciales configurados de forma segura.
 - La migración está versionada en `ania/supabase/migrations/20261210141000_academic_learning_guides_builder.sql`.
 - No se generaron datos ficticios. Las pruebas de creación/publicación entre docente y estudiante siguen pendientes porque el proyecto no tiene cuentas ni institución real.
+
+
+- Ajuste de autorización adicional: coordinación y administración institucional pueden publicar o archivar guías creadas por docentes sin cambiar la autoría original; el trigger impide modificar el autor y el alcance académico.
+- Corrección aplicada en Supabase y versionada en `20261210141500_learning_guides_admin_update_policy.sql`.
