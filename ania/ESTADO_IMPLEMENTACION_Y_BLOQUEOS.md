@@ -281,3 +281,6 @@ Por tanto, no existe una cuenta real con la que iniciar sesión, una institució
 - El módulo permite filtrar comunicados leídos/sin leer, muestra prioridad y fechas, y registra lectura individual.
 - Integrado en navegación, mapa de vistas, control de roles, manifiesto y caché PWA `ania-shell-v57`.
 - Pendiente: CI y despliegue de preview; prueba funcional con usuarios reales y verificación del comportamiento de lectura bajo cada rol.
+
+
+- Validación de integración del Centro de novedades: el botón de navegación, el script, la vista conectada, el control de roles, el manifiesto y la caché PWA están presentes en la rama. La prueba de interfaz con sesión real y los permisos por rol siguen pendientes.
