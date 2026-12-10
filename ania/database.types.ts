@@ -146,6 +146,89 @@ export type Database = {
           },
         ]
       }
+      ania_area_plan_units: {
+        Row: {
+          academic_year_id: string
+          assessment_evidence: string
+          created_at: string
+          created_by: string | null
+          ends_on: string | null
+          estimated_hours: number
+          grading_period_id: string
+          id: string
+          institution_id: string
+          key_contents: string
+          learning_activities: string
+          learning_objectives: string
+          plan_id: string
+          sequence_no: number
+          starts_on: string | null
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          academic_year_id: string
+          assessment_evidence?: string
+          created_at?: string
+          created_by?: string | null
+          ends_on?: string | null
+          estimated_hours?: number
+          grading_period_id: string
+          id?: string
+          institution_id: string
+          key_contents?: string
+          learning_activities?: string
+          learning_objectives?: string
+          plan_id: string
+          sequence_no: number
+          starts_on?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          academic_year_id?: string
+          assessment_evidence?: string
+          created_at?: string
+          created_by?: string | null
+          ends_on?: string | null
+          estimated_hours?: number
+          grading_period_id?: string
+          id?: string
+          institution_id?: string
+          key_contents?: string
+          learning_activities?: string
+          learning_objectives?: string
+          plan_id?: string
+          sequence_no?: number
+          starts_on?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ania_area_plan_units_institution_id_fkey"
+            columns: ["institution_id"]
+            isOneToOne: false
+            referencedRelation: "ania_institutions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ania_area_plan_units_period_fk"
+            columns: ["grading_period_id", "academic_year_id"]
+            isOneToOne: false
+            referencedRelation: "ania_grading_periods"
+            referencedColumns: ["id", "academic_year_id"]
+          },
+          {
+            foreignKeyName: "ania_area_plan_units_plan_fk"
+            columns: ["plan_id", "institution_id", "academic_year_id"]
+            isOneToOne: false
+            referencedRelation: "ania_area_plans"
+            referencedColumns: ["id", "institution_id", "academic_year_id"]
+          },
+        ]
+      }
       ania_area_plans: {
         Row: {
           academic_group_id: string
