@@ -63,3 +63,8 @@ La base de datos exclusiva de ANIA y los dominios institucionales, académicos, 
 ## Revisión de hojas de respuesta
 
 El módulo `revision-hojas.js` permite a docentes y responsables autorizados cargar fotografías o PDF de hojas de respuesta de simulacros, asociarlas opcionalmente a una matrícula y registrar una revisión manual. Los archivos viven en el bucket privado `ania-answer-sheets` (20 MiB máximo; JPG, PNG, WEBP y PDF), con RLS tanto en metadatos como en Storage. No hay OCR, lectura automática de marcas ni transferencia automática de puntajes al boletín; la puntuación manual queda como dato de revisión hasta una integración académica posterior con controles propios.
+
+
+## Reconocimientos y menciones
+
+`reconocimientos.js` administra menciones honoríficas internas por matrícula: cuadro de honor, excelencia, participación, logros, progreso y liderazgo. Los registros se crean como borrador, la emisión queda auditada y la revocación exige permiso de gestión. Los reconocimientos emitidos se imprimen con la identidad de la institución. No sustituyen títulos, diplomas de grado ni certificados oficiales y no requieren ni simulan firmas o sellos oficiales.
