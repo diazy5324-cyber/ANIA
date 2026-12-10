@@ -183,3 +183,15 @@ Por tanto, no existe una cuenta real con la que iniciar sesión, una institució
 - Se registró en el historial remoto la reconciliación de la composición de preguntas y la integridad de calificación por rúbricas. Las migraciones ya están también versionadas en la rama `ania-foundation`.
 - El control de navegación de Rúbricas y competencias permite ahora la consulta a administradores de plataforma e institucionales; las acciones de creación y calificación continúan limitadas por permisos de asignación y políticas RLS.
 - No se crearon usuarios, instituciones, estudiantes ni notas de prueba. La prueba E2E con identidades reales sigue pendiente.
+
+
+## Tutorías y acompañamiento académico — 10 de diciembre de 2026
+
+- Se construyó `tutorias.js` como flujo conectado a Supabase para programar tutorías presenciales o virtuales, asociadas obligatoriamente a una asignación docente activa y a una vinculación académica activa del estudiante.
+- El registro incluye tema, objetivo pedagógico, horario, modalidad, lugar o enlace HTTPS, notas del acompañamiento, resultado y estado (programada, realizada o cancelada).
+- El docente solo puede programar sobre sus asignaciones; coordinación y administración institucional pueden gestionar la agenda institucional. Estudiantes vinculados y acudientes con vínculo verificado tienen lectura limitada a sus propios registros autorizados.
+- PostgreSQL valida la correspondencia institución/asignación/grupo/asignatura/año/estudiante, la vigencia de la asignación y vinculación, la secuencia horaria y el uso de HTTPS para sesiones virtuales. La identidad académica de una tutoría no puede alterarse después de creada.
+- La tabla `ania_tutoring_sessions` tiene RLS, permisos granulares y políticas de lectura/inserción/actualización; no se concede eliminación directa.
+- Integración completada en navegación, manifiesto, control de roles, carga de scripts y service worker `ania-shell-v50`.
+- Migración registrada en Supabase y versionada en GitHub como `20261210135207_academic_tutoring_sessions_module.sql`.
+- No se insertaron tutorías de demostración. La validación funcional entre docente, coordinación, estudiante y acudiente requiere cuentas reales y vinculaciones institucionales; el proyecto sigue sin usuarios ni institución creados.
