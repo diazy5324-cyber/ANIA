@@ -15,7 +15,7 @@
    db().from("ania_academic_years").select("id,name,is_current").eq("institution_id",iid).order("starts_on",{ascending:false}),
    db().from("ania_subjects").select("id,name").eq("institution_id",iid).order("name"),
    db().from("ania_teacher_assignments").select("id,academic_group_id,subject_id,teacher_membership_id").eq("institution_id",iid).eq("assignment_status","active"),
-   db().from("ania_enrollments").select("id,academic_group_id,academic_year_id,enrollment_status").eq("institution_id",iid).eq("enrollment_status","active"),
+   db().from("ania_enrollments").select("id,student_id,academic_group_id,academic_year_id,enrollment_status").eq("institution_id",iid).eq("enrollment_status","active"),
    db().from("ania_lesson_plans").select("id,academic_group_id,academic_year_id,subject_id,assignment_id,lesson_status").eq("institution_id",iid),
    db().from("ania_attendance_records").select("id,academic_group_id,academic_year_id,subject_id,assignment_id,attendance_status").eq("institution_id",iid),
    db().from("ania_assessments").select("id,academic_group_id,academic_year_id,subject_id,assignment_id,max_score,weight,assessment_status").eq("institution_id",iid),
