@@ -127,7 +127,8 @@
     root.children.forEach((obj,i)=>{
      if(obj.userData.labParticle){obj.position.y=obj.userData.baseY+Math.sin(simTime*(1+simB*.08)+i)*(.008+Math.min(1,Math.abs(simA)/100)*.035);}
      if(l.theme==="matematicas"&&obj.userData.mathPoint){const x=obj.userData.mathX;obj.position.y=.42+(simA*.105)*x+(simB*.105);}
-     if(l.theme==="biologia"&&obj.userData.cellOrganelle){const vigor=.75+Math.max(0,Math.min(1,simA/100))*Math.max(0,Math.min(1,simB/100))*.5;obj.scale.setScalar(vigor*(1+Math.sin(simTime*1.5+i)*.05));}\n     if(l.theme==="microscopia"&&obj.userData.cellOrganelle){const s=1+Math.sin(simTime*1.5+i)*.09;obj.scale.setScalar(s);}
+     if(l.theme==="biologia"&&obj.userData.cellOrganelle){const vigor=.75+Math.max(0,Math.min(1,simA/100))*Math.max(0,Math.min(1,simB/100))*.5;obj.scale.setScalar(vigor*(1+Math.sin(simTime*1.5+i)*.05));}
+     if(l.theme==="microscopia"&&obj.userData.cellOrganelle){const s=1+Math.sin(simTime*1.5+i)*.09;obj.scale.setScalar(s);}
      if(l.theme==="quimica"&&obj.userData.chemAtom&&obj.material?.color){const factor=.65+Math.min(1,simA/100)*.35;obj.material.color.setRGB(.2*factor,.65*factor,.72*factor);}
      if(l.theme==="educacion-fisica"&&obj.userData.peRunner){const phase=(simTime*.35)%1;obj.position.x=-.9+phase*1.8;obj.position.z=-.45+Math.sin(phase*Math.PI*4)*.34;}
      if(l.theme==="movimiento"&&obj.userData.rampCart){const distance=Math.min(1,(simA/300)*(simB/10)*(simTime%3)/2);obj.position.x=.55-distance*1.1;obj.position.y=.93+distance*.27;}
