@@ -2,7 +2,7 @@
 (() => {
  const host=document.getElementById("ania-workspace");if(!host)return;
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- const state={institutions:[],members:[],catalog:[],rolePermissions:[],overrides:[],activeId:null,busy:false};
+ const state={institutions:[],members:[],invitations:[],catalog:[],rolePermissions:[],overrides:[],activeId:null,busy:false};
  const roles=()=>window.ANIA_AUTH_CONTEXT?.roles||[];
  const allowed=()=>roles().some(r=>["institution_admin","platform_admin"].includes(r));
  function picker(){
@@ -23,9 +23,13 @@
   }
   if(!state.activeId||!state.institutions.some(x=>x.id===state.activeId))state.activeId=state.institutions.length===1?state.institutions[0].id:snap?.activeInstitutionId;
   if(!state.institutions.some(x=>x.id===state.activeId))state.activeId=state.institutions[0]?.id||null;
-  if(!state.activeId){state.members=[];return;}
+  if(!state.activeId){state.members=[];state.invitations=[];return;}
   const m=await db.from("ania_memberships").select("id,user_id,membership_status,ania_role_assignments(role_key,active)").eq("institution_id",state.activeId).order("created_at",{ascending:false});
   if(m.error)throw m.error;state.members=m.data||[];
+  const inv=await db.from("ania_invitations")
+   .select("id,email,role_key,expires_at,accepted_at,revoked_at,created_at")
+   .eq("institution_id",state.activeId).order("created_at",{ascending:false}).limit(50);
+  if(inv.error)throw inv.error;state.invitations=inv.data||[];
   const [catalog,rolePermissions,overrides]=await Promise.all([
    db.from("ania_permission_catalog").select("permission_key,module_key,description,scope_requirement,sensitive").eq("scope_requirement","institution").order("module_key"),
    db.from("ania_role_permissions").select("role_key,permission_key").eq("granted",true),
@@ -46,6 +50,15 @@
    '<label class="ania-field">Correo electrónico<input name="email" type="email" maxlength="254" required placeholder="persona@correo.com"></label>'+
    '<label class="ania-field">Perfil institucional<select name="role_key" required><option value="academic_coordinator">Coordinador académico</option><option value="administrative_staff">Secretaría / administrativo</option><option value="teacher">Docente</option><option value="student">Estudiante</option><option value="guardian">Acudiente</option></select></label>'+
    '<button type="submit" style="border:0;border-radius:8px;background:#153a5b;color:#fff;padding:11px 14px;font-weight:700">Enviar invitación</button></form>'+
+   '<h3 style="margin:24px 0 10px">Invitaciones recientes</h3>'+
+   '<div style="display:grid;gap:8px">'+(state.invitations.length?state.invitations.map(inv=>{
+    const status=inv.accepted_at?"Aceptada":inv.revoked_at?"Revocada":new Date(inv.expires_at)<=new Date()?"Vencida":"Pendiente";
+    const canRevoke=status==="Pendiente";
+    return '<article style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid #e4eaf0;border-radius:9px;padding:10px 12px">'+
+     '<div><strong style="font-size:13px">'+esc(inv.email)+'</strong><div style="font-size:11px;color:#68798a">'+esc(roleNames[inv.role_key]||inv.role_key)+' · '+status+' · vence '+esc(new Date(inv.expires_at).toLocaleDateString("es-CO"))+'</div></div>'+
+     (canRevoke?'<button type="button" data-revoke-invitation="'+esc(inv.id)+'" style="border:1px solid #e2c6c4;border-radius:8px;background:#fff;color:#9b3f39;padding:7px 10px;font-size:11px;font-weight:700">Revocar</button>':'')+
+    '</article>';
+   }).join(""):'<p style="font-size:12px;color:#68798a">No hay invitaciones registradas para esta institución.</p>')+'</div>'+
    '<h3 style="margin:24px 0 10px">Membresías de la institución</h3>'+
    '<div style="display:grid;gap:8px">'+(state.members.length?state.members.map(m=>{
     const active=(m.ania_role_assignments||[]).filter(r=>r.active).map(r=>r.role_key);
@@ -64,6 +77,20 @@
    '<p class="notice">La delegación solo modifica permisos que ya pertenecen al rol base de coordinadores, secretaría o docentes. No permite elevar roles ni conceder funciones globales, invitaciones o administración de usuarios. Cada cambio queda auditado.</p>';
   host.querySelector("#ania-users-institution")?.addEventListener("change",async e=>{state.activeId=e.target.value;try{await load();render();}catch(err){host.innerHTML='<div class="notice">'+esc(err.message)+'</div>';}});
   host.querySelector("#ania-users-invite")?.addEventListener("submit",invite);
+  host.querySelectorAll("[data-revoke-invitation]").forEach(button=>button.addEventListener("click",async()=>{
+   if(state.busy)return;
+   state.busy=true;button.disabled=true;button.textContent="Revocando…";
+   try{
+    const {data,error}=await window.ANIA_SUPABASE.functions.invoke("ania-invitations",{body:{action:"revoke_invitation",invitation_id:button.dataset.revokeInvitation}});
+    if(error||!data?.ok)throw new Error(data?.error||error?.message||"No se pudo revocar la invitación.");
+    await load();render();
+    const msg=host.querySelector("#ania-users-message");
+    if(msg)msg.innerHTML='<p role="status" style="color:#24745b;font-size:12px">'+esc(data.message||"Invitación revocada.")+'</p>';
+   }catch(err){
+    const msg=host.querySelector("#ania-users-message");
+    if(msg)msg.innerHTML='<p role="status" style="color:#a33b35;font-size:12px">'+esc(err.message||"No se pudo revocar la invitación.")+'</p>';
+   }finally{state.busy=false;}
+  }));
   host.querySelectorAll("[data-permission-form]").forEach(form=>form.addEventListener("submit",saveDelegations));
  }
  async function saveDelegations(e){
