@@ -104,27 +104,32 @@ Deno.serve(async (req: Request) => {
       return json({ error: "Institución, correo o rol inválido." }, 400);
     }
 
-    const { data: platform } = await admin.from("ania_platform_admins")
+    const { data: platform, error: platformError } = await admin.from("ania_platform_admins")
       .select("user_id").eq("user_id", actor.id).eq("active", true).maybeSingle();
-    const { data: membership } = await admin.from("ania_memberships")
+    if (platformError) return json({ error: "No se pudo validar la administración de plataforma." }, 500);
+    const { data: membership, error: membershipError } = await admin.from("ania_memberships")
       .select("id").eq("institution_id", institutionId)
       .eq("user_id", actor.id).eq("membership_status", "active").maybeSingle();
+    if (membershipError) return json({ error: "No se pudo validar tu membresía institucional." }, 500);
     let canInvite = false;
     let canAssignRoles = false;
     if (membership) {
-      const { data: assignments } = await admin.from("ania_role_assignments")
+      const { data: assignments, error: assignmentsError } = await admin.from("ania_role_assignments")
         .select("role_key").eq("membership_id", membership.id).eq("active", true);
+      if (assignmentsError) return json({ error: "No se pudieron validar tus roles institucionales." }, 500);
       const roleKeys = (assignments || []).map((row) => row.role_key);
       if (roleKeys.length) {
-        const { data: grants } = await admin.from("ania_role_permissions")
+        const { data: grants, error: grantsError } = await admin.from("ania_role_permissions")
           .select("permission_key").in("role_key", roleKeys).eq("granted", true)
           .in("permission_key", ["users.invite", "users.roles.manage"]);
-        const { data: overrides } = await admin.from("ania_membership_permission_overrides")
+        if (grantsError) return json({ error: "No se pudo consultar la matriz de permisos." }, 500);
+        const { data: overrides, error: overridesError } = await admin.from("ania_membership_permission_overrides")
           .select("permission_key,effect")
           .eq("membership_id", membership.id)
           .eq("scope_type", "institution").is("scope_id", null)
           .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`)
           .in("permission_key", ["users.invite", "users.roles.manage"]);
+        if (overridesError) return json({ error: "No se pudieron consultar las delegaciones de permisos." }, 500);
         const granted = new Set((grants || []).map((row) => row.permission_key));
         for (const override of overrides || []) {
           if (override.effect === "allow") granted.add(override.permission_key);
