@@ -6,7 +6,7 @@ Fecha de corte: 10 de diciembre de 2026.
 
 - Repositorio: `diazy5324-cyber/ANIA`.
 - Rama de trabajo: `ania-foundation`.
-- Último commit de código registrado en la rama: `fc32aaa91412aeca4412e759ba54cf1230b68dbc`.
+- Último commit de código registrado en la rama: `6e1a3b57bd0854dfd961883b60b08757d99c1edc`.
 - Proyecto Vercel: `ania`, raíz `ania`.
 - Estado del último despliegue: `READY`.
 - URL de preview por rama: `https://ania-git-ania-foundation-yerson-morenomosquera-ania.vercel.app`.
@@ -78,3 +78,11 @@ Por tanto, no existe una cuenta real con la que iniciar sesión, una institució
 - Verificación posterior: ambas Edge Functions están ACTIVE con `verify_jwt=true`; Supabase Security, Performance y Health checks completados sin incidencias.
 - Revisión de almacenamiento: el bucket `ania-learning-resources` es privado, limita el tamaño a 20 MiB y restringe tipos MIME; las cargas usan `upsert:false`, por lo que no requieren una política UPDATE de objetos.
 
+
+
+- Edge Function `ania-invitations`, versión 11: además de reclamar la invitación antes de provisionar la cuenta, valida de nuevo el rol almacenado al aceptarla; no se aceptan roles fuera de la lista permitida.
+- Tabla `ania_invitations`: privilegios directos de `anon` y `authenticated` revocados; solo `service_role` conserva SELECT/INSERT/UPDATE/DELETE. El cliente ya no puede modificar `role_key`, token, expiración ni otros campos para alterar una invitación.
+- Interfaz `usuarios.js`: retirada la opción de invitar otro administrador institucional porque el flujo seguro de invitaciones no permite autoelevar ni delegar ese rol. El service worker se actualizó a `ania-shell-v30`.
+- Edge Function `ania-academic-workflows`, versión 3: la revisión consulta la membresía propietaria de la planeación y falla cerrada si no puede verificarla; ningún actor, incluido platform admin, puede aprobar o devolver su propia planeación.
+- Política RLS de `ania_profiles`: el directorio ya no expone perfiles de cualquier miembro institucional a quien tenga `teachers.read`. Los perfiles de docentes se consultan con ese permiso y rol docente activo; los perfiles de acudientes solo se exponen a quien tenga `guardian.links.manage` y rol acudiente activo. Cada usuario conserva lectura/edición de su propio perfil y el administrador de plataforma conserva acceso global.
+- Verificación posterior: ambas Edge Functions están ACTIVE con `verify_jwt=true`; los privilegios de invitaciones se comprobaron (ningún acceso directo de anon/authenticated y acceso CRUD de service_role); Supabase Security, Performance y Health checks completados sin incidencias.
