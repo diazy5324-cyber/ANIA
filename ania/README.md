@@ -16,6 +16,7 @@ Construir una plataforma educativa institucional nueva, con identidad y estructu
 - `auth.js`: autenticación base con Supabase Auth, pendiente de credenciales públicas.
 - `instituciones.js`: directorio público institucional en solo lectura.
 - `configuracion.js`: prototipo visual de configuración institucional, sin escrituras.
+- `estructura-academica.js`: prototipo interactivo local para sedes, niveles/grados, jornadas, grupos y periodos; los borradores no se guardan en el servidor.
 - `MODELO_AUTORIZACION.md`: contrato objetivo para membresías, roles, invitaciones, revocación y auditoría.
 - `SEGURIDAD_Y_AUTORIZACION.md`: restricciones de seguridad heredadas y controles pendientes.
 - `CONTRATO_SUPABASE.md`: mapa de integración con la base existente.
