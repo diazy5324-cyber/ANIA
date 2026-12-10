@@ -39,7 +39,7 @@
   const slots=[];let index=0;
   for(const day of days.sort((a,b)=>a-b)){for(let t=start;t+duration<=end;t+=duration+pause)slots.push({id:++index,day,start:t,end:t+duration});}
   if(!slots.length)throw new Error("El rango horario no alcanza para crear una franja de clase.");
-  const active=state.schedules.filter(s=>s.schedule_status==="active"&&s.valid_from<=today&&(!s.valid_until||s.valid_until>=today));
+  const active=state.schedules.filter(s=>s.schedule_status==="active"&&(!until||s.valid_from<=until)&&(!s.valid_until||s.valid_until>=from));
   const assignmentById=new Map(state.assignments.map(a=>[a.id,a]));
   const groupById=new Map(state.groups.map(g=>[g.id,g]));
   const subjectById=new Map(state.subjects.map(s=>[s.id,s]));
