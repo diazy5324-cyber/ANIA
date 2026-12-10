@@ -127,3 +127,12 @@ Por tanto, no existe una cuenta real con la que iniciar sesión, una institució
 - No se crean datos de demostración y las metas no alteran notas ni boletines.
 - Navegación, control de rol, manifiesto y service worker actualizados a `ania-shell-v39`.
 - Pruebas de flujo real pendientes por falta de cuentas y matrículas de estudiantes.
+
+
+## Portafolio académico e historial de evidencias
+
+- Se agregó `portafolio-academico.js` como módulo de consulta que reúne resultados de evaluaciones, asistencia, entregas, observaciones formativas y reconocimientos emitidos.
+- Utiliza tablas académicas existentes; no duplica datos ni altera calificaciones, asistencia u observaciones.
+- La consulta se realiza por vinculación académica activa y todas las filas siguen sujetas a RLS. La visibilidad real para estudiante, acudiente y personal debe comprobarse con cuentas institucionales en las pruebas finales.
+- Se agregó a navegación, manifiesto y service worker `ania-shell-v40`.
+- Pruebas end-to-end pendientes por ausencia de usuarios, institución y vinculaciones reales.
