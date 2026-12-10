@@ -125,7 +125,17 @@
   if(c.error){host.innerHTML='<div class="notice">No se pudieron validar tus permisos.</div>';return;}
   if(!roles().some(r=>["platform_admin","institution_admin","academic_coordinator","teacher","student"].includes(r))){host.innerHTML='<div class="notice">Tu rol no tiene acceso a las actividades.</div>';return;}
   if(!x?.activeInstitutionId){host.innerHTML='<div class="notice">Selecciona una institución.</div>';return;}
-  try{await load();render();}catch(e){host.innerHTML='<div class="notice">'+esc(e.message||"No se pudieron cargar las actividades.")+'</div>';}
+  try{await load();render();}catch(e){
+   const networkError=/fetch|network|timeout|offline/i.test(String(e.message||""));
+   const cached=networkError?await window.ANIA_OFFLINE?.cacheGet(c.user.id,"activities:bundle:"+x.activeInstitutionId):null;
+   if(cached){
+    state.institutionId=x.activeInstitutionId;state.assignments=cached.assignments||[];state.groups=cached.groups||[];state.subjects=cached.subjects||[];state.activities=cached.activities||[];state.enrollments=cached.enrollments||[];state.submissions=cached.submissions||[];
+    const pending=student()?await window.ANIA_OFFLINE?.pendingActivitySubmissions(c.user.id)||[]:[];
+    for(const p of pending){const existing=state.submissions.find(s=>s.activity_id===p.activity_id&&s.enrollment_id===p.enrollment_id);if(existing){existing.content=p.content;existing.offline_pending=true;existing.lastError=p.lastError;}else state.submissions.push({...p,id:"offline:"+p.queueId,submission_status:"submitted",score:null,feedback:null});}
+    render();note("Conexión no disponible: se muestran datos cifrados guardados previamente. Las entregas nuevas quedarán pendientes de sincronización.");return;
+   }
+   host.innerHTML='<div class="notice">'+esc(e.message||"No se pudieron cargar las actividades.")+'</div>';
+  }
  }
  window.addEventListener("ania:view",e=>{if(e.detail?.view==="actividades")draw();});
  window.addEventListener("ania:authorization",()=>{if(document.querySelector('.navitem.active[data-view="actividades"]'))draw();});
