@@ -17,7 +17,7 @@
   if(!institutionId){host.innerHTML='<section class="panel" style="padding:20px"><h3>Selecciona una institución</h3><p>La mensajería privada funciona dentro de una institución activa. Primero debes tener una vinculación institucional autorizada.</p></section>';return;}
   host.innerHTML=`
    <div class="sectionhead" style="margin-top:20px"><h3>Mensajería privada</h3><span>Comunicación directa y académica</span></div>
-   <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.85fr);gap:15px;align-items:start">
+   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:15px;align-items:start">
     <section class="panel" style="padding:18px;min-width:0">
      <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><strong>Conversaciones recientes</strong><button id="ania-message-refresh" type="button" style="padding:8px 12px;border:1px solid #dce5ec;border-radius:8px;background:white;color:#245b88">Actualizar</button></div>
      <div id="ania-message-list" style="display:grid;gap:10px;margin-top:14px"><p style="color:#68798a;font-size:13px">Cargando mensajes…</p></div>
