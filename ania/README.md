@@ -25,7 +25,7 @@ ANIA es una plataforma educativa institucional nueva, con identidad, infraestruc
 - `estructura-academica.js`: sedes, grados, años, periodos y grupos.
 - `docentes-asignaciones.js`: módulo de personal y asignaciones en desarrollo.
 - `gestion-academica.js`: currículo y planes de área.
-- `planeacion-clases.js`: programación de sesiones por asignación docente.
+- `planeacion-clases.js`: programación de sesiones por asignación docente, consulta desde caché cifrada y creación offline en cola con revalidación RLS al sincronizar.
 - `asistencia.js`: registro de asistencia por sesión y matrícula activa.
 - `evaluaciones.js`: evaluaciones, publicación, calificaciones y retroalimentación con validación de puntaje en PostgreSQL.
 - `informes.js`: indicadores agregados de matrícula, clases, asistencia y resultados según el alcance autorizado.
