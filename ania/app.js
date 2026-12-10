@@ -51,6 +51,30 @@
  const content=document.querySelector(".content"),hero=document.querySelector(".hero");if(!content||!hero)return;
  let activeView="inicio";
  const workspace=document.createElement("section");workspace.id="ania-workspace";workspace.setAttribute("aria-live","polite");hero.insertAdjacentElement("afterend",workspace);
+
+ const screenGroups={
+  inicio:{label:"Centro institucional",links:[["Secretaría","secretaria"],["Estructura","estructura"],["Informes","informes"],["Alertas","alertas"]]},
+  secretaria:{label:"Gestión escolar",links:[["Estudiantes","estudiantes"],["Vinculaciones","vinculos"],["Documentos","documentos"],["Boletines","boletines"]]},
+  academico:{label:"Gestión pedagógica",links:[["Estructura","estructura"],["Planes de área","academico"],["Planeación","planeacion"],["Cobertura","cobertura"]]},
+  planeacion:{label:"Trabajo docente",links:[["Planes de área","academico"],["Horarios","horarios"],["Recursos","recursos"],["Actividades","actividades"]]},
+  asistencia:{label:"Seguimiento de aula",links:[["Grupos","docentes"],["Asistencia","asistencia"],["Alertas","alertas"],["Informes","informes"]]},
+  evaluacion:{label:"Evaluación del aprendizaje",links:[["Preguntas","preguntas"],["Simulacros","simulacros"],["Competencias","competencias"],["Boletines","boletines"]]},
+  docentes:{label:"Equipo docente",links:[["Asignaciones","docentes"],["Planeación","planeacion"],["Acompañamiento","acompanamiento-docente"],["Tutorías","tutorias"]]},
+  estudiantes:{label:"Trayectoria estudiantil",links:[["Vinculaciones","vinculos"],["Boletines","boletines"],["Seguimiento","seguimiento"],["Portafolio","portafolio"]]},
+  "mi-espacio":{label:"Portal del estudiante",links:[["Mi plan","plan-estudio"],["Actividades","actividades"],["Recursos","recursos"],["Progreso","progreso"]]},
+  acudientes:{label:"Familia y acompañamiento",links:[["Estudiantes","estudiantes"],["Boletines","boletines"],["Calendario","calendario"],["Novedades","novedades"]]},
+  informes:{label:"Analítica académica",links:[["Progreso","progreso"],["Boletines","boletines"],["Asistencia","asistencia"],["Alertas","alertas"]]},
+  calendario:{label:"Agenda escolar",links:[["Comunicados","comunicados"],["Novedades","novedades"],["Horarios","horarios"],["Tutorías","tutorias"]]},
+  actividades:{label:"Aula y aprendizaje",links:[["Guías","guias"],["Recursos","recursos"],["Evaluaciones","evaluacion"],["Seguimiento","seguimiento"]]}
+ };
+ const frame=document.createElement("section");frame.id="ania-screen-frame";frame.setAttribute("aria-label","Presentación del módulo activo");workspace.insertAdjacentElement("beforebegin",frame);
+ function renderScreenFrame(v){
+  const group=screenGroups[activeView]||{label:v.eyebrow||"Espacio académico",links:[["Resumen","inicio"],["Calendario","calendario"],["Comunicados","comunicados"],["Mensajería","mensajeria"]]};
+  const activeLabel=document.querySelector('[data-view="'+activeView+'"]')?.textContent.trim()||v.title;
+  frame.innerHTML='<div class="ania-module-banner"><div class="ania-module-banner-copy"><span class="ania-module-kicker">ANIA / '+esc(group.label)+'</span><h2>'+esc(activeLabel)+'</h2><p>'+esc(v.sub||"Gestiona y consulta la información académica autorizada.")+'</p><div class="ania-module-meta"><span><i></i> Entorno académico</span><span>Acceso según rol y permisos</span></div></div><div class="ania-module-emblem" aria-hidden="true"><div class="ania-emblem-orbit"></div><div class="ania-emblem-core">A</div><span>APRENDER<br>AVANZAR</span></div></div><div class="ania-module-shortcuts"><div class="ania-shortcut-heading"><div><span>ACCESOS RELACIONADOS</span><strong>'+esc(group.label)+'</strong></div><small>Explora las herramientas de este espacio</small></div><div class="ania-shortcut-list">'+group.links.map((l,i)=>'<button type="button" data-screen-go="'+l[1]+'" '+(l[1]===activeView?'aria-current="page"':'')+'><span class="ania-shortcut-index">0'+(i+1)+'</span><span>'+esc(l[0])+'</span><b>↗</b></button>').join("")+'</div></div>';
+  frame.querySelectorAll("[data-screen-go]").forEach(b=>b.addEventListener("click",()=>document.querySelector('.navitem[data-view="'+b.dataset.screenGo+'"]')?.click()));
+ }
+
  function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
  function roleLabel(){const c=window.ANIA_AUTH_CONTEXT;if(!c?.user)return "Sin sesión";if(c.error)return "Autorización no validada";const rs=c.roles||[];return rs.length?rs.map(r=>labels[r]||r).join(" · "):"Sin rol institucional activo";}
  function render(){
@@ -67,6 +91,7 @@
    hero.setAttribute("aria-label",v.title||"Módulo académico");
   }
   workspace.dataset.activeView=activeView;
+  renderScreenFrame(v);
   workspace.innerHTML='<div class="sectionhead" style="margin-top:25px"><h3>'+esc(v.intro)+'</h3><span>'+esc(roleLabel())+'</span></div>'+
    (connected.has(activeView)?'<div class="panel" style="padding:17px 20px;margin-bottom:14px"><div class="eyebrow">'+esc(v.eyebrow)+'</div><p style="margin:7px 0 0;color:#53697b;font-size:13px">Este espacio utiliza los módulos académicos conectados de ANIA. La información visible y las operaciones disponibles dependen de tu sesión, institución activa y permisos validados por el servidor.</p></div>':
    '<div class="panel" style="padding:20px"><div class="eyebrow">'+esc(v.eyebrow)+'</div><p style="margin:8px 0;color:#53697b;font-size:13px">'+esc(v.sub)+'</p><span class="status">En desarrollo</span></div>');
