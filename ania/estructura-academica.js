@@ -1,63 +1,106 @@
-/* ANIA · estructura académica
-   Prototipo interactivo local. Los cambios viven solo en memoria del navegador;
-   no se envían a Supabase ni representan registros oficiales. */
+/* ANIA · estructura académica conectada a Supabase.
+ * Todas las lecturas/escrituras están sujetas a sesión, RLS y permisos de institución.
+ */
 (() => {
   const host = document.getElementById("ania-workspace");
   if (!host) return;
-  const state = {
-    tab:"sedes",
-    rows:{
-      sedes:[{name:"Sede principal",detail:"Sede de referencia · ejemplo"}],
-      niveles:[{name:"Básica primaria",detail:"1° a 5° · ejemplo"},{name:"Básica secundaria",detail:"6° a 9° · ejemplo"},{name:"Media",detail:"10° y 11° · ejemplo"}],
-      jornadas:[{name:"Mañana",detail:"Horario por definir"},{name:"Tarde",detail:"Horario por definir"}],
-      grupos:[{name:"6-A",detail:"Grado 6° · jornada mañana · ejemplo"},{name:"10-A",detail:"Grado 10° · jornada mañana · ejemplo"}],
-      periodos:[{name:"Periodo 1",detail:"Fechas pendientes de configurar"},{name:"Periodo 2",detail:"Fechas pendientes de configurar"}]
-    }
-  };
-  const tabs=[
-    ["sedes","Sedes","⌂"],["niveles","Niveles y grados","▦"],["jornadas","Jornadas","◷"],["grupos","Grupos","♙"],["periodos","Periodos","▤"]
+  const tabs = [
+    ["campuses","Sedes","ania_campuses"],
+    ["grades","Grados","ania_grade_levels"],
+    ["years","Años lectivos","ania_academic_years"],
+    ["periods","Periodos","ania_grading_periods"],
+    ["subjects","Asignaturas","ania_subjects"]
   ];
-  const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  function draw(){
-    const active=tabs.find(t=>t[0]===state.tab);
-    const rows=state.rows[state.tab];
-    host.innerHTML=`
-      <div class="sectionhead" style="margin-top:25px"><h3>Estructura académica</h3><span>Diseño y organización institucional</span></div>
-      <section class="panel" style="padding:20px">
-        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px" role="tablist" aria-label="Componentes de estructura académica">
-          ${tabs.map(t=>`<button type="button" data-tab="${t[0]}" aria-selected="${state.tab===t[0]}" style="border:1px solid ${state.tab===t[0]?"#245b88":"#e4eaf0"};background:${state.tab===t[0]?"#eaf3f8":"#fff"};color:${state.tab===t[0]?"#153a5b":"#53697b"};border-radius:9px;padding:9px 13px;cursor:pointer;font-size:12px;font-weight:700">${t[2]} &nbsp; ${t[1]}</button>`).join("")}
-        </div>
-        <div class="eyebrow">Componente seleccionado</div>
-        <h3 style="margin:5px 0 4px;font-size:20px">${active[1]}</h3>
-        <p style="margin:0 0 17px;color:#68798a;font-size:13px">${description(state.tab)}</p>
-        <form id="ania-structure-form" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:9px;align-items:end">
-          <label style="font-size:11px;color:#53697b">Nombre<input name="name" required maxlength="80" placeholder="${placeholder(state.tab)}" style="display:block;width:100%;margin-top:5px;padding:10px;border:1px solid #dce5ec;border-radius:8px"></label>
-          <label style="font-size:11px;color:#53697b">Detalle<input name="detail" maxlength="120" placeholder="${detailPlaceholder(state.tab)}" style="display:block;width:100%;margin-top:5px;padding:10px;border:1px solid #dce5ec;border-radius:8px"></label>
-          <button type="submit" style="border:0;border-radius:8px;background:#153a5b;color:#fff;padding:11px 15px;font-weight:700;cursor:pointer">Añadir borrador</button>
-        </form>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin:22px 0 9px"><strong style="font-size:13px">Elementos de ejemplo y borradores</strong><span style="font-size:11px;color:#68798a">${rows.length} elementos</span></div>
-        <div style="display:grid;gap:8px">
-          ${rows.map((r,i)=>`<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #e4eaf0;border-radius:10px;padding:12px 14px"><div><strong style="font-size:13px">${esc(r.name)}</strong><div style="font-size:11px;color:#68798a;margin-top:2px">${esc(r.detail||"Sin detalle")}</div></div><button type="button" data-remove="${i}" aria-label="Quitar ${esc(r.name)} del borrador" style="border:1px solid #e4eaf0;background:#fff;color:#8b5360;border-radius:7px;padding:6px 9px;cursor:pointer;font-size:11px">Quitar</button></div>`).join("")}
-        </div>
-      </section>
-      <div class="notice"><strong>Modo de demostración:</strong> puedes añadir y quitar elementos para explorar la organización. Estos cambios solo permanecen mientras esta página esté abierta; no se guardan en el servidor ni constituyen información institucional oficial.</div>
-      <div class="sectionhead"><h3>Reglas de diseño del módulo</h3><span>Validaciones previstas</span></div>
-      <div class="modules">
-        <article class="module"><div class="moduleicon">1</div><div><h4>Jerarquía coherente</h4><p>Institución → sede → nivel → grado → grupo, con relaciones verificadas.</p></div></article>
-        <article class="module"><div class="moduleicon">2</div><div><h4>Periodos sin solapamientos</h4><p>Fechas y calendario validados antes de publicar el año lectivo.</p></div></article>
-        <article class="module"><div class="moduleicon">3</div><div><h4>Trazabilidad</h4><p>Cambios oficiales con autor, fecha, institución y auditoría en servidor.</p></div></article>
-      </div>`;
-    host.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{state.tab=b.dataset.tab;draw();}));
-    host.querySelector("#ania-structure-form").addEventListener("submit",e=>{
-      e.preventDefault();const data=new FormData(e.currentTarget);
-      const name=String(data.get("name")||"").trim();const detail=String(data.get("detail")||"").trim();
-      if(!name)return;
-      state.rows[state.tab].push({name,detail});draw();
-    });
-    host.querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>{state.rows[state.tab].splice(Number(b.dataset.remove),1);draw();}));
+  const esc = v => String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  let tab = "campuses", institutionId = null, institutionName = "", memberships = [], isPlatformAdmin = false, busy = false;
+  const roleCanWrite = () => {
+    const roles = window.ANIA_AUTH_CONTEXT?.roles || [];
+    return isPlatformAdmin || roles.some(r => ["institution_admin","academic_coordinator"].includes(r));
+  };
+  const config = {
+    campuses:{title:"Sedes",desc:"Sedes y espacios físicos de la institución.",fields:[["name","Nombre de la sede","text",true],["code","Código interno","text",false],["address","Dirección","text",false]],columns:["name","code","address","status"]},
+    grades:{title:"Grados",desc:"Niveles y grados que ofrece la institución.",fields:[["name","Nombre del grado","text",true],["level_code","Código o nivel","text",false],["sort_order","Orden","number",false]],columns:["name","level_code","sort_order","status"]},
+    years:{title:"Años lectivos",desc:"Vigencias académicas y año actual.",fields:[["name","Nombre (ej. 2027)","text",true],["starts_on","Fecha inicial","date",true],["ends_on","Fecha final","date",true]],columns:["name","starts_on","ends_on","status"]},
+    periods:{title:"Periodos",desc:"Periodos de evaluación asociados a un año lectivo.",fields:[["academic_year_id","Año lectivo","select",true],["name","Nombre del periodo","text",true],["sequence_no","Número de orden","number",true],["starts_on","Fecha inicial","date",false],["ends_on","Fecha final","date",false]],columns:["name","sequence_no","starts_on","ends_on"]},
+    subjects:{title:"Asignaturas",desc:"Áreas, asignaturas e intensidad horaria semanal.",fields:[["name","Nombre de la asignatura","text",true],["area_name","Área","text",false],["weekly_hours","Horas semanales","number",false]],columns:["name","area_name","weekly_hours","status"]}
+  };
+  async function getInstitution(){
+    const client=window.ANIA_SUPABASE, ctx=window.ANIA_AUTH_CONTEXT;
+    if(!client || !ctx?.user) return null;
+    isPlatformAdmin=(ctx.roles||[]).includes("platform_admin");
+    const {data:ms,error:me}=await client.from("ania_memberships")
+      .select("id,institution_id,ania_institutions(id,display_name,legal_name)")
+      .eq("user_id",ctx.user.id).eq("membership_status","active");
+    if(me) throw me;
+    memberships=ms||[];
+    if(memberships.length){institutionId=memberships[0].institution_id;institutionName=memberships[0].ania_institutions?.display_name||memberships[0].ania_institutions?.legal_name||"Institución";}
+    else if(isPlatformAdmin){
+      const {data:inst,error}=await client.from("ania_institutions").select("id,display_name,legal_name").order("display_name").limit(1).maybeSingle();
+      if(error) throw error;
+      institutionId=inst?.id||null;institutionName=inst?.display_name||inst?.legal_name||"";
+    } else {institutionId=null;institutionName="";}
+    return institutionId;
   }
-  function description(k){return ({sedes:"Organiza las sedes y sus espacios físicos dentro de una misma institución.",niveles:"Define niveles educativos y sus grados asociados.",jornadas:"Registra jornadas y posteriormente sus franjas horarias.",grupos:"Organiza los grupos por grado, sede y jornada.",periodos:"Define periodos lectivos y fechas del calendario escolar."})[k];}
-  function placeholder(k){return ({sedes:"Ej. Sede principal",niveles:"Ej. Educación media",jornadas:"Ej. Jornada mañana",grupos:"Ej. 8-B",periodos:"Ej. Periodo 1"})[k];}
-  function detailPlaceholder(k){return ({sedes:"Dirección o identificación interna",niveles:"Grados que comprende",jornadas:"Horario de referencia",grupos:"Grado · sede · jornada",periodos:"Fechas de inicio y cierre"})[k];}
-  window.addEventListener("ania:view",e=>{if(e.detail?.view==="estructura")draw();});
+  async function loadRows(){
+    const client=window.ANIA_SUPABASE, spec=config[tab];
+    let query=client.from(tabs.find(t=>t[0]===tab)[2]).select("*");
+    if(tab==="periods"){
+      const years=await client.from("ania_academic_years").select("id,institution_id").eq("institution_id",institutionId);
+      const ids=(years.data||[]).map(x=>x.id);
+      if(!ids.length) return [];
+      query=query.in("academic_year_id",ids);
+    } else query=query.eq("institution_id",institutionId);
+    const {data,error}=await query.order(tab==="grades"?"sort_order":tab==="periods"?"sequence_no":"created_at",{ascending:true});
+    if(error) throw error;
+    return data||[];
+  }
+  function fieldHtml(field, years){
+    const [name,label,type,required]=field;
+    if(type==="select") return '<label class="ania-field">'+esc(label)+'<select name="'+name+'" '+(required?"required":"")+'><option value="">Selecciona…</option>'+years.map(y=>'<option value="'+y.id+'">'+esc(y.name)+'</option>').join("")+'</select></label>';
+    return '<label class="ania-field">'+esc(label)+'<input name="'+name+'" type="'+type+'" '+(required?"required":"")+(type==="number"?' min="0" max="100" step="1"':'')+'></label>';
+  }
+  async function draw(){
+    const ctx=window.ANIA_AUTH_CONTEXT;
+    if(!ctx?.ready){host.innerHTML='<div class="panel" style="padding:20px">Validando sesión y permisos…</div>';return;}
+    if(!ctx.user){host.innerHTML='<div class="panel" style="padding:20px">Inicia sesión para consultar la estructura académica.</div>';return;}
+    if(ctx.error){host.innerHTML='<div class="notice">No se pudieron verificar tus permisos. El módulo permanece bloqueado.</div>';return;}
+    try{
+      if(!institutionId) await getInstitution();
+      if(!institutionId){host.innerHTML='<div class="panel" style="padding:20px"><h3>Institución pendiente de vinculación</h3><p>Tu cuenta no tiene una membresía activa ni hay una institución asignada al administrador de plataforma. No se mostrarán datos de ejemplo.</p></div>';return;}
+      const rows=await loadRows();
+      let years=[];
+      if(tab==="periods"){const res=await window.ANIA_SUPABASE.from("ania_academic_years").select("id,name").eq("institution_id",institutionId);years=res.data||[];}
+      const spec=config[tab], canWrite=roleCanWrite();
+      host.innerHTML=`
+        <div class="sectionhead" style="margin-top:25px"><h3>Estructura académica</h3><span>${esc(institutionName)}</span></div>
+        <section class="panel" style="padding:20px">
+          <div class="ania-tabs">${tabs.map(t=>'<button type="button" data-tab="'+t[0]+'" aria-pressed="'+(tab===t[0])+'">'+t[1]+'</button>').join("")}</div>
+          <div class="eyebrow">Datos institucionales · sincronizados</div>
+          <h3 style="margin:6px 0">${spec.title}</h3><p style="color:#68798a;font-size:13px">${spec.desc}</p>
+          ${canWrite?'<form id="ania-live-form" class="ania-live-form">'+spec.fields.map(f=>fieldHtml(f,years)).join("")+'<button type="submit">Guardar en ANIA</button></form>':'<p class="notice">Tu rol tiene acceso de consulta. Para modificar estos datos solicita permisos al administrador institucional.</p>'}
+          <div style="display:flex;justify-content:space-between;margin:20px 0 8px"><strong>${spec.title} registrados</strong><span>${rows.length} registros</span></div>
+          <div class="ania-live-list">${rows.length?rows.map(row=>'<article><strong>'+esc(row.name)+'</strong><small>'+spec.columns.filter(c=>c!=="name").map(c=>esc(row[c]??"")).filter(Boolean).join(" · ")+'</small></article>').join(""):'<p>Aún no hay registros para esta institución.</p>'}</div>
+        </section>
+        <p class="notice">Los datos mostrados provienen de Supabase. Cada operación se valida nuevamente en el servidor mediante políticas RLS y restricciones de integridad institucional.</p>`;
+      host.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{tab=b.dataset.tab;draw();}));
+      const form=host.querySelector("#ania-live-form");
+      if(form) form.addEventListener("submit",async e=>{
+        e.preventDefault();if(busy)return;busy=true;
+        const button=form.querySelector("button[type=submit]");button.disabled=true;button.textContent="Guardando…";
+        try{
+          const fd=new FormData(form), payload={};
+          spec.fields.forEach(([key,,type])=>{const v=String(fd.get(key)||"").trim();if(v!=="")payload[key]=type==="number"?Number(v):v;});
+          if(tab!=="periods")payload.institution_id=institutionId;
+          if(tab==="years" && payload.starts_on>payload.ends_on)throw new Error("La fecha inicial debe ser anterior a la fecha final.");
+          if(tab==="periods" && payload.starts_on && payload.ends_on && payload.starts_on>payload.ends_on)throw new Error("La fecha inicial debe ser anterior a la fecha final.");
+          const {error}=await window.ANIA_SUPABASE.from(tabs.find(t=>t[0]===tab)[2]).insert(payload);
+          if(error)throw error;
+          await draw();
+        }catch(err){const msg=err?.message||"No fue posible guardar. Verifica los permisos y los datos.";let note=host.querySelector(".ania-form-error");if(!note){note=document.createElement("p");note.className="notice ania-form-error";form.insertAdjacentElement("afterend",note);}note.textContent=msg;}
+        finally{busy=false;}
+      });
+    }catch(err){host.innerHTML='<div class="notice">No se pudo cargar la estructura académica. Se bloqueó la operación para proteger los datos. '+esc(err?.message||"")+'</div>';}
+  }
+  window.addEventListener("ania:view",e=>{if(e.detail?.view==="estructura"){institutionId=null;draw();}});
+  window.addEventListener("ania:authorization",()=>{institutionId=null;if(document.querySelector('[data-view="estructura"].active'))draw();});
 })();
