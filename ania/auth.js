@@ -81,7 +81,7 @@ function setSession(session) {
   password.disabled = signedIn;
   const userTitle = document.querySelector(".user strong");
   const userSub = document.querySelector(".user small");
-  if (userTitle) userTitle.textContent = signedIn ? (session.user.email || "Usuario autenticado") : "Vista de demostración";
+  if (userTitle) userTitle.textContent = signedIn ? (session.user.email || "Usuario autenticado") : "Comunidad ANIA";
   if (userSub) userSub.textContent = signedIn ? "Identidad confirmada · permisos institucionales bloqueados" : "Sin sesión conectada";
 }
 const configured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
