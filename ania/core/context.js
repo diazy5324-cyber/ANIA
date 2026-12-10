@@ -18,6 +18,12 @@
   };
   const state = { userId:null, memberships:[], institutions:[], activeInstitutionId:null, activeInstitutionName:"", activeRoles:[], isPlatformAdmin:false, ready:false };
   const snapshot = () => Object.freeze({ ...state, memberships:[...state.memberships], institutions:[...state.institutions], activeRoles:[...state.activeRoles] });
+  function publishContext() {
+    const snap=snapshot();
+    if(window.ANIA_AUTH_CONTEXT) window.ANIA_AUTH_CONTEXT={...window.ANIA_AUTH_CONTEXT,roles:[...state.activeRoles]};
+    window.dispatchEvent(new CustomEvent("ania:authorization",{detail:window.ANIA_AUTH_CONTEXT||{roles:state.activeRoles,ready:state.ready}}));
+    events.emit("institution-context",snap);
+  }
   function resolveActive() {
     const m=state.memberships.find(x=>x.institution_id===state.activeInstitutionId);
     const i=state.institutions.find(x=>x.id===state.activeInstitutionId);
@@ -30,14 +36,14 @@
       state.userId=user?.id||null; state.memberships=memberships||[]; state.institutions=institutions||[]; state.isPlatformAdmin=Boolean(isPlatformAdmin);
       const allowed=new Set([...state.memberships.map(m=>m.institution_id),...(state.isPlatformAdmin?state.institutions.map(i=>i.id):[])]);
       if(!allowed.has(state.activeInstitutionId)) state.activeInstitutionId=allowed.size===1?[...allowed][0]:null;
-      state.ready=true; resolveActive(); events.emit("institution-context",snapshot()); return snapshot();
+      state.ready=true; resolveActive(); publishContext(); return snapshot();
     },
     select(id) {
       const allowed=state.memberships.some(m=>m.institution_id===id)||(state.isPlatformAdmin&&state.institutions.some(i=>i.id===id));
       if(!allowed) throw new Error("No tienes una vinculación autorizada con esa institución.");
-      state.activeInstitutionId=id; resolveActive(); events.emit("institution-context",snapshot()); return snapshot();
+      state.activeInstitutionId=id; resolveActive(); publishContext(); return snapshot();
     },
-    clear() { Object.assign(state,{userId:null,memberships:[],institutions:[],activeInstitutionId:null,activeInstitutionName:"",activeRoles:[],isPlatformAdmin:false,ready:false}); events.emit("institution-context",snapshot()); },
+    clear() { Object.assign(state,{userId:null,memberships:[],institutions:[],activeInstitutionId:null,activeInstitutionName:"",activeRoles:[],isPlatformAdmin:false,ready:false}); publishContext(); },
     getSnapshot:snapshot
   };
   window.ANIA_CORE=Object.freeze({events,modules:registry,context});
