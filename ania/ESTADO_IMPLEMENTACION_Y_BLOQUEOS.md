@@ -92,3 +92,14 @@ Por tanto, no existe una cuenta real con la que iniciar sesión, una institució
 - No se implementó OCR ni calificación automática de imágenes. La puntuación manual no actualiza resultados académicos ni boletines.
 - Navegación, control de rol, manifiesto, script principal y service worker actualizados a `ania-shell-v37`.
 - Pruebas con imágenes reales pendientes: no existen instituciones, matrículas ni usuarios Auth sembrados en ANIA.
+
+
+## Módulo de reconocimientos y menciones — 10 de diciembre de 2026
+
+- Se agregó `reconocimientos.js` para crear borradores de menciones internas, emitirlas, imprimirlas y revocarlas con trazabilidad.
+- Tipos: cuadro de honor, excelencia académica, participación, logro destacado, superación/progreso, liderazgo y reconocimiento especial.
+- La base `ania_student_recognitions` vincula cada reconocimiento a una matrícula activa, estudiante, grupo, año e institución; la función trigger valida la consistencia y evita editar reconocimientos emitidos o revocados.
+- Permisos: emisión para roles con `documents.issue.institution`; lectura para `documents.read.institution`; revocación limitada a `documents.manage.institution`.
+- Los documentos impresos se identifican expresamente como menciones internas y no como títulos, diplomas oficiales o certificados académicos.
+- Navegación, control de roles, manifiesto y service worker actualizados a `ania-shell-v38`.
+- Pruebas E2E pendientes por ausencia de usuarios y matrículas reales.
