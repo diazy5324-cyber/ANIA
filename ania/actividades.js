@@ -9,23 +9,34 @@
  const note=(s,bad=false)=>{const n=host.querySelector("#ania-activity-message");if(n)n.innerHTML='<p role="status" style="font-size:12px;color:'+(bad?"#a33b35":"#24745b")+'">'+esc(s)+'</p>';};
  const dateTime=v=>v?new Date(v).toLocaleString("es-CO",{dateStyle:"medium",timeStyle:"short"}):"Sin fecha límite";
  async function load(){
-  const c=auth(),x=snap();if(!db()||!c?.user||!x?.activeInstitutionId)throw new Error("Inicia sesión y selecciona una institución.");
-  state.institutionId=x.activeInstitutionId;state.membershipId=(x.memberships||[]).find(m=>m.institution_id===state.institutionId&&m.user_id===c.user.id)?.id||null;
-  const [ar,gr,sr,act]=await Promise.all([
-   db().from("ania_teacher_assignments").select("id,teacher_membership_id,academic_group_id,subject_id,assignment_status").eq("institution_id",state.institutionId).eq("assignment_status","active"),
-   db().from("ania_academic_groups").select("id,name,academic_year_id").eq("institution_id",state.institutionId),
-   db().from("ania_subjects").select("id,name").eq("institution_id",state.institutionId),
-   db().from("ania_learning_activities").select("id,institution_id,assignment_id,academic_group_id,academic_year_id,subject_id,teacher_membership_id,activity_type,title,instructions,due_at,max_score,activity_status,created_at").eq("institution_id",state.institutionId).order("created_at",{ascending:false})
-  ]);
-  for(const q of [ar,gr,sr,act])if(q.error)throw q.error;
-  state.assignments=ar.data||[];state.groups=gr.data||[];state.subjects=sr.data||[];state.activities=act.data||[];
-  if(student()){
-   const link=await db().from("ania_student_membership_links").select("student_id").eq("institution_id",state.institutionId).eq("link_status","active").not("verified_at","is",null).maybeSingle();
-   if(link.error)throw link.error;if(!link.data)throw new Error("Tu cuenta aún no tiene una ficha estudiantil verificada.");
-   const er=await db().from("ania_enrollments").select("id,student_id,academic_year_id,academic_group_id,enrollment_status").eq("institution_id",state.institutionId).eq("student_id",link.data.student_id).eq("enrollment_status","active");
-   if(er.error)throw er.error;state.enrollments=er.data||[];
-   const sub=await db().from("ania_activity_submissions").select("id,activity_id,enrollment_id,content,submission_status,submitted_at,score,feedback,graded_at").eq("institution_id",state.institutionId).eq("student_user_id",c.user.id);
-   if(sub.error)throw sub.error;state.submissions=sub.data||[];
+  const ctx=auth(),x=snap();if(!db()||!ctx?.user||!x?.activeInstitutionId)throw new Error("Inicia sesión y selecciona una institución.");
+  state.institutionId=x.activeInstitutionId;state.membershipId=(x.memberships||[]).find(m=>m.institution_id===state.institutionId&&m.user_id===ctx.user.id)?.id||null;
+  const offline=window.ANIA_OFFLINE,key="activities:bundle:"+state.institutionId;
+  if(!navigator.onLine){
+   const cached=await offline?.cacheGet(ctx.user.id,key);if(!cached)throw new Error("No hay actividades guardadas para este dispositivo. Conéctate y abre el módulo antes de trabajar sin internet.");
+   state.assignments=cached.assignments||[];state.groups=cached.groups||[];state.subjects=cached.subjects||[];state.activities=cached.activities||[];state.enrollments=cached.enrollments||[];state.submissions=cached.submissions||[];
+  }else{
+   const [ar,gr,sr,act]=await Promise.all([
+    db().from("ania_teacher_assignments").select("id,teacher_membership_id,academic_group_id,subject_id,assignment_status").eq("institution_id",state.institutionId).eq("assignment_status","active"),
+    db().from("ania_academic_groups").select("id,name,academic_year_id").eq("institution_id",state.institutionId),
+    db().from("ania_subjects").select("id,name").eq("institution_id",state.institutionId),
+    db().from("ania_learning_activities").select("id,institution_id,assignment_id,academic_group_id,academic_year_id,subject_id,teacher_membership_id,activity_type,title,instructions,due_at,max_score,activity_status,created_at").eq("institution_id",state.institutionId).order("created_at",{ascending:false})
+   ]);
+   for(const q of [ar,gr,sr,act])if(q.error)throw q.error;
+   state.assignments=ar.data||[];state.groups=gr.data||[];state.subjects=sr.data||[];state.activities=act.data||[];state.enrollments=[];state.submissions=[];
+   if(student()){
+    const link=await db().from("ania_student_membership_links").select("student_id").eq("institution_id",state.institutionId).eq("link_status","active").not("verified_at","is",null).maybeSingle();
+    if(link.error)throw link.error;if(!link.data)throw new Error("Tu cuenta aún no tiene una ficha estudiantil verificada.");
+    const er=await db().from("ania_enrollments").select("id,student_id,academic_year_id,academic_group_id,enrollment_status").eq("institution_id",state.institutionId).eq("student_id",link.data.student_id).eq("enrollment_status","active");
+    if(er.error)throw er.error;state.enrollments=er.data||[];
+    const sub=await db().from("ania_activity_submissions").select("id,activity_id,enrollment_id,content,submission_status,submitted_at,score,feedback,graded_at").eq("institution_id",state.institutionId).eq("student_user_id",ctx.user.id);
+    if(sub.error)throw sub.error;state.submissions=sub.data||[];
+   }
+   try{await offline?.cachePut(ctx.user.id,key,{assignments:state.assignments,groups:state.groups,subjects:state.subjects,activities:state.activities,enrollments:state.enrollments,submissions:state.submissions});}catch(cacheError){console.warn("ANIA: no se pudo guardar la caché de actividades",cacheError);}
+  }
+  if(student()&&offline?.pendingActivitySubmissions){
+   const pending=await offline.pendingActivitySubmissions(ctx.user.id);
+   for(const p of pending){const existing=state.submissions.find(s=>s.activity_id===p.activity_id&&s.enrollment_id===p.enrollment_id);if(existing){existing.content=p.content;existing.offline_pending=true;}else state.submissions.push({...p,id:"offline:"+p.queueId,submission_status:"submitted",score:null,feedback:null,offline_pending:true});}
   }
   if(state.selected&&!state.activities.some(a=>a.id===state.selected))state.selected=null;
   if(state.selected&&(teacher()||manager()))await loadRoster();
@@ -35,12 +46,18 @@
  function ownAssignments(){return state.assignments.filter(a=>manager()||a.teacher_membership_id===state.membershipId);}
  async function loadRoster(){
   const a=state.activities.find(x=>x.id===state.selected);if(!a)return;
+  const owner=auth()?.user?.id,key="activities:roster:"+state.institutionId+":"+a.id,offline=window.ANIA_OFFLINE;
+  if(!navigator.onLine){
+   const cached=await offline?.cacheGet(owner,key);if(!cached)throw new Error("No hay lista de estudiantes guardada para esta actividad. Conéctate para cargarla primero.");
+   state.enrollments=cached.enrollments||[];state.students=cached.students||[];state.submissions=cached.submissions||[];return;
+  }
   const [er,sr,sr2]=await Promise.all([
    db().from("ania_enrollments").select("id,student_id,enrollment_status").eq("institution_id",state.institutionId).eq("academic_year_id",a.academic_year_id).eq("academic_group_id",a.academic_group_id).eq("enrollment_status","active"),
    db().from("ania_students").select("id,first_names,last_names,student_code").eq("institution_id",state.institutionId).eq("student_status","active").order("last_names"),
    db().from("ania_activity_submissions").select("id,enrollment_id,student_user_id,content,submission_status,submitted_at,score,feedback,graded_at").eq("institution_id",state.institutionId).eq("activity_id",a.id)
   ]);
   for(const q of [er,sr,sr2])if(q.error)throw q.error;state.enrollments=er.data||[];state.students=sr.data||[];state.submissions=sr2.data||[];
+  try{await offline?.cachePut(owner,key,{enrollments:state.enrollments,students:state.students,submissions:state.submissions});}catch(cacheError){console.warn("ANIA: no se pudo guardar la lista de entregas",cacheError);}
  }
  function render(){
   const mine=ownAssignments(),canManage=teacher()||manager();
