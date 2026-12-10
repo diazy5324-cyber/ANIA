@@ -14,11 +14,12 @@
   simulacros:{title:"Simulacros",sub:"Construye pruebas a partir de preguntas publicadas y configura su disponibilidad.",eyebrow:"Evaluación aplicada",intro:"Instrumentos listos para la práctica evaluativa"},
   docentes:{title:"Docentes y grupos",sub:"Organiza asignaciones, cursos y procesos de acompañamiento.",eyebrow:"Comunidad docente",intro:"Equipos de trabajo conectados"},
   estudiantes:{title:"Estudiantes",sub:"Consulta y acompaña la trayectoria de aprendizaje de cada estudiante.",eyebrow:"Comunidad estudiantil",intro:"Cada estudiante, una trayectoria"},
+  vinculos:{title:"Vinculación de cuentas de estudiantes",sub:"Verifica qué cuenta autenticada corresponde a cada ficha oficial.",eyebrow:"Identidad estudiantil",intro:"Una identidad digital vinculada a cada ficha escolar"},
   acudientes:{title:"Acudientes y familia",sub:"Administra los vínculos familiares y consulta la información autorizada de los estudiantes.",eyebrow:"Comunidad familiar",intro:"Familia e institución conectadas"},
   recursos:{title:"Recursos y aula virtual",sub:"Conecta materiales, actividades, entregas y comunicación.",eyebrow:"Enseñanza y aprendizaje",intro:"Recursos disponibles para aprender y enseñar"},
   informes:{title:"Informes institucionales",sub:"Convierte la información autorizada en seguimiento y decisiones.",eyebrow:"Analítica educativa",intro:"Información clara para decidir mejor"}
  };
- const connected=new Set(["instituciones","configuracion","usuarios","estructura","academico","planeacion","asistencia","evaluacion","preguntas","simulacros","docentes","estudiantes","acudientes"]);
+ const connected=new Set(["instituciones","configuracion","usuarios","estructura","academico","planeacion","asistencia","evaluacion","preguntas","simulacros","docentes","estudiantes","vinculos","acudientes"]);
  const labels={platform_admin:"Administrador de plataforma",institution_admin:"Administrador institucional",academic_coordinator:"Coordinación académica",administrative_staff:"Personal administrativo",teacher:"Docente",student:"Estudiante",guardian:"Acudiente"};
  const content=document.querySelector(".content"),hero=document.querySelector(".hero");if(!content||!hero)return;
  let activeView="inicio";
