@@ -332,6 +332,43 @@ main{min-width:0}
 }
 @media(prefers-reduced-motion:reduce){#ania-workspace *,aside,.menu-overlay{transition:none!important;scroll-behavior:auto!important}}
 
+
+/* ANIA · pantallas de presentación por perfil (sin datos simulados). */
+.ania-profile-showcase{margin:26px 0 34px}
+.ania-showcase-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:17px}
+.ania-showcase-kicker{font-size:10px;letter-spacing:2px;font-weight:850;color:#238b8b}
+.ania-showcase-head h2{margin:7px 0 5px;font-size:clamp(22px,2.6vw,31px);letter-spacing:-.8px;color:#163650}
+.ania-showcase-head p{margin:0;color:#6b7e8d;font-size:13px}
+.ania-preview-pill{flex:0 0 auto;padding:7px 12px;border:1px solid #d8e8e8;border-radius:30px;background:#f4fbfa;color:#277d7b;font-size:10px;font-weight:800}
+.ania-profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}
+.ania-profile-card{min-width:0;padding:19px;border:1px solid #e0e9ef;border-radius:19px;background:linear-gradient(150deg,#fff 0%,#fbfdfe 100%);box-shadow:0 9px 25px #183c5609;overflow:hidden}
+.ania-profile-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ania-profile-icon{width:39px;height:39px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(140deg,#e1f5f1,#e9f1fa);color:#267c83;font-size:21px;font-weight:800}
+.ania-profile-tag{font-size:10px;letter-spacing:.4px;color:#398b8a;font-weight:800}
+.ania-profile-card h3{margin:12px 0 5px;font-size:18px;color:#183a54}
+.ania-profile-desc{min-height:42px;margin:0;color:#687c8c;font-size:12px;line-height:1.65}
+.ania-mini-screen{height:122px;margin:15px 0 13px;padding:9px;display:grid;grid-template-columns:49px 1fr;gap:9px;border:1px solid #e1eaf0;border-radius:12px;background:#f5f8fa;overflow:hidden}
+.ania-mini-sidebar{display:flex;flex-direction:column;align-items:center;gap:8px;padding:7px 5px;border-radius:8px;background:#12344f}
+.ania-mini-brand{width:22px;height:22px;display:grid;place-items:center;border-radius:7px;background:linear-gradient(140deg,#6bd3c6,#e9bc66);color:#12344f;font-size:13px;font-weight:900}
+.ania-mini-sidebar i{width:25px;height:5px;border-radius:8px;background:#ffffff45}
+.ania-mini-main{padding:6px 4px;min-width:0}
+.ania-mini-line{width:43%;height:6px;border-radius:8px;background:#b8cbd6;margin:5px 0}
+.ania-mini-line.wide{width:68%;height:8px;background:#6d9aa9}
+.ania-mini-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:11px 0}
+.ania-mini-stats span{height:27px;border:1px solid #dfe8ee;border-radius:5px;background:linear-gradient(150deg,#fff,#e9f5f4)}
+.ania-mini-content{display:grid;grid-template-columns:1.2fr 1fr;gap:6px}
+.ania-mini-content span{height:28px;border:1px solid #e1e9ee;border-radius:5px;background:#fff}
+.ania-profile-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.ania-profile-links button{min-width:0;display:flex;align-items:center;justify-content:space-between;gap:5px;padding:8px 9px;border:1px solid #e1eaf0;border-radius:9px;background:#fff;color:#315a75;font-size:11px;text-align:left;cursor:pointer}
+.ania-profile-links button:hover{border-color:#9bd5ce;background:#f4fbfa}
+.ania-profile-links button span{color:#2d9a94;font-size:15px}
+.ania-profile-foot{margin-top:12px;padding-top:10px;border-top:1px solid #edf1f4;color:#8493a0;font-size:10px;line-height:1.5}
+.ania-showcase-note{display:flex;align-items:flex-start;gap:11px;margin-top:16px;padding:14px 16px;border:1px solid #dcece9;border-radius:13px;background:#f5fbfa}
+.ania-showcase-note>span{color:#c18b32;font-size:18px}
+.ania-showcase-note strong{font-size:12px;color:#24516a}
+.ania-showcase-note p{margin:3px 0 0;color:#6b7e8d;font-size:11px;line-height:1.6}
+@media(max-width:720px){.ania-showcase-head{align-items:flex-start;flex-direction:column}.ania-profile-grid{grid-template-columns:minmax(0,1fr)}.ania-profile-card{padding:16px}.ania-profile-desc{min-height:0}.ania-mini-screen{height:116px}}
+
 </style>
 </head>
 <body>
