@@ -48,49 +48,33 @@ const logout = panel.querySelector("#ania-logout");
 const bootstrapAdmin = panel.querySelector("#ania-bootstrap-admin");
 const BOOTSTRAP_ACCOUNT_ID = "cdee1f44-f7f8-4b43-afcb-ff20e268fd33";
 const registration = document.createElement("div");
-registration.id = "ania-role-registration";
-registration.style.cssText = "grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;padding:14px;border:1px solid #e1e9ef;border-radius:12px;background:#f8fbfd";
-registration.innerHTML = `
-  <div style="grid-column:1/-1"><strong style="color:#173a59">Registro según tu rol</strong><p style="margin:4px 0 8px;color:#68798a;font-size:12px">Selecciona tu perfil. La cuenta se crea primero y el rol queda pendiente de aprobación. El administrador general de ANIA no se registra desde aquí.</p></div>
-  <label style="display:grid;gap:5px;font-size:12px;color:#53697b">Quiero registrarme como
-    <select id="ania-register-role" style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit">
-      <option value="">Selecciona tu rol</option><option value="rector">Rector / rectora</option><option value="academic_coordinator">Coordinador(a)</option><option value="teacher">Docente</option><option value="administrative_staff">Secretaria</option><option value="student">Estudiante</option>
-    </select>
-  </label>
-  <label style="display:grid;gap:5px;font-size:12px;color:#53697b">Nombre completo
-    <input id="ania-register-name" maxlength="160" autocomplete="name" placeholder="Nombres y apellidos" style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit">
-  </label>
-  <label style="display:grid;gap:5px;font-size:12px;color:#53697b">Teléfono
-    <input id="ania-register-phone" maxlength="40" autocomplete="tel" placeholder="Teléfono de contacto" style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit">
-  </label>
-  <label id="ania-register-institution-wrap" style="display:grid;gap:5px;font-size:12px;color:#53697b">Institución educativa
-    <input id="ania-register-institution" maxlength="200" placeholder="Nombre oficial de la institución" style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit">
-  </label>
-  <label id="ania-register-code-wrap" style="display:grid;gap:5px;font-size:12px;color:#53697b">Código DANE de la institución
-    <input id="ania-register-code" maxlength="20" inputmode="numeric" placeholder="Código DANE" style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit">
-  </label>
-  <p id="ania-register-role-help" style="grid-column:1/-1;margin:0;color:#68798a;font-size:12px">Elige un rol para ver los datos que debes completar.</p>
-`;
-form.insertBefore(registration, login);
-const registerRole = registration.querySelector("#ania-register-role");
-const registerName = registration.querySelector("#ania-register-name");
-const registerPhone = registration.querySelector("#ania-register-phone");
-const registerInstitution = registration.querySelector("#ania-register-institution");
-const registerCode = registration.querySelector("#ania-register-code");
-const registerHelp = registration.querySelector("#ania-register-role-help");
-const institutionWrap = registration.querySelector("#ania-register-institution-wrap");
-const codeWrap = registration.querySelector("#ania-register-code-wrap");
-registerRole.addEventListener("change", () => {
-  const role = registerRole.value;
-  const labels = {rector:"Después de crear y confirmar tu cuenta, completa el registro de rector con departamento, municipio e institución. La aprobación corresponde al administrador general.",academic_coordinator:"Tu solicitud de coordinación será revisada por el administrador general y debe corresponder a una institución ya aprobada.",teacher:"Tu solicitud como docente requiere una institución aprobada. No podrás acceder a datos académicos hasta que se autorice tu vinculación.",administrative_staff:"Tu solicitud como secretaria requiere una institución aprobada y autorización expresa.",student:"Tu solicitud como estudiante requiere una institución aprobada y verificación de matrícula."};
-  registerHelp.textContent = labels[role] || "Elige un rol para ver los datos que debes completar.";
-  const needsInstitution = Boolean(role && role !== "rector");
-  institutionWrap.hidden = !needsInstitution;
-  codeWrap.hidden = !needsInstitution;
-});
-institutionWrap.hidden = true;
-codeWrap.hidden = true;
-
+registration.id="ania-role-registration";
+registration.style.cssText="grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;padding:16px;border:1px solid #d8e7ee;border-radius:13px;background:#f5fafc";
+registration.innerHTML=`
+<div style="grid-column:1/-1"><strong style="color:#173a59;font-size:16px">Crear cuenta en ANIA</strong><p style="margin:4px 0 8px;color:#68798a;font-size:12px">Selecciona tu rol y ubica tu institución. El código oficial se consulta automáticamente; no necesitas conocerlo. El administrador general revisará tu solicitud antes de habilitar el perfil.</p></div>
+<label style="display:grid;gap:5px;font-size:12px;color:#53697b">Quiero registrarme como<select id="ania-register-role" required style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit"><option value="">Selecciona tu rol</option><option value="rector">Rector / rectora</option><option value="academic_coordinator">Coordinador(a)</option><option value="teacher">Docente</option><option value="administrative_staff">Secretaria</option><option value="student">Estudiante</option></select></label>
+<label style="display:grid;gap:5px;font-size:12px;color:#53697b">Nombre completo<input id="ania-register-name" maxlength="160" autocomplete="name" placeholder="Nombres y apellidos" required style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit"></label>
+<label style="display:grid;gap:5px;font-size:12px;color:#53697b">Teléfono<input id="ania-register-phone" maxlength="40" autocomplete="tel" placeholder="Teléfono de contacto" style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit"></label>
+<label style="display:grid;gap:5px;font-size:12px;color:#53697b">Departamento<select id="ania-register-department" required style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit"><option value="">Cargando departamentos…</option></select></label>
+<label style="display:grid;gap:5px;font-size:12px;color:#53697b">Municipio<select id="ania-register-municipality" required disabled style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit"><option value="">Selecciona primero un departamento</option></select></label>
+<label style="display:grid;gap:5px;font-size:12px;color:#53697b">Buscar colegio<input id="ania-register-school-search" type="search" maxlength="100" placeholder="Escribe el nombre del colegio" disabled style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit"></label>
+<label style="display:grid;gap:5px;font-size:12px;color:#53697b">Colegio / institución educativa<select id="ania-register-school" required disabled style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit"><option value="">Selecciona primero un municipio</option></select></label>
+<p id="ania-register-role-help" style="grid-column:1/-1;margin:0;color:#68798a;font-size:12px">Todos los perfiles institucionales deben seleccionar su departamento, municipio y colegio.</p>`;
+form.prepend(registration);
+const registerRole=registration.querySelector("#ania-register-role"),registerName=registration.querySelector("#ania-register-name"),registerPhone=registration.querySelector("#ania-register-phone"),registerDepartment=registration.querySelector("#ania-register-department"),registerMunicipality=registration.querySelector("#ania-register-municipality"),registerSchoolSearch=registration.querySelector("#ania-register-school-search"),registerSchool=registration.querySelector("#ania-register-school"),registerHelp=registration.querySelector("#ania-register-role-help");
+const registrationApi="https://www.datos.gov.co/resource/cfw5-qzt5.json",registrationYear="2025";
+let registrationDepartments=[],registrationMunicipalities=[],registrationSchools=[];
+async function registrationCatalog(params){const url=new URL(registrationApi);Object.entries(params).forEach(([key,value])=>url.searchParams.set(key,value));const response=await fetch(url.toString(),{headers:{Accept:"application/json"}});if(!response.ok)throw new Error("No fue posible consultar el catálogo de colegios ("+response.status+").");const rows=await response.json();if(!Array.isArray(rows))throw new Error("El catálogo de instituciones devolvió datos inválidos.");return rows;}
+async function loadRegistrationDepartments(){registerDepartment.disabled=true;registerDepartment.innerHTML='<option value="">Cargando departamentos…</option>';const rows=await registrationCatalog({"$select":"cod_dane_departamento,departamento","$where":"a_o="+registrationYear,"$group":"cod_dane_departamento,departamento","$order":"departamento","$limit":"100"});registrationDepartments=rows.filter(row=>row.cod_dane_departamento&&row.departamento);registerDepartment.innerHTML='<option value="">Selecciona un departamento</option>'+registrationDepartments.map(row=>'<option value="'+String(row.cod_dane_departamento)+'">'+row.departamento+'</option>').join("");registerDepartment.disabled=false;}
+function resetRegistrationMunicipality(){registerMunicipality.disabled=true;registerMunicipality.innerHTML='<option value="">Selecciona primero un departamento</option>';registerSchoolSearch.disabled=true;registerSchoolSearch.value="";registerSchool.disabled=true;registerSchool.innerHTML='<option value="">Selecciona primero un municipio</option>';registrationMunicipalities=[];registrationSchools=[];}
+async function loadRegistrationMunicipalities(code){resetRegistrationMunicipality();registerMunicipality.innerHTML='<option value="">Cargando municipios…</option>';const rows=await registrationCatalog({"$select":"cod_dane_municipio,municipio","$where":"a_o="+registrationYear+" AND cod_dane_departamento="+Number(code),"$group":"cod_dane_municipio,municipio","$order":"municipio","$limit":"2000"});registrationMunicipalities=rows.filter(row=>row.cod_dane_municipio&&row.municipio);registerMunicipality.innerHTML='<option value="">Selecciona un municipio</option>'+registrationMunicipalities.map(row=>'<option value="'+String(row.cod_dane_municipio)+'">'+row.municipio+'</option>').join("");registerMunicipality.disabled=false;}
+function renderRegistrationSchools(){const term=registerSchoolSearch.value.trim().toLocaleLowerCase("es"),filtered=registrationSchools.filter(row=>!term||String(row.nombre_establecimiento).toLocaleLowerCase("es").includes(term));registerSchool.innerHTML='<option value="">Selecciona tu colegio ('+filtered.length+')</option>'+filtered.map(row=>'<option value="'+String(row.codigo_dane)+'">'+row.nombre_establecimiento+'</option>').join("");registerSchool.disabled=filtered.length===0;if(!filtered.length)registerSchool.innerHTML='<option value="">No hay coincidencias para esa búsqueda</option>';}
+async function loadRegistrationSchools(depCode,munCode){registerSchool.disabled=true;registerSchoolSearch.disabled=true;registerSchool.innerHTML='<option value="">Cargando colegios…</option>';registrationSchools=[];const rows=await registrationCatalog({"$select":"codigo_dane,nombre_establecimiento","$where":"a_o="+registrationYear+" AND cod_dane_departamento="+Number(depCode)+" AND cod_dane_municipio="+Number(munCode),"$group":"codigo_dane,nombre_establecimiento","$order":"nombre_establecimiento","$limit":"5000"});registrationSchools=rows.filter(row=>row.codigo_dane&&row.nombre_establecimiento);registerSchoolSearch.disabled=false;renderRegistrationSchools();}
+registerDepartment.addEventListener("change",async()=>{try{await loadRegistrationMunicipalities(registerDepartment.value);}catch(error){say(error.message,true);resetRegistrationMunicipality();}});
+registerMunicipality.addEventListener("change",async()=>{try{await loadRegistrationSchools(registerDepartment.value,registerMunicipality.value);}catch(error){say(error.message,true);registerSchool.disabled=true;registerSchoolSearch.disabled=true;}});
+registerSchoolSearch.addEventListener("input",renderRegistrationSchools);
+registerRole.addEventListener("change",()=>{const labels={rector:"Tu solicitud de rectoría incluye el registro de la institución y será revisada por la administración general.",academic_coordinator:"La coordinación quedará pendiente de aprobación y validación por la administración general.",teacher:"Tu vinculación docente será revisada antes de habilitar el acceso académico.",administrative_staff:"Tu perfil de secretaría requiere aprobación institucional.",student:"Tu matrícula y perfil de estudiante deberán ser verificados."};registerHelp.textContent=labels[registerRole.value]||"Todos los perfiles institucionales deben seleccionar su departamento, municipio y colegio.";});
+loadRegistrationDepartments().catch(error=>{registerDepartment.innerHTML='<option value="">No se pudo cargar el catálogo</option>';registerHelp.textContent=error.message+" Recarga la página para volver a intentarlo.";say(error.message,true);});
 
 function say(text, bad = false) {
   message.textContent = text;
@@ -250,30 +234,19 @@ if (!configured) {
 
   let roleRequestSubmittedFor = "";
   window.addEventListener("ania:authorization", async event => {
-    const context = event.detail || {};
-    if (!context.user) return;
-    const metadata = context.user.user_metadata || {};
-    const requestedRole = metadata.requested_role;
-    if (requestedRole && requestedRole !== "rector" && ["academic_coordinator","teacher","administrative_staff","student"].includes(requestedRole) && roleRequestSubmittedFor !== context.user.id) {
-      roleRequestSubmittedFor = context.user.id;
-      const { data: existingRequest } = await supabase.from("ania_role_requests").select("id").eq("user_id",context.user.id).eq("status","pending").maybeSingle();
-      if (!existingRequest) {
-        const { error: requestError } = await supabase.from("ania_role_requests").insert({
-          user_id:context.user.id,requested_role:requestedRole,
-          applicant_name:String(metadata.full_name || context.user.email || "").slice(0,160),
-          applicant_phone:String(metadata.phone || "").slice(0,40) || null,
-          applicant_email:context.user.email,
-          institution_name:String(metadata.requested_institution_name || "").slice(0,200),
-          institution_code:String(metadata.requested_institution_code || "").slice(0,20),
-          status:"pending"
-        });
-        if (requestError) {
-          roleRequestSubmittedFor = "";
-          say("Tu cuenta está creada, pero no se pudo enviar la solicitud de rol. Verifica el código DANE y que la institución esté registrada en ANIA. "+requestError.message,true);
-        } else say("Tu solicitud de rol fue enviada. El administrador general revisará tu institución y autorizará el perfil antes de habilitar los módulos.");
-      } else say("Ya tienes una solicitud de rol pendiente de revisión.");
+    const context=event.detail||{};if(!context.user)return;
+    const metadata=context.user.user_metadata||{},requestedRole=metadata.requested_role;
+    const validRoles=["rector","academic_coordinator","teacher","administrative_staff","student"];
+    if(validRoles.includes(requestedRole)&&roleRequestSubmittedFor!==context.user.id){
+      roleRequestSubmittedFor=context.user.id;
+      const common={user_id:context.user.id,applicant_name:String(metadata.full_name||context.user.email||"").slice(0,160),applicant_phone:String(metadata.phone||"").slice(0,40)||null,applicant_email:context.user.email,institution_name:String(metadata.requested_institution_name||"").slice(0,200),institution_code:String(metadata.requested_institution_code||"").slice(0,20),department_code:String(metadata.requested_department_code||"").slice(0,20),department_name:String(metadata.requested_department_name||"").slice(0,120),municipality_code:String(metadata.requested_municipality_code||"").slice(0,20),municipality_name:String(metadata.requested_municipality_name||"").slice(0,120),status:"pending"};
+      const table=requestedRole==="rector"?"ania_institution_requests":"ania_role_requests",payload=requestedRole==="rector"?common:{...common,requested_role:requestedRole};
+      const {data:existingRequest,error:lookupError}=await supabase.from(table).select("id").eq("user_id",context.user.id).eq("status","pending").maybeSingle();
+      if(lookupError){roleRequestSubmittedFor="";say("Tu cuenta está creada, pero no se pudo verificar tu solicitud. "+lookupError.message,true);}
+      else if(!existingRequest){const {error:requestError}=await supabase.from(table).insert(payload);if(requestError){roleRequestSubmittedFor="";say("Tu cuenta está creada, pero no se pudo enviar la solicitud institucional. "+requestError.message,true);}else say(requestedRole==="rector"?"Solicitud de registro institucional enviada. La administración general revisará el colegio y tu perfil de rector.":"Solicitud enviada. La administración general revisará el colegio y autorizará tu perfil antes de habilitar los módulos.");}
+      else say("Ya tienes una solicitud institucional pendiente de revisión.");
     }
-    if (context.error) {
+  if (context.error) {
       say(context.error, true);
       return;
     }
@@ -321,13 +294,16 @@ if (!configured) {
     const role = registerRole.value;
     const fullName = registerName.value.trim();
     const phone = registerPhone.value.trim();
-    const institutionName = registerInstitution.value.trim();
-    const institutionCode = registerCode.value.trim();
+    const department=registrationDepartments.find(row=>String(row.cod_dane_departamento)===registerDepartment.value);
+    const municipality=registrationMunicipalities.find(row=>String(row.cod_dane_municipio)===registerMunicipality.value);
+    const school=registrationSchools.find(row=>String(row.codigo_dane)===registerSchool.value);
+    const institutionName=school?.nombre_establecimiento||"";
+    const institutionCode=school?.codigo_dane?String(school.codigo_dane):"";
     if (!address || !secret) { say("Escribe tu correo y una contraseña para crear la cuenta.", true); (!address ? email : password).focus(); return; }
     if (secret.length < 8) { say("La contraseña debe tener al menos 8 caracteres.", true); password.focus(); return; }
     if (!role) { say("Selecciona el rol con el que deseas registrarte.", true); registerRole.focus(); return; }
     if (!fullName) { say("Escribe tu nombre completo.", true); registerName.focus(); return; }
-    if (role !== "rector" && (!institutionName || !institutionCode)) { say("Escribe el nombre y el código DANE de tu institución educativa.", true); (!institutionName ? registerInstitution : registerCode).focus(); return; }
+    if(!department||!municipality||!school){say("Selecciona el departamento, el municipio y el colegio del catálogo.",true);(!department?registerDepartment:!municipality?registerMunicipality:registerSchool).focus();return;}
     signup.disabled = true;
     say("Creando cuenta y enviando verificación de correo…");
     try {
@@ -336,7 +312,7 @@ if (!configured) {
         password: secret,
         options: {
           emailRedirectTo: AUTH_REDIRECT_URL,
-          data: { requested_role: role, full_name: fullName, phone, requested_institution_name: institutionName, requested_institution_code: institutionCode }
+          data: { requested_role:role,full_name:fullName,phone,requested_institution_name:institutionName,requested_institution_code:institutionCode,requested_department_code:String(department.cod_dane_departamento),requested_department_name:department.departamento,requested_municipality_code:String(municipality.cod_dane_municipio),requested_municipality_name:municipality.municipio }
         }
       });
       if (error) throw error;
