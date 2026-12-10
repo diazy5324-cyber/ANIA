@@ -1,25 +1,42 @@
-/* ANIA · navegación principal por los seis perfiles institucionales. */
+/* ANIA · menú organizado por rol y áreas funcionales. */
 (() => {
  const nav=document.getElementById("ania-navigation");
  if(!nav)return;
  const definitions=[
-  {key:"platform_admin",title:"Administrador general",icon:"✦",items:[
-   ["Resumen de plataforma","inicio"],["Instituciones educativas","instituciones"],["Solicitudes de registro","solicitudes-institucionales"],["Registro territorial de rectoría","registro-rector"],["Configuración global","configuracion"],["Usuarios y permisos","usuarios"],["Directorio institucional","instituciones"],["Informes generales","informes"],["Alertas tempranas","alertas"],["Cierre académico","cierre-academico"]
+  {key:"platform_admin",title:"Administrador general",icon:"✦",sections:[
+   ["Gobierno de la plataforma",[["Resumen general","inicio"],["Instituciones educativas","instituciones"],["Solicitudes de registro","solicitudes-institucionales"],["Registro territorial de rectoría","registro-rector"]]],
+   ["Seguridad y configuración",[["Configuración global","configuracion"],["Usuarios y permisos","usuarios"]]],
+   ["Supervisión académica",[["Informes generales","informes"],["Alertas tempranas","alertas"],["Cierre académico","cierre-academico"]]]
   ]},
-  {key:"rector",title:"Rector",icon:"▣",items:[
-   ["Panel de rectoría","inicio"],["Mi institución","instituciones"],["Configuración institucional","configuracion"],["Usuarios y permisos","usuarios"],["Secretaría académica","secretaria"],["Estructura académica","estructura"],["Docentes y grupos","docentes"],["Estudiantes","estudiantes"],["Horarios","horarios"],["Gestión académica","academico"],["Cobertura curricular","cobertura"],["Acompañamiento docente","acompanamiento-docente"],["Informes académicos","informes"],["Alertas tempranas","alertas"],["Calendario","calendario"],["Comunicados","comunicados"],["Documentos y constancias","documentos"],["Carnés estudiantiles","carnes"],["Cierre y transición académica","cierre-academico"],["Laboratorios virtuales","laboratorios"],["Centro de experiencias","espacios-academicos"]
+  {key:"rector",title:"Rector",icon:"▣",sections:[
+   ["Dirección institucional",[["Panel de rectoría","inicio"],["Mi institución","instituciones"],["Configuración institucional","configuracion"],["Usuarios y permisos","usuarios"]]],
+   ["Gestión académica",[["Estructura académica","estructura"],["Docentes y asignaciones","docentes"],["Estudiantes y grupos","estudiantes"],["Horarios institucionales","horarios"],["Calendario académico","calendario"]]],
+   ["Calidad y seguimiento",[["Gestión académica y planes de área","academico"],["Cobertura curricular","cobertura"],["Acompañamiento docente","acompanamiento-docente"],["Informes académicos","informes"],["Alertas tempranas","alertas"],["Cierre y transición académica","cierre-academico"]]],
+   ["Servicios académicos",[["Secretaría académica","secretaria"],["Documentos y constancias","documentos"],["Carnés estudiantiles","carnes"],["Comunicados institucionales","comunicados"],["Laboratorios y experiencias","laboratorios"],["Salas académicas especializadas","espacios-academicos"]]]
   ]},
-  {key:"academic_coordinator",title:"Coordinador",icon:"◈",items:[
-   ["Panel de coordinación","inicio"],["Estructura académica","estructura"],["Docentes y asignaciones","docentes"],["Estudiantes y grupos","estudiantes"],["Gestión académica","academico"],["Planeación de clases","planeacion"],["Horarios","horarios"],["Asistencia","asistencia"],["Centro de evaluación","evaluacion"],["Rúbricas y competencias","competencias"],["Banco de preguntas","preguntas"],["Simulacros","simulacros"],["Revisión de hojas","revision-hojas"],["Cobertura curricular","cobertura"],["Acompañamiento docente","acompanamiento-docente"],["Tutorías","tutorias"],["Planes de mejoramiento","mejoramiento"],["Seguimiento estudiantil","seguimiento"],["Laboratorios virtuales","laboratorios"],["Experiencias académicas","espacios-academicos"],["Informes y alertas","informes"],["Calendario","calendario"],["Comunicados","comunicados"]
+  {key:"academic_coordinator",title:"Coordinador",icon:"◈",sections:[
+   ["Organización académica",[["Panel de coordinación","inicio"],["Estructura académica","estructura"],["Docentes y asignaciones","docentes"],["Estudiantes y grupos","estudiantes"],["Horarios","horarios"],["Calendario académico","calendario"]]],
+   ["Planeación y currículo",[["Gestión académica y planes de área","academico"],["Planeación de clases","planeacion"],["Cobertura curricular","cobertura"],["Acompañamiento docente","acompanamiento-docente"]]],
+   ["Evaluación y resultados",[["Asistencia","asistencia"],["Centro integral de evaluación","evaluacion"],["Rúbricas y competencias","competencias"],["Banco de preguntas","preguntas"],["Simulacros","simulacros"],["Instrumentos imprimibles","instrumentos"],["Revisión de hojas","revision-hojas"],["Informes académicos","informes"],["Alertas tempranas","alertas"]]],
+   ["Acompañamiento y experiencias",[["Tutorías","tutorias"],["Planes de mejoramiento","mejoramiento"],["Seguimiento estudiantil","seguimiento"],["Laboratorios virtuales","laboratorios"],["Salas académicas especializadas","espacios-academicos"],["Comunicados","comunicados"]]]
   ]},
-  {key:"teacher",title:"Docente",icon:"▤",items:[
-   ["Mi panel docente","inicio"],["Mis grupos y estudiantes","estudiantes"],["Planeación de clases","planeacion"],["Mi horario","horarios"],["Asistencia","asistencia"],["Clases virtuales","clases-virtuales"],["Aula virtual de inglés","aula-ingles"],["Gestión académica y planes de área","academico"],["Guías y talleres","guias"],["Actividades y entregas","actividades"],["Centro de evaluación","evaluacion"],["Rúbricas y competencias","competencias"],["Banco de preguntas","preguntas"],["Simulacros","simulacros"],["Instrumentos imprimibles","instrumentos"],["Revisión de hojas","revision-hojas"],["Tutorías","tutorias"],["Planes de mejoramiento","mejoramiento"],["Observador y seguimiento","seguimiento"],["Recursos de aprendizaje","recursos"],["Laboratorios virtuales","laboratorios"],["Centro de experiencias","espacios-academicos"],["Cobertura curricular","cobertura"],["Comunicados","comunicados"],["Mensajería","mensajeria"],["Calendario","calendario"]
+  {key:"teacher",title:"Docente",icon:"▤",sections:[
+   ["Mi actividad docente",[["Mi panel docente","inicio"],["Mis grupos y estudiantes","estudiantes"],["Mi horario","horarios"],["Calendario académico","calendario"],["Clases virtuales","clases-virtuales"],["Aula virtual de inglés","aula-ingles"]]],
+   ["Enseñanza y planeación",[["Planeación de clases","planeacion"],["Planes de área y gestión académica","academico"],["Guías y talleres","guias"],["Recursos de aprendizaje","recursos"],["Actividades y entregas","actividades"]]],
+   ["Evaluación y calificación",[["Asistencia","asistencia"],["Centro integral de evaluación","evaluacion"],["Rúbricas y competencias","competencias"],["Calificación mediante rúbricas","calificacion-rubricas"],["Banco de preguntas","preguntas"],["Simulacros","simulacros"],["Instrumentos imprimibles","instrumentos"],["Revisión de hojas de respuesta","revision-hojas"]]],
+   ["Seguimiento del aprendizaje",[["Cobertura curricular","cobertura"],["Tutorías académicas","tutorias"],["Planes de mejoramiento","mejoramiento"],["Observador y seguimiento","seguimiento"],["Informes académicos","informes"]]],
+   ["Laboratorios y comunicación",[["Laboratorios virtuales","laboratorios"],["Salas y experiencias académicas 3D","espacios-academicos"],["Mensajería académica","mensajeria"],["Comunicados","comunicados"]]]
   ]},
-  {key:"administrative_staff",title:"Secretaria",icon:"▧",items:[
-   ["Panel de secretaría","inicio"],["Secretaría académica","secretaria"],["Registro de estudiantes","estudiantes"],["Docentes y grupos","docentes"],["Vinculación de cuentas","vinculos"],["Usuarios y permisos","usuarios"],["Documentos y constancias","documentos"],["Carnés estudiantiles","carnes"],["Boletines","boletines"],["Reconocimientos","reconocimientos"],["Cierre y transición académica","cierre-academico"],["Calendario","calendario"],["Comunicados","comunicados"],["Novedades","novedades"],["Mensajería","mensajeria"]
+  {key:"administrative_staff",title:"Secretaria",icon:"▧",sections:[
+   ["Registro y matrícula",[["Panel de secretaría","inicio"],["Secretaría académica","secretaria"],["Registro de estudiantes","estudiantes"],["Docentes y grupos","docentes"],["Vinculación de cuentas estudiantiles","vinculos"]]],
+   ["Trámites académicos",[["Documentos y constancias","documentos"],["Carnés estudiantiles","carnes"],["Boletines","boletines"],["Reconocimientos","reconocimientos"],["Cierre y transición académica","cierre-academico"]]],
+   ["Comunicación institucional",[["Calendario académico","calendario"],["Comunicados","comunicados"],["Centro de novedades","novedades"],["Mensajería","mensajeria"]]]
   ]},
-  {key:"student",title:"Estudiante",icon:"⌂",items:[
-   ["Mi espacio","mi-espacio"],["Mi plan de estudio","plan-estudio"],["Mis boletines","boletines"],["Mi progreso académico","progreso"],["Mi portafolio académico","portafolio"],["Actividades y entregas","actividades"],["Guías y talleres","guias"],["Recursos de aprendizaje","recursos"],["Laboratorios virtuales","laboratorios"],["Centro de experiencias 3D","espacios-academicos"],["Aula virtual de inglés","aula-ingles"],["Clases virtuales","clases-virtuales"],["Mi horario","horarios"],["Calendario académico","calendario"],["Comunicados y novedades","novedades"],["Mensajería privada","mensajeria"],["Documentos académicos","documentos"],["Tutorías","tutorias"]
+  {key:"student",title:"Estudiante",icon:"⌂",sections:[
+   ["Mi vida académica",[["Mi espacio","mi-espacio"],["Mi plan de estudio","plan-estudio"],["Mi horario","horarios"],["Calendario académico","calendario"]]],
+   ["Aprendizaje y actividades",[["Actividades y entregas","actividades"],["Guías y talleres","guias"],["Recursos de aprendizaje","recursos"],["Aula virtual de inglés","aula-ingles"],["Clases virtuales","clases-virtuales"]]],
+   ["Explorar y practicar",[["Laboratorios virtuales","laboratorios"],["Experiencias académicas 3D","espacios-academicos"],["Tutorías académicas","tutorias"]]],
+   ["Mis resultados y comunicaciones",[["Mis boletines","boletines"],["Mi progreso académico","progreso"],["Mi portafolio académico","portafolio"],["Documentos académicos","documentos"],["Comunicados y novedades","novedades"],["Mensajería privada","mensajeria"]]]
   ]}
  ];
  const originals=[...nav.querySelectorAll(".navitem[data-view]")];
@@ -34,13 +51,18 @@
   head.innerHTML='<span class="role-nav-icon">'+def.icon+'</span><span>'+def.title+'</span><span class="role-nav-chevron">⌄</span>';
   const list=document.createElement("div");list.className="role-nav-links";list.hidden=true;
   const seen=new Set();
-  def.items.forEach(([label,view])=>{
-   if(seen.has(view))return;seen.add(view);
-   const source=byView.get(view);if(!source)return;
-   const link=document.createElement("button");link.type="button";link.className="navitem role-nav-link";link.dataset.view=view;
-   link.innerHTML='<span class="navicon">'+(source.querySelector(".navicon")?.textContent||"•")+'</span><span>'+label+'</span>';
-   link.addEventListener("click",()=>{const original=byView.get(view);if(original)original.click();nav.querySelectorAll(".role-nav-link").forEach(x=>x.classList.toggle("active",x===link));});
-   list.appendChild(link);
+  def.sections.forEach(([sectionTitle,items])=>{
+   const category=document.createElement("div");category.className="role-nav-category";
+   const caption=document.createElement("div");caption.className="role-nav-category-title";caption.textContent=sectionTitle;category.appendChild(caption);
+   items.forEach(([label,view])=>{
+    if(seen.has(view))return;seen.add(view);
+    const source=byView.get(view);if(!source)return;
+    const link=document.createElement("button");link.type="button";link.className="navitem role-nav-link";link.dataset.view=view;
+    link.innerHTML='<span class="navicon">'+(source.querySelector(".navicon")?.textContent||"•")+'</span><span>'+label+'</span>';
+    link.addEventListener("click",()=>{const original=byView.get(view);if(original)original.click();nav.querySelectorAll(".role-nav-link").forEach(x=>x.classList.toggle("active",x===link));});
+    category.appendChild(link);
+   });
+   if(category.querySelector(".role-nav-link"))list.appendChild(category);
   });
   head.addEventListener("click",()=>{
    const opening=list.hidden;
@@ -50,23 +72,25 @@
   section.append(head,list);nav.appendChild(section);groups.push({section,head,list,key:def.key});
  });
  nav.appendChild(legacy);
+ let auth={user:null,roles:[],ready:false,error:null};
  function apply(){
-  const ctx=window.ANIA_AUTH_CONTEXT||{},roles=Array.isArray(ctx.roles)?ctx.roles:[];
-  const authenticated=Boolean(ctx.user)&&ctx.ready!==false&&!ctx.error;
+  const ctx=window.ANIA_AUTH_CONTEXT||{};
+  const roles=Array.isArray(ctx.roles)?ctx.roles:auth.roles;
+  const user=ctx.user||auth.user;
+  const authenticated=Boolean(user)&&auth.ready!==false&&!auth.error;
   let visible=authenticated?definitions.filter(d=>roles.includes(d.key)||(d.key==="rector"&&roles.includes("institution_admin"))):definitions;
   if(authenticated&&roles.includes("platform_admin"))visible=definitions.filter(d=>d.key==="platform_admin");
   groups.forEach(g=>{
    const allowed=visible.some(d=>d.key===g.key);
-   g.section.hidden=false;
    g.head.disabled=authenticated&&!allowed;
    g.head.title=authenticated&&!allowed?"Este espacio corresponde a otro rol institucional.":"";
    g.head.classList.toggle("role-nav-locked",authenticated&&!allowed);
    if(authenticated&&!allowed){g.list.hidden=true;g.head.setAttribute("aria-expanded","false");g.section.classList.remove("expanded");}
   });
-  const active=nav.querySelector('.role-nav-link[data-view="'+(document.getElementById("ania-workspace")?.dataset.activeView||"inicio")+'"]');
-  if(active)active.classList.add("active");
+  const activeView=document.getElementById("ania-workspace")?.dataset.activeView||"inicio";
+  nav.querySelectorAll(".role-nav-link").forEach(link=>link.classList.toggle("active",link.dataset.view===activeView));
  }
- window.addEventListener("ania:authorization",apply);
- window.addEventListener("ania:core:institution-context",apply);
+ window.addEventListener("ania:authorization",event=>{auth=event.detail||auth;apply();});
+ window.addEventListener("ania:core:institution-context",event=>{const ctx=event.detail||{};auth={...auth,roles:ctx.activeRoles||[],ready:Boolean(ctx.ready),error:null};apply();});
  apply();
 })();
