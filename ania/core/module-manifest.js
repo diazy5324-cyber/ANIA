@@ -30,7 +30,7 @@
     { id:"student-follow-up", title:"Observador y seguimiento", version:"0.1.0", entrypoint:"seguimiento.js", maturity:"connected-crud", dataSource:"Supabase + RLS + visibilidad familiar verificada" },
     { id:"communications", title:"Comunicados institucionales", version:"0.1.0", entrypoint:"comunicados.js", maturity:"connected-workflow", dataSource:"Supabase + RLS por institución/grupo + confirmación de lectura" },
     { id:"calendar", title:"Calendario académico", version:"0.1.0", entrypoint:"calendario.js", maturity:"connected-crud", dataSource:"Supabase + RLS por institución/grupo" },
-    { id:"evaluation", title:"Evaluaciones y calificaciones", version:"0.1.0", entrypoint:"evaluaciones.js", maturity:"connected-crud", dataSource:"Supabase + RLS + validación SQL" },
+    { id:"evaluation", title:"Centro integral de evaluación", version:"0.2.0", entrypoint:"evaluaciones.js", maturity:"connected-workflow", dataSource:"Evaluaciones diagnósticas, por periodo, talleres y recuperaciones + resultados + RLS + validación SQL" },
     { id:"question-bank", title:"Banco de preguntas", version:"0.1.0", entrypoint:"banco-preguntas.js", maturity:"connected-crud", dataSource:"Supabase + RLS + RPC transaccional" },
     { id:"mock-exams", title:"Simulacros", version:"0.1.0", entrypoint:"simulacros.js", maturity:"connected-crud", dataSource:"Supabase + RLS + validación SQL" },
     { id:"printable-assessments", title:"Instrumentos imprimibles", version:"0.1.0", entrypoint:"instrumentos-imprimibles.js", maturity:"connected-print", dataSource:"Simulacros publicados + preguntas publicadas; sin acceso a claves" },
