@@ -73,7 +73,14 @@
    state.report={studentId,enrollment,period,yearId,rows,subjects,attendanceStats,overall};
    try{await window.ANIA_OFFLINE?.cachePut(auth().user.id,"report-card:"+state.institutionId+":"+enrollment.id+":"+periodId,state.report);}catch(cacheError){console.warn("ANIA: no se pudo guardar el boletín offline",cacheError);}
    renderReport();
-  }catch(err){note(err.message||"No fue posible generar el boletín.",true);}finally{state.busy=false;if(b.isConnected){b.disabled=false;b.textContent="Generar boletín";}}
+  }catch(err){
+   if(/fetch|network|timeout|offline/i.test(String(err.message||""))){
+    const retry=new FormData(form),sid=String(retry.get("student_id")),yid=String(retry.get("academic_year_id")),pid=String(retry.get("grading_period_id")),en=state.enrollments.find(x=>x.student_id===sid&&x.academic_year_id===yid);
+    const cached=en?await window.ANIA_OFFLINE?.cacheGet(auth().user.id,"report-card:"+state.institutionId+":"+en.id+":"+pid):null;
+    if(cached){state.report=cached;renderReport();note("Boletín recuperado desde la copia cifrada local.");return;}
+   }
+   note(err.message||"No fue posible generar el boletín.",true);
+  }finally{state.busy=false;if(b.isConnected){b.disabled=false;b.textContent="Generar boletín";}}
  }
  function renderReport(){
   const r=state.report;if(!r)return;
@@ -88,7 +95,11 @@
   if(c.error){host.innerHTML='<div class="notice">No se pudieron validar tus permisos.</div>';return;}
   if(!roles().some(r=>["platform_admin","institution_admin","academic_coordinator","teacher","student","guardian"].includes(r))){host.innerHTML='<div class="notice">Tu rol no tiene acceso a boletines.</div>';return;}
   if(!x?.activeInstitutionId){host.innerHTML='<div class="notice">Selecciona una institución.</div>';return;}
-  try{await load();render();}catch(e){host.innerHTML='<div class="notice">'+esc(e.message||"No se pudo cargar el boletín.")+'</div>';}
+  try{await load();render();}catch(e){
+   const cached=/fetch|network|timeout|offline/i.test(String(e.message||""))?await window.ANIA_OFFLINE?.cacheGet(c.user.id,"report-card:bundle:"+x.activeInstitutionId):null;
+   if(cached){state.institutionId=x.activeInstitutionId;for(const k of ["students","enrollments","years","periods","groups","subjects"])state[k]=cached[k]||[];render();note("Conexión no disponible: usando datos académicos guardados localmente.");return;}
+   host.innerHTML='<div class="notice">'+esc(e.message||"No se pudo cargar el boletín.")+'</div>';
+  }
  }
  window.addEventListener("ania:view",e=>{if(e.detail?.view==="boletines")draw();});
  window.addEventListener("ania:authorization",()=>{if(document.querySelector('.navitem.active[data-view="boletines"]'))draw();});
