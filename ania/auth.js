@@ -72,6 +72,7 @@ if (!configured) {
   const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
+  window.ANIA_SUPABASE = supabase;
   const { data: initial, error: sessionError } = await supabase.auth.getSession();
   if (sessionError) say("No fue posible consultar la sesión. Intenta nuevamente.", true);
   async function refreshAuthorization(user) {
@@ -80,6 +81,13 @@ if (!configured) {
       window.dispatchEvent(new CustomEvent("ania:authorization", { detail: window.ANIA_AUTH_CONTEXT }));
       return;
     }
+    window.ANIA_SUPABASE = supabase;
+    const { data: platformAdmin } = await supabase
+      .from("ania_platform_admins")
+      .select("user_id")
+      .eq("user_id", user.id)
+      .eq("active", true)
+      .maybeSingle();
     const { data, error } = await supabase
       .from("ania_memberships")
       .select("id,institution_id,membership_status,ania_role_assignments(role_key,active)")
@@ -89,9 +97,10 @@ if (!configured) {
       window.ANIA_AUTH_CONTEXT = { user, roles: [], memberships: [], ready: true, error: "No fue posible validar tus permisos institucionales." };
     } else {
       const memberships = data || [];
-      const roles = [...new Set(memberships.flatMap(m =>
-        (m.ania_role_assignments || []).filter(r => r.active).map(r => r.role_key)
-      ))];
+      const roles = [...new Set([
+        ...memberships.flatMap(m => (m.ania_role_assignments || []).filter(r => r.active).map(r => r.role_key)),
+        ...(platformAdmin ? ["platform_admin"] : [])
+      ])];
       window.ANIA_AUTH_CONTEXT = { user, roles, memberships, ready: true, error: null };
     }
     window.dispatchEvent(new CustomEvent("ania:authorization", { detail: window.ANIA_AUTH_CONTEXT }));
