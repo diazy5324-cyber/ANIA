@@ -19,6 +19,7 @@
     recursos: ["platform_admin", "institution_admin", "academic_coordinator", "teacher", "student"],
     actividades: ["platform_admin", "institution_admin", "academic_coordinator", "teacher", "student"],
     seguimiento: ["platform_admin", "institution_admin", "academic_coordinator", "teacher"],
+    comunicados: ["platform_admin", "institution_admin", "academic_coordinator", "administrative_staff", "teacher", "student", "guardian"],
     informes: ["platform_admin", "institution_admin", "academic_coordinator", "teacher"]
   };
   let auth = { user: null, roles: [], ready: false, error: null };
