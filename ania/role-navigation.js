@@ -56,9 +56,12 @@
   let visible=authenticated?definitions.filter(d=>roles.includes(d.key)||(d.key==="rector"&&roles.includes("institution_admin"))):definitions;
   if(authenticated&&roles.includes("platform_admin"))visible=definitions.filter(d=>d.key==="platform_admin");
   groups.forEach(g=>{
-   const show=visible.some(d=>d.key===g.key);
-   g.section.hidden=!show;
-   if(!show){g.list.hidden=true;g.head.setAttribute("aria-expanded","false");g.section.classList.remove("expanded");}
+   const allowed=visible.some(d=>d.key===g.key);
+   g.section.hidden=false;
+   g.head.disabled=authenticated&&!allowed;
+   g.head.title=authenticated&&!allowed?"Este espacio corresponde a otro rol institucional.":"";
+   g.head.classList.toggle("role-nav-locked",authenticated&&!allowed);
+   if(authenticated&&!allowed){g.list.hidden=true;g.head.setAttribute("aria-expanded","false");g.section.classList.remove("expanded");}
   });
   const active=nav.querySelector('.role-nav-link[data-view="'+(document.getElementById("ania-workspace")?.dataset.activeView||"inicio")+'"]');
   if(active)active.classList.add("active");
