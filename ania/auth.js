@@ -47,6 +47,50 @@ const reset = panel.querySelector("#ania-reset");
 const logout = panel.querySelector("#ania-logout");
 const bootstrapAdmin = panel.querySelector("#ania-bootstrap-admin");
 const BOOTSTRAP_ACCOUNT_ID = "cdee1f44-f7f8-4b43-afcb-ff20e268fd33";
+const registration = document.createElement("div");
+registration.id = "ania-role-registration";
+registration.style.cssText = "grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;padding:14px;border:1px solid #e1e9ef;border-radius:12px;background:#f8fbfd";
+registration.innerHTML = `
+  <div style="grid-column:1/-1"><strong style="color:#173a59">Registro según tu rol</strong><p style="margin:4px 0 8px;color:#68798a;font-size:12px">Selecciona tu perfil. La cuenta se crea primero y el rol queda pendiente de aprobación. El administrador general de ANIA no se registra desde aquí.</p></div>
+  <label style="display:grid;gap:5px;font-size:12px;color:#53697b">Quiero registrarme como
+    <select id="ania-register-role" style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit">
+      <option value="">Selecciona tu rol</option><option value="rector">Rector / rectora</option><option value="academic_coordinator">Coordinador(a)</option><option value="teacher">Docente</option><option value="administrative_staff">Secretaria</option><option value="student">Estudiante</option>
+    </select>
+  </label>
+  <label style="display:grid;gap:5px;font-size:12px;color:#53697b">Nombre completo
+    <input id="ania-register-name" maxlength="160" autocomplete="name" placeholder="Nombres y apellidos" style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit">
+  </label>
+  <label style="display:grid;gap:5px;font-size:12px;color:#53697b">Teléfono
+    <input id="ania-register-phone" maxlength="40" autocomplete="tel" placeholder="Teléfono de contacto" style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit">
+  </label>
+  <label id="ania-register-institution-wrap" style="display:grid;gap:5px;font-size:12px;color:#53697b">Institución educativa
+    <input id="ania-register-institution" maxlength="200" placeholder="Nombre oficial de la institución" style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit">
+  </label>
+  <label id="ania-register-code-wrap" style="display:grid;gap:5px;font-size:12px;color:#53697b">Código DANE de la institución
+    <input id="ania-register-code" maxlength="20" inputmode="numeric" placeholder="Código DANE" style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit">
+  </label>
+  <p id="ania-register-role-help" style="grid-column:1/-1;margin:0;color:#68798a;font-size:12px">Elige un rol para ver los datos que debes completar.</p>
+`;
+form.insertBefore(registration, login);
+const registerRole = registration.querySelector("#ania-register-role");
+const registerName = registration.querySelector("#ania-register-name");
+const registerPhone = registration.querySelector("#ania-register-phone");
+const registerInstitution = registration.querySelector("#ania-register-institution");
+const registerCode = registration.querySelector("#ania-register-code");
+const registerHelp = registration.querySelector("#ania-register-role-help");
+const institutionWrap = registration.querySelector("#ania-register-institution-wrap");
+const codeWrap = registration.querySelector("#ania-register-code-wrap");
+registerRole.addEventListener("change", () => {
+  const role = registerRole.value;
+  const labels = {rector:"Después de crear y confirmar tu cuenta, completa el registro de rector con departamento, municipio e institución. La aprobación corresponde al administrador general.",academic_coordinator:"Tu solicitud de coordinación será revisada por el administrador general y debe corresponder a una institución ya aprobada.",teacher:"Tu solicitud como docente requiere una institución aprobada. No podrás acceder a datos académicos hasta que se autorice tu vinculación.",administrative_staff:"Tu solicitud como secretaria requiere una institución aprobada y autorización expresa.",student:"Tu solicitud como estudiante requiere una institución aprobada y verificación de matrícula."};
+  registerHelp.textContent = labels[role] || "Elige un rol para ver los datos que debes completar.";
+  const needsInstitution = Boolean(role && role !== "rector");
+  institutionWrap.hidden = !needsInstitution;
+  codeWrap.hidden = !needsInstitution;
+});
+institutionWrap.hidden = true;
+codeWrap.hidden = true;
+
 
 function say(text, bad = false) {
   message.textContent = text;
@@ -252,15 +296,26 @@ if (!configured) {
   signup.addEventListener("click", async () => {
     const address = email.value.trim();
     const secret = password.value;
+    const role = registerRole.value;
+    const fullName = registerName.value.trim();
+    const phone = registerPhone.value.trim();
+    const institutionName = registerInstitution.value.trim();
+    const institutionCode = registerCode.value.trim();
     if (!address || !secret) { say("Escribe tu correo y una contraseña para crear la cuenta.", true); (!address ? email : password).focus(); return; }
     if (secret.length < 8) { say("La contraseña debe tener al menos 8 caracteres.", true); password.focus(); return; }
+    if (!role) { say("Selecciona el rol con el que deseas registrarte.", true); registerRole.focus(); return; }
+    if (!fullName) { say("Escribe tu nombre completo.", true); registerName.focus(); return; }
+    if (role !== "rector" && (!institutionName || !institutionCode)) { say("Escribe el nombre y el código DANE de tu institución educativa.", true); (!institutionName ? registerInstitution : registerCode).focus(); return; }
     signup.disabled = true;
     say("Creando cuenta y enviando verificación de correo…");
     try {
       const { data, error } = await supabase.auth.signUp({
         email: address,
         password: secret,
-        options: { emailRedirectTo: AUTH_REDIRECT_URL }
+        options: {
+          emailRedirectTo: AUTH_REDIRECT_URL,
+          data: { requested_role: role, full_name: fullName, phone, requested_institution_name: institutionName, requested_institution_code: institutionCode }
+        }
       });
       if (error) throw error;
       password.value = "";
