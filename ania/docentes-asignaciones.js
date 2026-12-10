@@ -34,7 +34,7 @@
     const ids=[...new Set(state.memberships.map(m=>m.user_id))];
     state.profiles={};
     if(ids.length){
-      const p=await db.from("ania_profiles").select("user_id,full_name,phone").in("user_id",ids);
+      const p=await db.from("ania_profiles").select("user_id,full_name").in("user_id",ids);
       if(p.error) throw p.error;
       for(const row of p.data||[]) state.profiles[row.user_id]=row;
     }
