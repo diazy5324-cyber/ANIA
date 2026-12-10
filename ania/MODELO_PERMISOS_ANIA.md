@@ -52,3 +52,11 @@ La interfaz `docentes-asignaciones.js` dejó de utilizar registros locales de ej
 ## Protección de perfiles
 
 Se retiró el permiso general de UPDATE en `ania_profiles` y se concedió únicamente sobre `full_name`, `phone` y `avatar_path`. El usuario no puede modificar `account_status`, `created_at` ni `updated_at` desde el cliente.
+
+## Evaluación de permisos por asignación
+
+Se añadió `private.has_assignment_permission(institution_id, permission_key, group_id, subject_id, assignment_id)`. El evaluador exige identidad autenticada, membresía activa, rol con concesión en el catálogo y una asignación docente activa que coincida con el grupo y la asignatura. Respeta denegaciones individuales activas para el ámbito institucional, grupo, asignatura o asignación. El administrador global y los permisos institucionales expresamente concedidos siguen el flujo central.
+
+La función está en el esquema privado, usa `SECURITY DEFINER` con `search_path` vacío, rechaza usuarios sin identidad y no puede ejecutarse por `anon`. Se verificó que una identidad no vinculada no obtiene permiso y que `anon` no tiene EXECUTE.
+
+Este evaluador ya está disponible para que los módulos académicos siguientes lo utilicen en sus políticas RLS. No se han concedido todavía permisos de acceso a tablas académicas que aún no existen.
