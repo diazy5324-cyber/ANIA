@@ -7,7 +7,7 @@
  const roles=()=>ctx()?.roles||[];
  const teacher=()=>roles().includes("teacher");
  const reviewer=()=>roles().some(r=>["academic_coordinator","institution_admin","platform_admin"].includes(r));
- const canGrade=()=>roles().some(r=>["teacher","platform_admin"].includes(r));
+ const canGrade=()=>teacher();
  const canUse=()=>teacher()||reviewer();
  const note=(s,bad=false)=>{const n=host.querySelector("#ania-eval-message");if(n)n.innerHTML='<p role="status" style="color:'+(bad?"#a33b35":"#24745b")+';font-size:12px">'+esc(s)+'</p>';};
  function group(id){return state.groups.find(x=>x.id===id)}
