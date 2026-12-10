@@ -11,6 +11,7 @@
  async function load(){
   const c=auth(),x=snap();if(!c?.user||!x?.activeInstitutionId)throw new Error("Inicia sesión y selecciona una institución.");
   state.institutionId=x.activeInstitutionId;
+  if(!navigator.onLine){const cached=await window.ANIA_OFFLINE?.cacheGet(c.user.id,"student-space:"+state.institutionId);if(!cached)throw new Error("No hay información estudiantil guardada en este dispositivo. Conéctate para cargarla primero.");for(const key of ["student","enrollments","groups","years","results","assessments","attendance","lessons","exams","attempts"])state[key]=cached[key]||[];return;}
   const link=await db().from("ania_student_membership_links").select("student_id,link_status,verified_at").eq("institution_id",state.institutionId).eq("link_status","active").not("verified_at","is",null).maybeSingle();
   if(link.error)throw link.error;if(!link.data){state.student=null;return;}
   const sr=await db().from("ania_students").select("id,first_names,last_names,student_code,student_status").eq("institution_id",state.institutionId).eq("id",link.data.student_id).maybeSingle();
@@ -30,12 +31,13 @@
   ]);
   for(const q of [gr,yr,rr,ar,att,lp,ex,at])if(q.error)throw q.error;
   state.groups=gr.data||[];state.years=yr.data||[];state.results=rr.data||[];state.assessments=ar.data||[];state.attendance=att.data||[];state.lessons=lp.data||[];state.exams=ex.data||[];state.attempts=at.data||[];
+  try{await window.ANIA_OFFLINE?.cachePut(c.user.id,"student-space:"+state.institutionId,{student:state.student,enrollments:state.enrollments,groups:state.groups,years:state.years,results:state.results,assessments:state.assessments,attendance:state.attendance,lessons:state.lessons,exams:state.exams,attempts:state.attempts});}catch(cacheError){console.warn("ANIA: no se pudo guardar el espacio estudiantil offline",cacheError);}
  }
  function examAttempts(examId){return state.attempts.filter(a=>a.exam_id===examId);}
  function examCard(exam){
   const attempts=examAttempts(exam.id),active=attempts.find(a=>a.attempt_status==="in_progress"),last=attempts[0];
   const now=Date.now(),inWindow=(!exam.available_from||new Date(exam.available_from).getTime()<=now)&&(!exam.available_to||new Date(exam.available_to).getTime()>=now);
-  const canStart=exam.exam_status==="published"&&inWindow&&!active&&attempts.length<exam.attempts_allowed;
+  const canStart=navigator.onLine&&exam.exam_status==="published"&&inWindow&&!active&&attempts.length<exam.attempts_allowed;
   const score=last&&last.score!==null?'<div style="font-size:12px;color:#53697b;margin-top:5px">Último resultado: <strong>'+Number(last.score).toFixed(2)+' / '+Number(last.max_score||0).toFixed(2)+'</strong></div>':'';
   const action=active?'<button type="button" data-continue-attempt="'+esc(active.id)+'" style="border:0;border-radius:8px;background:#153a5b;color:#fff;padding:8px 12px">Continuar intento</button>':canStart?'<button type="button" data-start-exam="'+esc(exam.id)+'" style="border:0;border-radius:8px;background:#153a5b;color:#fff;padding:8px 12px">Iniciar simulacro</button>':'<span class="status">'+(exam.exam_status==="closed"?"Cerrado":!inWindow?"Fuera de disponibilidad":attempts.length>=exam.attempts_allowed?"Intentos agotados":"No disponible")+'</span>';
   return '<article style="border:1px solid #e4eaf0;border-radius:10px;padding:13px;margin-top:9px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><strong style="font-size:14px">'+esc(exam.title)+'</strong><span class="status">'+esc(exam.exam_status==="closed"?"Cerrado":"Disponible")+'</span></div><p style="font-size:12px;color:#53697b;margin:6px 0">'+esc(exam.description||"Evaluación de práctica")+'</p><div style="font-size:11px;color:#68798a">'+exam.duration_minutes+' min · '+attempts.length+'/'+exam.attempts_allowed+' intentos utilizados</div>'+score+'<div style="margin-top:10px">'+action+'</div></article>';
@@ -57,6 +59,7 @@
   await openAttempt(data);
  }
  async function openAttempt(attemptId){
+  if(!navigator.onLine){note("Necesitas conexión a internet para abrir o continuar un simulacro.",true);return;}
   stopTimer();
   const a=await db().from("ania_mock_exam_attempts").select("id,exam_id,attempt_no,attempt_status,started_at,submitted_at,score,max_score").eq("id",attemptId).maybeSingle();
   if(a.error||!a.data){note(a.error?.message||"No se encontró el intento.",true);return;}
