@@ -1,14 +1,14 @@
 /* ANIA · barrera de navegación visual. RLS sigue siendo la protección real de los datos. */
 (() => {
   const roleAccess = {
-    configuracion: ["institution_admin"],
-    estructura: ["institution_admin", "academic_coordinator"],
-    academico: ["institution_admin", "academic_coordinator", "teacher"],
-    evaluacion: ["institution_admin", "academic_coordinator", "teacher"],
-    docentes: ["institution_admin", "academic_coordinator", "administrative_staff"],
-    estudiantes: ["institution_admin", "academic_coordinator", "administrative_staff", "teacher", "student", "guardian"],
-    recursos: ["institution_admin", "academic_coordinator", "teacher", "student", "guardian"],
-    informes: ["institution_admin", "academic_coordinator"]
+    configuracion: ["platform_admin", "institution_admin"],
+    estructura: ["platform_admin", "institution_admin", "academic_coordinator"],
+    academico: ["platform_admin", "institution_admin", "academic_coordinator", "teacher"],
+    evaluacion: ["platform_admin", "institution_admin", "academic_coordinator", "teacher"],
+    docentes: ["platform_admin", "institution_admin", "academic_coordinator", "administrative_staff"],
+    estudiantes: ["platform_admin", "institution_admin", "academic_coordinator", "administrative_staff", "teacher", "student", "guardian"],
+    recursos: ["platform_admin", "institution_admin", "academic_coordinator", "teacher", "student", "guardian"],
+    informes: ["platform_admin", "institution_admin", "academic_coordinator"]
   };
   let auth = { user: null, roles: [], ready: false, error: null };
   const nav = document.querySelectorAll(".navitem");
@@ -55,6 +55,7 @@
     if (picker?.closest("label")) picker.closest("label").hidden = true;
     if (auth.user && auth.ready && !auth.error && auth.roles.length) {
       const labels = {
+        platform_admin: "Administrador de plataforma",
         institution_admin: "Administrador institucional",
         academic_coordinator: "Coordinación académica",
         administrative_staff: "Personal administrativo",
