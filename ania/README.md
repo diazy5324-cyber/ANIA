@@ -3,7 +3,11 @@
 ## Objetivo
 ANIA es una plataforma exclusivamente académica, con identidad, infraestructura y módulos propios para docentes, estudiantes, acudientes, coordinación y responsables institucionales. Su alcance se limita a enseñanza, aprendizaje, evaluación y seguimiento pedagógico; no gestiona cobros, pensiones, facturación, contabilidad, nómina ni procesos comerciales.
 
-## Alcance vinculante — plataforma exclusivamente académica\n\nLa «matrícula» se entiende únicamente como **vinculación académica** del estudiante a institución, año lectivo y grupo. No es un proceso financiero ni genera cobros. La plataforma no incluye cartera, pagos, facturación, contabilidad, nómina, compras, contratos ni admisiones comerciales. Los permisos institucionales se usan para configurar y proteger procesos académicos.\n\n## Principios de arquitectura
+## Alcance vinculante — plataforma exclusivamente académica
+
+La «matrícula» se entiende únicamente como **vinculación académica** del estudiante a institución, año lectivo y grupo. No es un proceso financiero ni genera cobros. La plataforma no incluye cartera, pagos, facturación, contabilidad, nómina, compras, contratos ni admisiones comerciales. Los permisos institucionales se usan para configurar y proteger procesos académicos.
+
+## Principios de arquitectura
 - **Modularidad:** cada dominio funcional tiene responsabilidad, interfaz, lógica y permisos propios.
 - **Núcleo compartido:** identidad, autorización, contexto institucional, auditoría, archivos, navegación y sincronización son servicios transversales.
 - **Separación de datos:** ANIA usa un proyecto Supabase exclusivo; el proyecto heredado de AulaICFES permanece intacto.
@@ -20,7 +24,8 @@ ANIA es una plataforma exclusivamente académica, con identidad, infraestructura
 - `index.html`: punto de entrada visual.
 - `inicio.js`: tablero por rol con indicadores agregados y accesos directos, limitados por RLS.
 - `boletines.js`: boletín imprimible de seguimiento con promedios ponderados de evaluaciones calificadas y asistencia acumulada.
-- `carnes-estudiantiles.js`: carnés imprimibles por año y grupo a partir de matrículas activas, con búsqueda local y sin guardar ni alterar datos del estudiante.\n- `documentos.js`: emisión numerada, impresión y revocación trazable de constancias de matrícula y certificados de estudio.
+- `carnes-estudiantiles.js`: carnés imprimibles por año y grupo a partir de matrículas activas, con búsqueda local y sin guardar ni alterar datos del estudiante.
+- `documentos.js`: emisión numerada, impresión y revocación trazable de constancias de matrícula y certificados de estudio.
 - `app.js`: shell de navegación institucional; los roles visibles proceden de la sesión autenticada y nunca se simulan.
 - `auth.js` y `access-control.js`: sesión y control de acceso.
 - `instituciones.js`: directorio institucional.
@@ -39,9 +44,11 @@ ANIA es una plataforma exclusivamente académica, con identidad, infraestructura
 - `comunicados.js`: avisos institucionales o por grupo, publicación controlada y confirmaciones de lectura por usuario.
 - `calendario.js`: eventos académicos, reuniones, evaluaciones y fechas importantes con alcance institucional o por grupo.
 - `evaluaciones.js`: evaluaciones, publicación, calificaciones y retroalimentación con validación de puntaje en PostgreSQL.
-- `informes.js`: indicadores agregados de matrícula, clases, asistencia y resultados según el alcance autorizado.\n- `alertas-tempranas.js`: señales agregadas por grupo para asistencia y desempeño, con umbrales configurables, sin exponer nombres ni generar diagnósticos automáticos.
+- `informes.js`: indicadores agregados de matrícula, clases, asistencia y resultados según el alcance autorizado.
+- `alertas-tempranas.js`: señales agregadas por grupo para asistencia y desempeño, con umbrales configurables, sin exponer nombres ni generar diagnósticos automáticos.
 - `banco-preguntas.js`: bancos por asignación, preguntas de selección única/múltiple, verdadero-falso y respuesta corta; claves separadas y creación transaccional.
-- `simulacros.js`: creación y configuración de simulacros, armado con preguntas publicadas, duración, intentos, fechas y publicación controlada por base de datos.\n- `instrumentos-imprimibles.js`: impresión de cuadernillos y hojas de respuesta para simulacros publicados; consulta únicamente preguntas/opciones y nunca las claves de respuesta.
+- `simulacros.js`: creación y configuración de simulacros, armado con preguntas publicadas, duración, intentos, fechas y publicación controlada por base de datos.
+- `instrumentos-imprimibles.js`: impresión de cuadernillos y hojas de respuesta para simulacros publicados; consulta únicamente preguntas/opciones y nunca las claves de respuesta.
 - `mi-espacio.js`: panel estudiantil con intentos temporizados, guardado de respuestas, entrega y calificación automática en PostgreSQL; las claves de respuesta no se exponen al navegador.
 - `vinculos-estudiantes.js`: verificación administrativa entre la cuenta Auth con rol estudiante y su ficha escolar; suspensiones y reactivaciones.
 - `mi-espacio.js`: panel personal con matrícula, asistencia, clases, calificaciones y simulacros, protegido por vínculo verificado.
