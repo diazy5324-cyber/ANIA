@@ -169,3 +169,8 @@ Por tanto, no existe una cuenta real con la que iniciar sesión, una institució
 - Tabla `ania_assessment_questions`: RLS habilitado, cuatro políticas (lectura, inserción, actualización y eliminación restringidas), trigger de validación de puntajes.
 - SQL aplicado y registrado en `ania/supabase/migrations/20261210000100_assessment_question_composition.sql`.
 - Supabase Security/Performance/Health checks: sin incidencias reportadas. Pendiente prueba E2E con usuarios y datos institucionales reales.
+
+
+- Se agregó composición guiada por filtros de dificultad y nivel cognitivo, con selección aleatoria de preguntas publicadas disponibles y cantidad definida por el docente.
+- La propuesta se inserta mediante `ania_compose_assessment_questions`, función SECURITY INVOKER, ejecutable por authenticated y no por anon. Valida asignación, estado borrador, pertenencia institucional, publicación de banco/preguntas, duplicados, cantidad máxima y suma total de puntos antes de insertar el lote.
+- La composición es una propuesta docente revisable; no se genera ni se publica contenido sin intervención del docente. No se presenta como generación por IA ni requiere una API externa.
