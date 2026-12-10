@@ -94,15 +94,17 @@
  }
  function downloadStudentsCsv(){
   const rows=state.students.filter(s=>(s.first_names+" "+s.last_names+" "+(s.student_code||"")).toLowerCase().includes(state.search.toLowerCase()));
-  const quote=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+  const quote=v=>{let value=String(v??"");if(/^[\\s\\u0000-\\u001f]*[=+\\-@]/.test(value))value="\'"+value;return '"' + value.replace(/"/g,'""') + '"';};
   const csv=["student_code,first_names,last_names,student_status",...rows.map(s=>[s.student_code,s.first_names,s.last_names,s.student_status].map(quote).join(","))].join("\r\n");
   const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="estudiantes_ania.csv";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
  }
  function parseCsv(text){
   const first=(text.split(/\r?\n/,1)[0]||"");const delimiter=(first.split(";").length>first.split(",").length)?";":",";
-  const rows=[];let row=[],cell="",quoted=false;
-  for(let i=0;i<text.length;i++){const ch=text[i];if(quoted){if(ch==='"'&&text[i+1]==='"'){cell+='"';i++;}else if(ch==='"')quoted=false;else cell+=ch;}else if(ch==='"')quoted=true;else if(ch===delimiter){row.push(cell);cell="";}else if(ch==="\n"){row.push(cell);rows.push(row);row=[];cell="";}else if(ch!=="\r")cell+=ch;}
+  const rows=[];let row=[],cell="",quoted=false,malformed=false;
+  for(let i=0;i<text.length;i++){const ch=text[i];if(quoted){if(ch==='"'&&text[i+1]==='"'){cell+='"';i++;}else if(ch==='"')quoted=false;else cell+=ch;}else if(ch==='"'&&cell.length===0)quoted=true;else if(ch===delimiter){row.push(cell);cell="";}else if(ch==="\n"){row.push(cell);rows.push(row);row=[];cell="";}else if(ch==="\r"){if(text[i+1]==="\n")continue;row.push(cell);rows.push(row);row=[];cell="";}else if(ch==='"'){malformed=true;}else cell+=ch;}
+  if(quoted)malformed=true;
   row.push(cell);if(row.some(x=>x.trim()))rows.push(row);
+  if(malformed)return {rows:[],errors:[{row:0,reason:"El CSV contiene comillas sin cerrar o comillas fuera de lugar."}]};
   const headers=(rows.shift()||[]).map(h=>h.replace(/^\uFEFF/,"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""));
   const codeIndex=headers.findIndex(h=>["student_code","codigo","codigo_estudiantil","codigo estudiante"].includes(h));
   const firstIndex=headers.findIndex(h=>["first_names","nombres","nombre"].includes(h));
