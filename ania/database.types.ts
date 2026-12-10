@@ -3081,6 +3081,106 @@ export type Database = {
           },
         ]
       }
+      ania_student_recognitions: {
+        Row: {
+          academic_group_id: string
+          academic_year_id: string
+          created_at: string
+          created_by: string
+          description: string
+          enrollment_id: string
+          id: string
+          institution_id: string
+          issued_at: string | null
+          issued_by: string | null
+          recognition_status: string
+          recognition_type: string
+          revocation_reason: string | null
+          revoked_at: string | null
+          revoked_by: string | null
+          student_id: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          academic_group_id: string
+          academic_year_id: string
+          created_at?: string
+          created_by?: string
+          description?: string
+          enrollment_id: string
+          id?: string
+          institution_id: string
+          issued_at?: string | null
+          issued_by?: string | null
+          recognition_status?: string
+          recognition_type: string
+          revocation_reason?: string | null
+          revoked_at?: string | null
+          revoked_by?: string | null
+          student_id: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          academic_group_id?: string
+          academic_year_id?: string
+          created_at?: string
+          created_by?: string
+          description?: string
+          enrollment_id?: string
+          id?: string
+          institution_id?: string
+          issued_at?: string | null
+          issued_by?: string | null
+          recognition_status?: string
+          recognition_type?: string
+          revocation_reason?: string | null
+          revoked_at?: string | null
+          revoked_by?: string | null
+          student_id?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ania_student_recognitions_academic_group_id_fkey"
+            columns: ["academic_group_id"]
+            isOneToOne: false
+            referencedRelation: "ania_academic_groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ania_student_recognitions_academic_year_id_fkey"
+            columns: ["academic_year_id"]
+            isOneToOne: false
+            referencedRelation: "ania_academic_years"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ania_student_recognitions_enrollment_id_fkey"
+            columns: ["enrollment_id"]
+            isOneToOne: false
+            referencedRelation: "ania_enrollments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ania_student_recognitions_institution_id_fkey"
+            columns: ["institution_id"]
+            isOneToOne: false
+            referencedRelation: "ania_institutions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ania_student_recognitions_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "ania_students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ania_students: {
         Row: {
           created_at: string
