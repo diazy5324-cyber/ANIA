@@ -10,6 +10,7 @@
  const note=(s,bad=false)=>{const n=host.querySelector("#ania-documents-message");if(n)n.innerHTML='<p role="status" style="font-size:12px;color:'+(bad?"#a33b35":"#24745b")+'">'+esc(s)+'</p>';};
  async function load(){
   const c=auth(),x=snap();if(!db()||!c?.user||!x?.activeInstitutionId)throw new Error("Inicia sesión y selecciona una institución.");
+  if(state.institutionId&&state.institutionId!==x.activeInstitutionId)state.lastIssued=null;
   state.institutionId=x.activeInstitutionId;
   const [i,s,e,g,y,d]=await Promise.all([
    db().from("ania_institutions").select("id,legal_name,display_name,institution_code").eq("id",state.institutionId).maybeSingle(),
