@@ -78,6 +78,9 @@ function setSession(session) {
   resend.hidden = signedIn;
   logout.hidden = !signedIn;
   bootstrapAdmin.hidden = !signedIn || session.user.id !== BOOTSTRAP_ACCOUNT_ID;
+  // La sesión persiste entre módulos: ocultar credenciales mientras esté autenticada.
+  email.closest("label").hidden = signedIn;
+  password.closest("label").hidden = signedIn;
   email.disabled = signedIn;
   password.disabled = signedIn;
   const userTitle = document.querySelector(".user strong");
