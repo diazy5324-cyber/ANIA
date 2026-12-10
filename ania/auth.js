@@ -255,6 +255,7 @@ if (!configured) {
     }
   });
   const currentAuthorization = window.ANIA_AUTH_CONTEXT;
+  if (currentAuthorization?.user) window.dispatchEvent(new CustomEvent("ania:authorization", { detail: currentAuthorization }));
   if (currentAuthorization?.user && currentAuthorization.ready && !currentAuthorization.error && !currentAuthorization.roles?.length && !currentAuthorization.globalRoles?.includes("platform_admin")) {
     say("Tu cuenta está autenticada, pero aún no tiene una vinculación ni un rol institucional activo. Un administrador de ANIA debe invitarte y asignarte el perfil correspondiente. Por seguridad, crear una cuenta no concede permisos automáticamente.", true);
   }
