@@ -24,14 +24,14 @@ Los siguientes dominios son módulos independientes; el estado indica qué exist
 | Instituciones | Directorio y contexto institucional | `instituciones.js`; lectura y contexto inicial |
 | Configuración institucional | Institución, equipo, invitaciones | `configuracion.js`; flujo inicial de administración |
 | Estructura académica | Sedes, grados, años, periodos, grupos, asignaturas | `estructura-academica.js`; CRUD inicial conectado |
-| Docentes y asignaciones | Personal, asignación docente, grupos y carga | `docentes-asignaciones.js`; módulo en desarrollo |
-| Gestión curricular | Áreas, asignaturas, intensidad y planeación | `gestion-academica.js`; módulo en desarrollo |
-| Matrícula y estudiantes | Matrícula, acudientes, trayectorias y grupos | Pendiente |
-| Asistencia y convivencia | Asistencia, observador y seguimiento | Pendiente |
-| Evaluación | Banco, pruebas, rúbricas, calificación y resultados | Pendiente |
-| Aula virtual y recursos | Clases, tareas, entregas, biblioteca y comunicación | Pendiente |
-| Informes y analítica | Boletines, reportes, indicadores y certificados | Pendiente |
-| Operación offline | Caché, cola y sincronización segura | Pendiente |
+| Docentes y asignaciones | Personal, asignación docente, grupos y carga | `docentes-asignaciones.js`; CRUD conectado, pendiente prueba integral con institución real |
+| Gestión curricular | Áreas, asignaturas, intensidad y planeación | `gestion-academica.js`; CRUD conectado, pendiente validación funcional integral |
+| Matrícula y estudiantes | Matrícula, acudientes, trayectorias y grupos | `estudiantes.js`, `vinculos-estudiantes.js`; CRUD y vinculación verificada, pendiente pruebas end-to-end |
+| Asistencia y convivencia | Asistencia, observador y seguimiento | `asistencia.js`; asistencia conectada, observador y convivencia pendientes |
+| Evaluación | Banco, pruebas, rúbricas, calificación y resultados | `evaluaciones.js`, `banco-preguntas.js`, `simulacros.js`, `mi-espacio.js`; flujos base conectados, rúbricas y pruebas integrales pendientes |
+| Aula virtual y recursos | Clases, tareas, entregas, biblioteca y comunicación | `recursos.js`; biblioteca privada conectada; tareas, entregas y comunicación pendientes |
+| Informes y analítica | Boletines, reportes, indicadores y certificados | `informes.js`; indicadores agregados conectados; boletines y certificados pendientes |
+| Operación offline | Caché, cola y sincronización segura | `offline.js`, `sw.js`; shell, asistencia, planeación y caché de portales; cobertura completa y pruebas de conflicto pendientes |
 
 ## Contrato obligatorio de cada módulo
 Cada módulo debe:
