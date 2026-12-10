@@ -5,7 +5,7 @@
 (() => {
  const host=document.getElementById("ania-workspace");if(!host)return;
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- const state={institutionId:null,students:[],groups:[],years:[],enrollments:[],tab:"students",busy:false,search:""};
+ const state={institutionId:null,students:[],groups:[],years:[],enrollments:[],tab:"students",busy:false,search:"",importRows:[],importErrors:[],importFileName:"",importSummary:null};
  const roles=()=>window.ANIA_AUTH_CONTEXT?.roles||[];
  const canManageStudents=()=>roles().some(r=>["institution_admin","administrative_staff","platform_admin"].includes(r));
  const canEnroll=()=>roles().some(r=>["institution_admin","administrative_staff","platform_admin"].includes(r));
@@ -35,6 +35,8 @@
  }
  function render(){
   const filtered=state.students.filter(s=>(s.first_names+" "+s.last_names+" "+(s.student_code||"")).toLowerCase().includes(state.search.toLowerCase()));
+  const importPanel=canEnroll()?'<section style="border:1px solid #e4eaf0;border-radius:9px;padding:12px;margin:14px 0"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><strong>Importar estudiantes desde CSV</strong><button type="button" data-template style="border:1px solid #dce5ec;background:#fff;border-radius:7px;padding:7px 10px">Descargar plantilla</button></div><p style="font-size:11px;color:#68798a">Crea estudiantes y matrículas activas. Los códigos existentes se reutilizan sin duplicar matrículas. Máximo 500 filas. No incluye documentos de identidad.</p><form id="ania-student-import" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:9px"><label class="ania-field">Año lectivo<select name="academic_year_id" required><option value="">Selecciona año</option>'+state.years.map(y=>'<option value="'+esc(y.id)+'">'+esc(y.name)+'</option>').join("")+'</select></label><label class="ania-field">Grupo destino<select name="academic_group_id" required><option value="">Selecciona grupo</option>'+state.groups.map(g=>'<option value="'+esc(g.id)+'" data-year="'+esc(g.academic_year_id)+'">'+esc(g.name)+'</option>').join("")+'</select></label><label class="ania-field" style="grid-column:1/-1">Archivo CSV<input name="file" type="file" accept=".csv,text/csv" required></label><button type="submit" style="grid-column:1/-1;border:0;border-radius:8px;background:#153a5b;color:#fff;padding:10px;font-weight:700" '+(state.importRows.length?"":"disabled")+'>Importar '+state.importRows.length+' filas válidas</button></form><div style="font-size:11px;color:#53697b;margin-top:8px">'+(state.importFileName?'<strong>'+esc(state.importFileName)+'</strong> · '+state.importRows.length+' válidas · '+state.importErrors.length+' observaciones':"Selecciona un CSV para validar antes de importar.")+(state.importErrors.length?'<ul>'+state.importErrors.slice(0,8).map(x=>'<li>Fila '+x.row+': '+esc(x.reason)+'</li>').join("")+'</ul>':"")+(state.importSummary?'<p>Resultado: '+state.importSummary.created_students+' estudiantes nuevos, '+state.importSummary.existing_students+' fichas existentes, '+state.importSummary.created_enrollments+' matrículas creadas, '+state.importSummary.skipped_rows+' filas omitidas.</p>':"")+'</div></section>':'';
+
   host.innerHTML=`
    <div class="sectionhead" style="margin-top:25px"><h3>Estudiantes y matrícula</h3><span>Registros institucionales</span></div>
    <section class="panel" style="padding:20px">
@@ -56,7 +58,7 @@
        <label class="ania-field">Código institucional<input name="student_code" maxlength="60"></label>
        <button type="submit" style="border:0;border-radius:8px;background:#153a5b;color:#fff;padding:10px 14px;font-weight:700">Registrar estudiante</button>
       </form>`:''}
-     <div style="display:flex;justify-content:space-between;margin:18px 0 8px"><strong>Estudiantes registrados</strong><span style="font-size:11px;color:#68798a">${filtered.length} de ${state.students.length}</span></div>
+     ${importPanel}<div style="display:flex;justify-content:space-between;margin:18px 0 8px"><strong>Estudiantes registrados</strong><span style="font-size:11px;color:#68798a">${filtered.length} de ${state.students.length}</span></div>
      <div style="display:grid;gap:8px">${filtered.length?filtered.map(s=>'<article style="display:flex;justify-content:space-between;gap:12px;border:1px solid #e4eaf0;border-radius:9px;padding:11px 13px"><div><strong>'+esc(s.last_names)+', '+esc(s.first_names)+'</strong><div style="font-size:11px;color:#68798a">'+(s.student_code?'Código '+esc(s.student_code)+' · ':'')+esc(s.student_status)+'</div></div><span class="status">'+(s.student_status==="active"?"Activo":"Inactivo")+'</span></article>').join(""):'<p style="color:#68798a;font-size:13px">No hay estudiantes disponibles para esta institución o tus grupos asignados.</p>'}</div>
     `: `
      <h3 style="margin:4px 0 12px">Matrículas por año y grupo</h3>
@@ -76,11 +78,59 @@
   host.querySelector("#ania-student-institution")?.addEventListener("change",e=>{if(e.target.value){window.ANIA_CORE.context.select(e.target.value);draw();}});
   host.querySelector("#ania-student-search")?.addEventListener("input",e=>{state.search=e.target.value;const pos=e.target.selectionStart;render();const next=host.querySelector("#ania-student-search");next?.focus();next?.setSelectionRange(pos,pos);});
   host.querySelector("#ania-student-form")?.addEventListener("submit",createStudent);
+  host.querySelector("[data-template]")?.addEventListener("click",downloadTemplate);
+  const importForm=host.querySelector("#ania-student-import");
+  importForm?.elements.file.addEventListener("change",parseImportFile);
+  importForm?.addEventListener("submit",importStudents);
+  const importYear=importForm?.elements.academic_year_id,importGroup=importForm?.elements.academic_group_id;
+  importYear?.addEventListener("change",()=>{[...importGroup.options].forEach(o=>{if(o.value)o.hidden=o.dataset.year!==importYear.value;});importGroup.value="";});
+
   host.querySelector("#ania-enrollment-form")?.addEventListener("submit",createEnrollment);
   host.querySelectorAll("[data-withdraw]").forEach(b=>b.addEventListener("click",()=>withdraw(b.dataset.withdraw)));
   const year=host.querySelector('#ania-enrollment-form select[name="academic_year_id"]');
   const group=host.querySelector('#ania-enrollment-form select[name="academic_group_id"]');
   year?.addEventListener("change",()=>{[...group.options].forEach(o=>{if(o.value)o.hidden=o.dataset.year!==year.value;});group.value="";});
+ }
+ function parseCsv(text){
+  const first=(text.split(/\r?\n/,1)[0]||"");const delimiter=(first.split(";").length>first.split(",").length)?";":",";
+  const rows=[];let row=[],cell="",quoted=false;
+  for(let i=0;i<text.length;i++){const ch=text[i];if(quoted){if(ch==='"'&&text[i+1]==='"'){cell+='"';i++;}else if(ch==='"')quoted=false;else cell+=ch;}else if(ch==='"')quoted=true;else if(ch===delimiter){row.push(cell);cell="";}else if(ch==="\n"){row.push(cell);rows.push(row);row=[];cell="";}else if(ch!=="\r")cell+=ch;}
+  row.push(cell);if(row.some(x=>x.trim()))rows.push(row);
+  const headers=(rows.shift()||[]).map(h=>h.replace(/^\uFEFF/,"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""));
+  const codeIndex=headers.findIndex(h=>["student_code","codigo","codigo_estudiantil","codigo estudiante"].includes(h));
+  const firstIndex=headers.findIndex(h=>["first_names","nombres","nombre"].includes(h));
+  const lastIndex=headers.findIndex(h=>["last_names","apellidos","apellido"].includes(h));
+  if(codeIndex<0||firstIndex<0||lastIndex<0)return {rows:[],errors:[{row:1,reason:"La cabecera debe incluir student_code, first_names y last_names (o equivalentes en español)."}]};
+  const valid=[],errors=[],seen=new Set();
+  rows.forEach((cells,i)=>{const code=String(cells[codeIndex]||"").trim().toUpperCase(),first=String(cells[firstIndex]||"").trim(),last=String(cells[lastIndex]||"").trim(),line=i+2;
+   if(!code||!first||!last){errors.push({row:line,reason:"Falta código, nombres o apellidos."});return;}
+   if(code.length>80||first.length>120||last.length>120){errors.push({row:line,reason:"El código supera 80 caracteres o nombres/apellidos 120."});return;}
+   if(seen.has(code)){errors.push({row:line,reason:"Código duplicado dentro del archivo."});return;}
+   seen.add(code);valid.push({student_code:code,first_names:first,last_names:last});
+  });
+  if(valid.length>500)return {rows:[],errors:[{row:0,reason:"El archivo supera el límite de 500 filas válidas."}]};
+  return {rows:valid,errors};
+ }
+ async function parseImportFile(e){
+  const file=e.target.files?.[0];if(!file)return;
+  if(file.size>5*1024*1024){state.importRows=[];state.importErrors=[{row:0,reason:"El archivo supera 5 MB."}];state.importFileName=file.name;render();return;}
+  const parsed=parseCsv(await file.text());state.importRows=parsed.rows;state.importErrors=parsed.errors;state.importFileName=file.name;state.importSummary=null;render();
+ }
+ function downloadTemplate(){
+  const blob=new Blob(["student_code,first_names,last_names\n"],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="plantilla_estudiantes_ania.csv";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+ }
+ async function importStudents(e){
+  e.preventDefault();if(state.busy)return;
+  if(!state.importRows.length){host.querySelector("#ania-student-feedback").innerHTML=note("No hay filas válidas para importar.",true);return;}
+  const form=e.currentTarget,fd=new FormData(form),year=String(fd.get("academic_year_id")),group=state.groups.find(g=>g.id===String(fd.get("academic_group_id")));
+  if(!group||group.academic_year_id!==year){host.querySelector("#ania-student-feedback").innerHTML=note("El grupo no pertenece al año lectivo seleccionado.",true);return;}
+  state.busy=true;const btn=form.querySelector("button[type=submit]");btn.disabled=true;btn.textContent="Importando…";
+  try{
+   const {data,error}=await window.ANIA_SUPABASE.rpc("ania_import_students_and_enrollments",{p_institution_id:state.institutionId,p_academic_year_id:year,p_academic_group_id:group.id,p_rows:state.importRows});
+   if(error)throw error;state.importSummary=data;state.importRows=[];await load();state.tab="students";render();
+   host.querySelector("#ania-student-feedback").innerHTML=note("Importación procesada. Revisa el resumen y las filas omitidas.");
+  }catch(err){host.querySelector("#ania-student-feedback").innerHTML=note(err.message||"No fue posible importar el archivo.",true);}
+  finally{state.busy=false;}
  }
  async function createStudent(e){
   e.preventDefault();if(state.busy)return;state.busy=true;
