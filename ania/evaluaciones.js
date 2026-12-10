@@ -116,7 +116,7 @@
   e.preventDefault();if(state.busy)return;state.busy=true;
   try{
    const a=state.assessments.find(v=>v.id===state.selected),f=e.currentTarget;
-   if(!a||a.assessment_status!=="draft"||!teacher())throw new Error("La composición guiada solo está disponible en borradores propios.");
+   if(!a||a.assessment_status!=="draft"||!ownsAssessment(a))throw new Error("La composición guiada solo está disponible en borradores propios.");
    const difficulty=f.elements.difficulty.value,cognitive=f.elements.cognitive_level.value,count=Number(f.elements.count.value),points=Number(f.elements.points.value);
    if(!Number.isInteger(count)||count<1||count>50||!Number.isFinite(points)||points<=0)throw new Error("Revisa la cantidad y los puntos por pregunta.");
    const used=new Set(state.assessmentQuestions.map(q=>q.question_id));
@@ -133,7 +133,7 @@
  async function removeAssessmentQuestion(id){
   if(state.busy)return;state.busy=true;
   try{
-   const a=state.assessments.find(v=>v.id===state.selected);if(!a||a.assessment_status!=="draft"||!teacher())throw new Error("Solo puedes editar preguntas de un borrador propio.");
+   const a=state.assessments.find(v=>v.id===state.selected);if(!a||a.assessment_status!=="draft"||!ownsAssessment(a))throw new Error("Solo puedes editar preguntas de un borrador propio.");
    const {error}=await db().from("ania_assessment_questions").delete().eq("id",id).eq("assessment_id",a.id).eq("institution_id",state.institutionId);
    if(error)throw error;await loadRoster();render();note("Pregunta retirada del borrador.");
   }catch(err){note(err.message||"No se pudo retirar la pregunta.",true);}finally{state.busy=false;}
