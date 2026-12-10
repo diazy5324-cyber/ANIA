@@ -5,7 +5,7 @@
  const host=document.getElementById("ania-workspace");
  if(!host)return;
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- const state={institutionId:null,links:[],students:[],guardians:[],groups:[],years:[],enrollments:[],results:[],attendance:[],busy:false};
+ const state={institutionId:null,links:[],students:[],guardians:[],groups:[],years:[],enrollments:[],results:[],attendance:[],mockResults:[],busy:false};
  const roles=()=>window.ANIA_AUTH_CONTEXT?.roles||[];
  const manage=()=>roles().some(r=>["institution_admin","administrative_staff","platform_admin"].includes(r));
  const guardian=()=>roles().includes("guardian");
@@ -21,7 +21,7 @@
   if(!db||!ctx?.user||!snap?.activeInstitutionId)throw new Error("Inicia sesión y selecciona una institución.");
   state.institutionId=snap.activeInstitutionId;
   const iid=state.institutionId;
-  if(!navigator.onLine){const cached=await window.ANIA_OFFLINE?.cacheGet(ctx.user.id,"guardian-space:"+iid);if(!cached)throw new Error("No hay información familiar guardada en este dispositivo. Conéctate para cargarla primero.");for(const key of ["links","students","enrollments","groups","years","results","attendance","guardians"])state[key]=cached[key]||[];return;}
+  if(!navigator.onLine){const cached=await window.ANIA_OFFLINE?.cacheGet(ctx.user.id,"guardian-space:"+iid);if(!cached)throw new Error("No hay información familiar guardada en este dispositivo. Conéctate para cargarla primero.");for(const key of ["links","students","enrollments","groups","years","results","attendance","mockResults","guardians"])state[key]=cached[key]||[];return;}
   const [links,students,enrollments,groups,years]=await Promise.all([
    db.from("ania_guardian_student_links").select("id,guardian_membership_id,student_id,relationship,link_status,created_at").eq("institution_id",iid).order("created_at",{ascending:false}),
    db.from("ania_students").select("id,institution_id,first_names,last_names,student_code,student_status").eq("institution_id",iid).order("last_names"),
@@ -31,10 +31,11 @@
   ]);
   for(const r of [links,students,enrollments,groups,years])if(r.error)throw r.error;
   state.links=links.data||[];state.students=students.data||[];state.enrollments=enrollments.data||[];state.groups=groups.data||[];state.years=years.data||[];
-  state.results=[];state.attendance=[];
+  state.results=[];state.attendance=[];state.mockResults=[];
   if(guardian()){
    const rr=await db.rpc("ania_guardian_results",{p_institution_id:iid});
    if(rr.error)throw rr.error;state.results=rr.data||[];
+   const mr=await db.rpc("ania_guardian_mock_exam_results",{p_institution_id:iid});if(mr.error)throw mr.error;state.mockResults=mr.data||[];
    const enrollmentIds=state.enrollments.map(e=>e.id);
    if(enrollmentIds.length){const ar=await db.from("ania_attendance_records").select("id,enrollment_id,attendance_status,arrival_time,created_at").eq("institution_id",iid).in("enrollment_id",enrollmentIds);if(ar.error)throw ar.error;state.attendance=ar.data||[];}
   }
@@ -49,7 +50,7 @@
     state.guardians=gs.map(x=>({id:x.id,name:p.data.find(z=>z.user_id===x.user_id)?.full_name||"Acudiente"}));
    }
   }
-  try{await window.ANIA_OFFLINE?.cachePut(ctx.user.id,"guardian-space:"+iid,{links:state.links,students:state.students,enrollments:state.enrollments,groups:state.groups,years:state.years,results:state.results,attendance:state.attendance,guardians:state.guardians});}catch(cacheError){console.warn("ANIA: no se pudo guardar la información familiar offline",cacheError);}
+  try{await window.ANIA_OFFLINE?.cachePut(ctx.user.id,"guardian-space:"+iid,{links:state.links,students:state.students,enrollments:state.enrollments,groups:state.groups,years:state.years,results:state.results,attendance:state.attendance,mockResults:state.mockResults,guardians:state.guardians});}catch(cacheError){console.warn("ANIA: no se pudo guardar la información familiar offline",cacheError);}
  }
  const childName=id=>{const s=state.students.find(x=>x.id===id);return s?s.last_names+", "+s.first_names:"Estudiante";};
  const guardianName=id=>state.guardians.find(x=>x.id===id)?.name||"Acudiente";
@@ -81,6 +82,7 @@
    (guardian()?'<h3 style="margin:22px 0 10px">Matrícula activa</h3><div style="display:grid;gap:8px">'+state.enrollments.map(e=>'<article style="border:1px solid #e4eaf0;border-radius:8px;padding:10px"><strong>'+esc(childName(e.student_id))+'</strong><div style="font-size:11px;color:#68798a">'+esc(yearName(e.academic_year_id))+' · '+esc(groupName(e.academic_group_id))+'</div></article>').join("")+'</div>':'')+
    (guardian()?'<h3 style="margin:22px 0 10px">Resultados académicos</h3><div style="display:grid;gap:8px">'+(state.results.length?state.results.map(r=>'<article style="border:1px solid #e4eaf0;border-radius:8px;padding:11px"><div style="display:flex;justify-content:space-between;gap:10px"><strong>'+esc(childName(r.student_id))+'</strong><span class="status">'+Number(r.score).toFixed(2)+' / '+Number(r.max_score).toFixed(2)+'</span></div><div style="font-size:12px;margin-top:4px">'+esc(r.assessment_title)+'</div><div style="font-size:11px;color:#68798a">'+esc(r.subject_name)+' · '+esc(r.period_name)+'</div>'+(r.feedback?'<p style="font-size:12px;margin:8px 0 0;color:#53697b">Retroalimentación: '+esc(r.feedback)+'</p>':'')+'</article>').join(""):'<p style="font-size:12px;color:#68798a">Aún no hay calificaciones publicadas para los estudiantes vinculados.</p>')+'</div>':'')+
    (guardian()?'<h3 style="margin:22px 0 10px">Asistencia</h3><div style="display:grid;gap:8px">'+(state.students.filter(s=>state.links.some(l=>l.student_id===s.id&&l.link_status==="active")).map(s=>{const ids=state.enrollments.filter(e=>e.student_id===s.id).map(e=>e.id);const records=state.attendance.filter(a=>ids.includes(a.enrollment_id));const ok=records.filter(a=>["present","late"].includes(a.attendance_status)).length;const absent=records.filter(a=>a.attendance_status==="absent").length;const excused=records.filter(a=>a.attendance_status==="excused").length;return '<article style="border:1px solid #e4eaf0;border-radius:8px;padding:10px"><strong>'+esc(childName(s.id))+'</strong><div style="font-size:11px;color:#68798a;margin-top:4px">'+records.length+' registros · '+ok+' presente/tarde · '+absent+' ausencias · '+excused+' excusas</div></article>';}).join("")||'<p style="font-size:12px;color:#68798a">No hay registros de asistencia.</p>')+'</div>':'')+
+   (guardian()?'<h3 style="margin:22px 0 10px">Resultados de simulacros</h3><div style="display:grid;gap:8px">'+(state.mockResults.length?state.mockResults.map(r=>'<article style="border:1px solid #e4eaf0;border-radius:8px;padding:10px"><div style="display:flex;justify-content:space-between;gap:10px"><strong>'+esc(childName(r.student_id))+'</strong><span class="status">'+Number(r.score||0).toFixed(2)+' / '+Number(r.max_score||0).toFixed(2)+'</span></div><div style="font-size:12px;margin-top:5px">'+esc(r.exam_title)+' · Intento '+r.attempt_no+'</div><div style="font-size:11px;color:#68798a">'+(r.attempt_status==="expired"?"Tiempo agotado":"Entregado")+' · '+(r.submitted_at?new Date(r.submitted_at).toLocaleDateString("es-CO"):"")+'</div></article>').join(""):'<p style="font-size:12px;color:#68798a">No hay resultados de simulacros publicados.</p>')+'</div>':'')+
    '</section><p class="notice">El acceso familiar se limita a vínculos activos creados por personal autorizado. Los documentos de identidad y demás datos sensibles no se muestran en este módulo.</p>';
   host.querySelector("#ania-guardian-institution")?.addEventListener("change",e=>{if(e.target.value){window.ANIA_CORE.context.select(e.target.value);draw();}});
   host.querySelector("#ania-guardian-form")?.addEventListener("submit",createLink);
