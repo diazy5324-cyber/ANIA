@@ -30,7 +30,7 @@ Los siguientes dominios son módulos independientes; el estado indica qué exist
 | Asistencia y convivencia | Asistencia, observador y seguimiento | `asistencia.js`, `seguimiento.js`; asistencia y observaciones con visibilidad familiar controlada; convivencia avanzada pendiente |
 | Evaluación | Banco, pruebas, rúbricas, calificación y resultados | `evaluaciones.js`, `banco-preguntas.js`, `simulacros.js`, `mi-espacio.js`; flujos base conectados, rúbricas y pruebas integrales pendientes |
 | Aula virtual y recursos | Clases, tareas, entregas, biblioteca y comunicación | `recursos.js`, `actividades.js`, `comunicados.js`; biblioteca privada, entregas de texto y comunicados conectados; chat y archivos de entregas pendientes |
-| Informes y analítica | Boletines, reportes, indicadores y certificados | `informes.js`; indicadores agregados conectados; boletines y certificados pendientes |
+| Informes y analítica | Boletines, reportes, indicadores y certificados | `informes.js`, `calendario.js`; indicadores y calendario conectados; boletines y certificados pendientes |
 | Operación offline | Caché, cola y sincronización segura | `offline.js`, `sw.js`; shell, asistencia, planeación y caché de portales; actividades y recursos aún requieren conexión |
 
 ## Contrato obligatorio de cada módulo
