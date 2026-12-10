@@ -5,6 +5,8 @@
     usuarios: ["platform_admin", "institution_admin"],
     acudientes: ["platform_admin", "institution_admin", "administrative_staff", "guardian"],
     estructura: ["platform_admin", "institution_admin", "academic_coordinator"],
+    planeacion: ["platform_admin", "institution_admin", "academic_coordinator", "teacher"],
+    asistencia: ["platform_admin", "institution_admin", "academic_coordinator", "teacher"],
     academico: ["platform_admin", "institution_admin", "academic_coordinator", "teacher"],
     evaluacion: ["platform_admin", "institution_admin", "academic_coordinator", "teacher"],
     preguntas: ["platform_admin", "institution_admin", "academic_coordinator", "teacher"],
