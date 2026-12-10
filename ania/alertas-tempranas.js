@@ -6,20 +6,30 @@
  const db=()=>window.ANIA_SUPABASE,auth=()=>window.ANIA_AUTH_CONTEXT,snap=()=>window.ANIA_CORE?.context.getSnapshot();
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const roles=()=>auth()?.roles||[],allowed=()=>roles().some(r=>["teacher","academic_coordinator","institution_admin","platform_admin"].includes(r));
+ async function fetchAll(build){
+  const rows=[],pageSize=500,maxRows=50000;
+  for(let offset=0;offset<maxRows;offset+=pageSize){
+   const q=await build().order("id",{ascending:true}).range(offset,offset+pageSize-1);
+   if(q.error)throw q.error;
+   const page=q.data||[];rows.push(...page);
+   if(page.length<pageSize)return rows;
+  }
+  throw new Error("El informe supera el límite de seguridad de 50.000 registros por consulta. Ajusta el periodo o solicita un informe consolidado.");
+ }
  async function load(){
   const c=auth(),x=snap();if(!db()||!c?.user||!x?.activeInstitutionId)throw new Error("Inicia sesión y selecciona una institución.");
   state.institutionId=x.activeInstitutionId;
   const iid=state.institutionId;
-  const qs=await Promise.all([
-   db().from("ania_academic_groups").select("id,name,academic_year_id").eq("institution_id",iid).eq("status","active").order("name"),
-   db().from("ania_academic_years").select("id,name,is_current").eq("institution_id",iid).order("starts_on",{ascending:false}),
-   db().from("ania_enrollments").select("id,student_id,academic_group_id,academic_year_id").eq("institution_id",iid).eq("enrollment_status","active").limit(5000),
-   db().from("ania_attendance_records").select("id,enrollment_id,academic_group_id,academic_year_id,attendance_status").eq("institution_id",iid).limit(10000),
-   db().from("ania_assessments").select("id,academic_group_id,academic_year_id,max_score,weight,assessment_status").eq("institution_id",iid).in("assessment_status",["published","closed"]).limit(5000),
-   db().from("ania_assessment_results").select("id,assessment_id,enrollment_id,academic_group_id,academic_year_id,score").eq("institution_id",iid).limit(10000)
+  const [groups,years,enrollments,attendance,assessments,results]=await Promise.all([
+   fetchAll(()=>db().from("ania_academic_groups").select("id,name,academic_year_id").eq("institution_id",iid).eq("status","active")),
+   fetchAll(()=>db().from("ania_academic_years").select("id,name,is_current").eq("institution_id",iid)),
+   fetchAll(()=>db().from("ania_enrollments").select("id,student_id,academic_group_id,academic_year_id").eq("institution_id",iid).eq("enrollment_status","active")),
+   fetchAll(()=>db().from("ania_attendance_records").select("id,enrollment_id,academic_group_id,academic_year_id,attendance_status").eq("institution_id",iid)),
+   fetchAll(()=>db().from("ania_assessments").select("id,academic_group_id,academic_year_id,max_score,weight,assessment_status").eq("institution_id",iid).in("assessment_status",["published","closed"])),
+   fetchAll(()=>db().from("ania_assessment_results").select("id,assessment_id,enrollment_id,academic_group_id,academic_year_id,score").eq("institution_id",iid))
   ]);
-  for(const q of qs)if(q.error)throw q.error;
-  [state.groups,state.years,state.enrollments,state.attendance,state.assessments,state.results]=qs.map(q=>q.data||[]);
+  state.groups=groups;state.years=years.sort((a,b)=>String(b.name).localeCompare(String(a.name)));
+  state.enrollments=enrollments;state.attendance=attendance;state.assessments=assessments;state.results=results;
   if(!state.yearId)state.yearId=state.years.find(y=>y.is_current)?.id||state.years[0]?.id||"";
  }
  function aggregate(){
@@ -33,7 +43,7 @@
     attendanceCases+=records.length;const absent=records.filter(a=>a.attendance_status==="absent").length;absenceCases+=absent;
     if(records.length){studentsWithAttendance++;if(absent/records.length*100>=state.absenceThreshold)lowAttendance++;}
     const grades=state.results.filter(r=>r.enrollment_id===e.id&&r.academic_group_id===g.id&&r.academic_year_id===state.yearId).map(r=>({r,a:assessmentMap.get(r.assessment_id)})).filter(x=>x.a&&Number(x.a.max_score)>0);
-    if(grades.length){studentsWithGrades++;const avg=grades.reduce((s,x)=>s+(Number(x.r.score)/Number(x.a.max_score))*100,0)/grades.length;if(avg<state.gradeThreshold)lowPerformance++;}
+    if(grades.length){studentsWithGrades++;const totalWeight=grades.reduce((s,x)=>s+Number(x.a.weight||0),0);const avg=totalWeight?grades.reduce((s,x)=>s+(Number(x.r.score)/Number(x.a.max_score))*100*Number(x.a.weight||0),0)/totalWeight:0;if(avg<state.gradeThreshold)lowPerformance++;}
    }
    return {group:g.name,enrolled:enrolled.length,attendanceCases,absenceCases,absenceRate:attendanceCases?absenceCases/attendanceCases*100:null,studentsWithAttendance,lowAttendance,studentsWithGrades,lowPerformance,flagged:Math.max(lowAttendance,lowPerformance)};
   });
