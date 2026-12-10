@@ -1,9 +1,9 @@
-# ANIA — Plataforma Integral de Gestión Educativa
+# ANIA — Plataforma académica integral
 
 ## Objetivo
-ANIA es una plataforma educativa institucional nueva, con identidad, infraestructura y módulos propios para directivos, docentes, estudiantes y personal autorizado.
+ANIA es una plataforma exclusivamente académica, con identidad, infraestructura y módulos propios para docentes, estudiantes, acudientes, coordinación y responsables institucionales. Su alcance se limita a enseñanza, aprendizaje, evaluación y seguimiento pedagógico; no gestiona cobros, pensiones, facturación, contabilidad, nómina ni procesos comerciales.
 
-## Principios de arquitectura
+## Alcance vinculante — plataforma exclusivamente académica\n\nLa «matrícula» se entiende únicamente como **vinculación académica** del estudiante a institución, año lectivo y grupo. No es un proceso financiero ni genera cobros. La plataforma no incluye cartera, pagos, facturación, contabilidad, nómina, compras, contratos ni admisiones comerciales. Los permisos institucionales se usan para configurar y proteger procesos académicos.\n\n## Principios de arquitectura
 - **Modularidad:** cada dominio funcional tiene responsabilidad, interfaz, lógica y permisos propios.
 - **Núcleo compartido:** identidad, autorización, contexto institucional, auditoría, archivos, navegación y sincronización son servicios transversales.
 - **Separación de datos:** ANIA usa un proyecto Supabase exclusivo; el proyecto heredado de AulaICFES permanece intacto.
