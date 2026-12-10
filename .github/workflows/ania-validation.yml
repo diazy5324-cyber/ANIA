@@ -1,0 +1,40 @@
+name: ANIA validation
+on:
+  push:
+    branches: [ania-foundation]
+    paths:
+      - "ania/**"
+      - ".github/workflows/ania-validation.yml"
+  pull_request:
+    paths:
+      - "ania/**"
+      - ".github/workflows/ania-validation.yml"
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check JavaScript syntax
+        run: |
+          find ania -type f -name "*.js" -print0 | xargs -0 -n1 node --check
+      - name: Verify local HTML and service-worker assets
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re, sys
+          root = Path("ania")
+          html = (root / "index.html").read_text()
+          sw = (root / "sw.js").read_text()
+          missing = []
+          for src in re.findall(r'<script[^>]+src=["\\']([^"\\']+)', html):
+              if src.startswith(("http://", "https://", "//")): continue
+              if not (root / src).exists(): missing.append("index.html script: " + src)
+          for asset in re.findall(r'["\\'](\\./[^"\\']+)["\\']', sw):
+              if not (root / asset[2:]).exists(): missing.append("service worker asset: " + asset)
+          if missing:
+              print("\\n".join(missing)); sys.exit(1)
+          print("HTML scripts and service-worker assets exist.")
+          PY
