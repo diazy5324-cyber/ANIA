@@ -101,6 +101,7 @@ if (!configured) {
     const networkFailure = e => Boolean(e && (e.name === "TypeError" || e.status >= 500 || /failed to fetch|network|load failed|connection/i.test(String(e.message || ""))));
     if ((!navigator.onLine || networkFailure(error) || networkFailure(platformAdminError)) && (error || platformAdminError)) {
       const cached = await window.ANIA_OFFLINE?.authGet(user.id);
+      if (generation !== authGeneration) return;
       if (cached) {
         window.ANIA_CORE?.context.initialize({ user, memberships: cached.memberships || [], institutions: cached.institutions || [], isPlatformAdmin: Boolean(cached.isPlatformAdmin) });
         if (cached.activeInstitutionId) { try { window.ANIA_CORE?.context.select(cached.activeInstitutionId); } catch (_) {} }
