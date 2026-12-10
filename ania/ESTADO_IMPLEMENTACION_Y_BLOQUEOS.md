@@ -136,3 +136,11 @@ Por tanto, no existe una cuenta real con la que iniciar sesión, una institució
 - La consulta se realiza por vinculación académica activa y todas las filas siguen sujetas a RLS. La visibilidad real para estudiante, acudiente y personal debe comprobarse con cuentas institucionales en las pruebas finales.
 - Se agregó a navegación, manifiesto y service worker `ania-shell-v40`.
 - Pruebas end-to-end pendientes por ausencia de usuarios, institución y vinculaciones reales.
+
+
+## Progreso académico por asignatura
+
+- Se agregó `progreso-academico.js` para consultar resultados y asistencia por vinculación académica, con filtro de periodo y resumen por asignatura.
+- El porcentaje se calcula como puntaje obtenido sobre puntaje máximo y se presenta como indicador descriptivo; no altera ponderaciones ni escala de valoración institucional.
+- El módulo usa consultas de solo lectura y conserva RLS. Su visibilidad efectiva debe validarse con cuentas de docente, estudiante y acudiente en las pruebas finales.
+- Navegación, manifiesto y service worker actualizados a `ania-shell-v41`.
