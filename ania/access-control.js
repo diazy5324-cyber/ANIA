@@ -71,5 +71,10 @@
     auth = event.detail || auth;
     apply();
   });
+  window.addEventListener("ania:core:institution-context", event => {
+    const ctx = event.detail || {};
+    auth = { ...auth, roles: ctx.activeRoles || [], ready: Boolean(ctx.ready), error: null };
+    apply();
+  });
   apply();
 })();
