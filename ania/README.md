@@ -14,6 +14,10 @@ La «matrícula» se entiende únicamente como **vinculación académica** del e
 - **Aislamiento institucional:** toda operación se autoriza en servidor mediante RLS y funciones protegidas.
 - **Evolución incremental:** no se hacen reescrituras masivas ni se mezclan responsabilidades de módulos.
 
+## Portafolio académico
+
+- `portafolio-academico.js`: reúne en una trayectoria de consulta los resultados, asistencia, entregas, observaciones formativas y reconocimientos emitidos, usando registros existentes y respetando RLS.
+
 ## Infraestructura
 - GitHub: `diazy5324-cyber/ANIA`, rama `ania-foundation`; `main` protegida.
 - Vercel: proyecto `ania`, directorio raíz `ania/`.
