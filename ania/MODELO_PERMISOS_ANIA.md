@@ -74,3 +74,14 @@ La interfaz `estudiantes.js` permite consultar directorio, registrar estudiantes
 ## Auditoría automática de registros académicos
 
 Los registros de estudiantes, matrículas y asignaciones docentes completan automáticamente `created_by` desde `auth.uid()` y actualizan `updated_at` mediante triggers de base de datos. El navegador no puede declarar otro autor para esas operaciones. La lectura de documentos y fecha de nacimiento se mantiene aislada en `ania_student_private_data`.
+
+
+## Acudientes y vínculos familiares
+
+Se creó `ania_guardian_student_links` para vincular una membresía activa con rol `guardian` a un estudiante de la misma institución. El estado activo exige trazabilidad de verificación; los registros los crea únicamente un usuario con `guardian.links.manage`. Rectoría y secretaría tienen ese permiso en la matriz inicial. La función privada `private.is_guardian_linked_to_student` exige identidad autenticada, membresía activa, rol guardian activo y vínculo activo.
+
+Las políticas RLS permiten al acudiente consultar únicamente el estudiante y la matrícula de sus vínculos activos. El directorio de relaciones queda limitado al acudiente correspondiente y al personal con permiso de gestión. Los datos de identidad sensibles no se exponen. El módulo de interfaz permite autorizar y retirar vínculos y ofrece al acudiente su lista familiar.
+
+La función `ania-invitations` se actualizó a la versión 6: el CORS deja de aceptar cualquier origen y las invitaciones institucionales exigen los permisos `users.invite` y `users.roles.manage` (salvo administrador global), con evaluación de denegaciones y concesiones institucionales individuales. La aceptación de invitación sigue vinculando la cuenta solo al correo verificado.
+
+No se han creado cuentas de acudientes ni vínculos de prueba. La validación funcional con usuarios reales queda pendiente de la primera institución y sus usuarios.
