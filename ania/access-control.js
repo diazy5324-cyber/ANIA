@@ -17,6 +17,7 @@
     "clases-virtuales": ["platform_admin", "institution_admin", "academic_coordinator", "teacher"],
     cobertura: ["platform_admin", "institution_admin", "academic_coordinator", "teacher"],
     mejoramiento: ["platform_admin", "institution_admin", "academic_coordinator", "teacher"],
+    tutorias: ["platform_admin", "institution_admin", "academic_coordinator", "administrative_staff", "teacher", "student", "guardian"],
     instrumentos: ["platform_admin", "institution_admin", "academic_coordinator", "teacher"],
     alertas: ["platform_admin", "institution_admin", "academic_coordinator", "teacher"],
     carnes: ["platform_admin", "institution_admin", "academic_coordinator", "administrative_staff"],
