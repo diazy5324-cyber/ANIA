@@ -84,7 +84,7 @@
   host.querySelectorAll("[data-revoke]").forEach(b=>b.addEventListener("click",()=>revoke(b.dataset.revoke)));
  }
  async function createLink(e){
-  e.preventDefault();if(state.busy)return;state.busy=true;
+  e.preventDefault();if(!navigator.onLine){const el=host.querySelector("#ania-guardian-feedback");if(el)el.innerHTML=message("La autorización de vínculos requiere conexión.",true);return;}if(state.busy)return;state.busy=true;
   const form=e.currentTarget,button=form.querySelector("button");button.disabled=true;
   try{
    const fd=new FormData(form);
@@ -99,6 +99,7 @@
   finally{state.busy=false;if(button.isConnected)button.disabled=false;}
  }
  async function revoke(id){
+  if(!navigator.onLine){const el=host.querySelector("#ania-guardian-feedback");if(el)el.innerHTML=message("Retirar autorizaciones requiere conexión.",true);return;}
   if(state.busy)return;state.busy=true;
   try{
    const {error}=await window.ANIA_SUPABASE.from("ania_guardian_student_links").update({link_status:"ended"}).eq("id",id);
