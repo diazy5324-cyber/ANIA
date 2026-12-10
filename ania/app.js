@@ -14,6 +14,7 @@
   mejoramiento:{title:"Planes de mejoramiento",sub:"Define metas, estrategias y fechas de revisión para acompañar el progreso de cada estudiante.",eyebrow:"Acompañamiento académico",intro:"Acciones concretas para avanzar"},
   asistencia:{title:"Asistencia",sub:"Registra y consulta la asistencia por sesión, grupo y asignatura.",eyebrow:"Seguimiento de aula",intro:"Acompañamiento y permanencia escolar"},
   evaluacion:{title:"Evaluación y resultados",sub:"Diseña instrumentos y analiza el aprendizaje con trazabilidad.",eyebrow:"Dominio evaluativo",intro:"Evaluar para orientar el aprendizaje"},
+  competencias:{title:"Rúbricas y evaluación por competencias",sub:"Define competencias, criterios, niveles de desempeño y evidencias de aprendizaje.",eyebrow:"Evaluación formativa",intro:"Valorar el aprendizaje con criterios observables"},
   preguntas:{title:"Banco de preguntas",sub:"Construye y organiza preguntas por asignatura, grupo y asignación docente.",eyebrow:"Evaluación y medición",intro:"Preguntas con trazabilidad pedagógica"},
   simulacros:{title:"Simulacros",sub:"Construye pruebas a partir de preguntas publicadas y configura su disponibilidad.",eyebrow:"Evaluación aplicada",intro:"Instrumentos listos para la práctica evaluativa"},
   instrumentos:{title:"Instrumentos imprimibles",sub:"Prepara cuadernillos y hojas de respuesta para pruebas y simulacros publicados.",eyebrow:"Evaluación en papel",intro:"Pruebas listas para imprimir y aplicar"},
@@ -37,7 +38,7 @@
   informes:{title:"Informes académicos",sub:"Consulta indicadores autorizados de aprendizaje, asistencia y seguimiento.",eyebrow:"Analítica educativa",intro:"Información clara para orientar el aprendizaje"},
   alertas:{title:"Alertas tempranas",sub:"Identifica señales agregadas de asistencia y desempeño para orientar el acompañamiento escolar.",eyebrow:"Prevención y acompañamiento",intro:"Señales pedagógicas para actuar a tiempo"}
  };
- const connected=new Set(["inicio","informes","alertas","carnes","instituciones","configuracion","usuarios","estructura","academico","planeacion","horarios","clases-virtuales","cobertura","mejoramiento","asistencia","evaluacion","preguntas","simulacros","instrumentos","revision-hojas","docentes","estudiantes","vinculos","mi-espacio","plan-estudio","acudientes","recursos","actividades","seguimiento","comunicados","calendario","boletines","documentos","reconocimientos","portafolio","progreso"]);
+ const connected=new Set(["inicio","informes","alertas","carnes","instituciones","configuracion","usuarios","estructura","academico","planeacion","horarios","clases-virtuales","cobertura","mejoramiento","asistencia","evaluacion","competencias","preguntas","simulacros","instrumentos","revision-hojas","docentes","estudiantes","vinculos","mi-espacio","plan-estudio","acudientes","recursos","actividades","seguimiento","comunicados","calendario","boletines","documentos","reconocimientos","portafolio","progreso"]);
  const labels={platform_admin:"Administrador de plataforma",institution_admin:"Responsable institucional",academic_coordinator:"Coordinación académica",administrative_staff:"Apoyo institucional",teacher:"Docente",student:"Estudiante",guardian:"Acudiente"};
  const content=document.querySelector(".content"),hero=document.querySelector(".hero");if(!content||!hero)return;
  let activeView="inicio";
