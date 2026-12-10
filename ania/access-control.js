@@ -74,22 +74,20 @@
     if (!button) return;
     const view = button.dataset.view;
     if (!permitted(view)) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
       notice(!auth.user
-        ? "Inicia sesión para acceder a los módulos institucionales."
-        : auth.error || "Tu cuenta aún no tiene un rol activo autorizado para este módulo. Solicita una invitación al administrador institucional.");
+        ? "Estás explorando este módulo en modo de vista. Inicia sesión y activa tu cuenta para acceder a sus datos y funciones."
+        : auth.error || "Puedes explorar este módulo, pero necesitas un rol institucional activo para consultar datos o ejecutar acciones. Solicita autorización al administrador.");
     }
   }, true);
   function apply() {
     nav.forEach(button => {
       const view = button.dataset.view;
       const allowed = permitted(view);
-      button.disabled = !allowed;
-      button.setAttribute("aria-disabled", String(!allowed));
-      button.title = allowed ? "" : "Requiere sesión y rol institucional autorizado";
-      button.style.opacity = allowed ? "1" : ".55";
-      button.style.cursor = allowed ? "pointer" : "not-allowed";
+      button.disabled = false;
+      button.removeAttribute("aria-disabled");
+      button.title = allowed ? "" : "Vista disponible; los datos y acciones requieren sesión y rol autorizado";
+      button.style.opacity = "1";
+      button.style.cursor = "pointer";
     });
     const picker = document.getElementById("ania-role");
     if (picker?.closest("label")) picker.closest("label").hidden = true;
