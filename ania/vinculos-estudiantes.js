@@ -37,14 +37,14 @@
  async function createLink(e){
   e.preventDefault();if(state.busy)return;state.busy=true;
   try{
-   const f=e.currentTarget,c=auth(),payload={institution_id:state.institutionId,student_id:f.elements.student_id.value,student_membership_id:f.elements.student_membership_id.value,link_status:"active",created_by:c.user.id,verified_by:c.user.id,verified_at:new Date().toISOString()};
+   const f=e.currentTarget,c=auth(),payload={institution_id:state.institutionId,student_id:f.elements.student_id.value,student_membership_id:f.elements.student_membership_id.value,link_status:"active",created_by:c.user.id};
    const {error}=await db().from("ania_student_membership_links").insert(payload);if(error)throw error;
    await load();render();msg("Cuenta vinculada y verificada correctamente.");
   }catch(err){msg(err.message||"No se pudo crear la vinculación.",true);}finally{state.busy=false;}
  }
  async function changeLink(e){
   const id=e.currentTarget.dataset.linkId,next=e.currentTarget.dataset.next,c=auth();
-  const payload=next==="active"?{link_status:"active",verified_by:c.user.id,verified_at:new Date().toISOString()}:{link_status:next};
+  const payload={link_status:next};
   const {error}=await db().from("ania_student_membership_links").update(payload).eq("id",id).eq("institution_id",state.institutionId);
   if(error){msg(error.message,true);return;}await load();render();msg(next==="active"?"Acceso reactivado y verificado.":"Acceso suspendido.");
  }
