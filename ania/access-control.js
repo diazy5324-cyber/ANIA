@@ -1,6 +1,7 @@
 /* ANIA · barrera de navegación visual. RLS sigue siendo la protección real de los datos. */
 (() => {
   const roleAccess = {
+    instituciones: ["platform_admin"],
     inicio: ["platform_admin", "institution_admin", "academic_coordinator", "administrative_staff", "teacher", "student", "guardian"],
     boletines: ["platform_admin", "institution_admin", "academic_coordinator", "teacher", "student", "guardian"],
     documentos: ["platform_admin", "institution_admin", "academic_coordinator", "administrative_staff", "student", "guardian"],
