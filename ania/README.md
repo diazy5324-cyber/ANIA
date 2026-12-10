@@ -18,7 +18,7 @@ ANIA es una plataforma educativa institucional nueva, con identidad, infraestruc
 
 ## Estructura actual
 - `index.html`: punto de entrada visual.
-- `inicio.js`: tablero por rol con indicadores agregados y accesos directos, limitados por RLS.
+- `inicio.js`: tablero por rol con indicadores agregados y accesos directos, limitados por RLS.\n- `boletines.js`: boletín imprimible de seguimiento con promedios ponderados de evaluaciones calificadas y asistencia acumulada.
 - `app.js`: shell de navegación institucional; los roles visibles proceden de la sesión autenticada y nunca se simulan.
 - `auth.js` y `access-control.js`: sesión y control de acceso.
 - `instituciones.js`: directorio institucional.
