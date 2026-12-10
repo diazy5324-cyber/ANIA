@@ -2,7 +2,8 @@
 (() => {
   const roleAccess = {
     instituciones: ["platform_admin"],
-    secretaria: ["platform_admin", "institution_admin", "academic_coordinator", "administrative_staff"],\n    "cierre-academico": ["platform_admin", "institution_admin", "academic_coordinator", "administrative_staff"],
+    secretaria: ["platform_admin", "institution_admin", "academic_coordinator", "administrative_staff"],
+    "cierre-academico": ["platform_admin", "institution_admin", "academic_coordinator", "administrative_staff"],
     inicio: ["platform_admin", "institution_admin", "academic_coordinator", "administrative_staff", "teacher", "student", "guardian"],
     boletines: ["platform_admin", "institution_admin", "academic_coordinator", "teacher", "student", "guardian"],
     portafolio: ["platform_admin", "institution_admin", "academic_coordinator", "teacher", "student", "guardian"],
