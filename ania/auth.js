@@ -1,0 +1,117 @@
+/* ANIA · autenticación base.
+ * No asigna roles ni institución desde el navegador. Eso requiere validación servidor/RLS.
+ * Registro público deshabilitado: las cuentas deben provisionarse según política institucional.
+ */
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.0";
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
+
+const root = document.querySelector(".content");
+if (!root) throw new Error("No se encontró el contenedor principal de ANIA.");
+
+const panel = document.createElement("section");
+panel.className = "panel";
+panel.id = "ania-access";
+panel.style.cssText = "padding:20px 22px;margin:22px 0;border-radius:15px";
+panel.innerHTML = `
+  <div class="sectionhead" style="margin:0 0 12px"><h3>Acceso institucional</h3><span id="ania-auth-state">Conexión pendiente</span></div>
+  <p id="ania-auth-help" style="margin:0 0 16px;color:#68798a;font-size:13px">Inicia sesión con tu cuenta institucional. Los permisos se validan en el servidor.</p>
+  <form id="ania-login-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;align-items:end">
+    <label style="display:grid;gap:5px;font-size:12px;color:#53697b">Correo institucional
+      <input id="ania-email" type="email" autocomplete="username" required placeholder="nombre@institucion.edu.co" style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit">
+    </label>
+    <label style="display:grid;gap:5px;font-size:12px;color:#53697b">Contraseña
+      <input id="ania-password" type="password" autocomplete="current-password" required placeholder="Tu contraseña" style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit">
+    </label>
+    <button id="ania-login" type="submit" style="padding:11px 16px;border:0;border-radius:9px;background:#153a5b;color:white;font-weight:700;cursor:pointer">Iniciar sesión</button>
+    <button id="ania-reset" type="button" style="padding:11px 12px;border:1px solid #dce5ec;border-radius:9px;background:white;color:#245b88;cursor:pointer">Recuperar contraseña</button>
+    <button id="ania-logout" type="button" hidden style="padding:11px 12px;border:1px solid #dce5ec;border-radius:9px;background:white;color:#245b88;cursor:pointer">Cerrar sesión</button>
+  </form>
+  <p id="ania-auth-message" role="status" aria-live="polite" style="margin:13px 0 0;font-size:12px;color:#53697b"></p>
+`;
+const hero = root.querySelector(".hero");
+(hero || root.firstElementChild)?.insertAdjacentElement("afterend", panel);
+
+const state = panel.querySelector("#ania-auth-state");
+const help = panel.querySelector("#ania-auth-help");
+const message = panel.querySelector("#ania-auth-message");
+const form = panel.querySelector("#ania-login-form");
+const email = panel.querySelector("#ania-email");
+const password = panel.querySelector("#ania-password");
+const login = panel.querySelector("#ania-login");
+const reset = panel.querySelector("#ania-reset");
+const logout = panel.querySelector("#ania-logout");
+
+function say(text, bad = false) {
+  message.textContent = text;
+  message.style.color = bad ? "#a33b35" : "#53697b";
+}
+function setSession(session) {
+  const signedIn = Boolean(session?.user);
+  state.textContent = signedIn ? "Sesión autenticada" : "Sin sesión";
+  help.textContent = signedIn
+    ? "Cuenta autenticada. Los módulos y datos seguirán bloqueados hasta validar las relaciones de institución y rol."
+    : "Inicia sesión con tu cuenta institucional. Los permisos se validan en el servidor.";
+  login.hidden = signedIn;
+  reset.hidden = signedIn;
+  logout.hidden = !signedIn;
+  email.disabled = signedIn;
+  password.disabled = signedIn;
+  const userTitle = document.querySelector(".user strong");
+  const userSub = document.querySelector(".user small");
+  if (userTitle) userTitle.textContent = signedIn ? (session.user.email || "Usuario autenticado") : "Vista de demostración";
+  if (userSub) userSub.textContent = signedIn ? "Identidad confirmada · rol pendiente de validar" : "Sin sesión conectada";
+}
+const configured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+if (!configured) {
+  state.textContent = "Configuración pendiente";
+  say("Para activar el acceso, configura SUPABASE_URL y SUPABASE_ANON_KEY en ania/config.js. No uses la clave service_role.", true);
+  form.addEventListener("submit", e => { e.preventDefault(); say("La conexión de Supabase aún no está configurada.", true); });
+  reset.addEventListener("click", () => say("Configura primero la conexión de Supabase.", true));
+  logout.hidden = true;
+} else {
+  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  });
+  const { data: initial, error: sessionError } = await supabase.auth.getSession();
+  if (sessionError) say("No fue posible consultar la sesión. Intenta nuevamente.", true);
+  setSession(initial?.session || null);
+  supabase.auth.onAuthStateChange((_event, session) => setSession(session));
+
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    login.disabled = true;
+    say("Validando credenciales…");
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email: email.value.trim(),
+        password: password.value
+      });
+      if (error) throw error;
+      password.value = "";
+      say("Inicio de sesión correcto. La autorización de módulos se habilitará después de validar el perfil institucional.");
+    } catch (_error) {
+      say("No se pudo iniciar sesión. Verifica el correo y la contraseña o solicita ayuda al administrador.", true);
+    } finally { login.disabled = false; }
+  });
+  reset.addEventListener("click", async () => {
+    const address = email.value.trim();
+    if (!address) { say("Escribe tu correo institucional para enviarte el enlace de recuperación.", true); email.focus(); return; }
+    reset.disabled = true;
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(address, {
+        redirectTo: window.location.origin + window.location.pathname
+      });
+      if (error) throw error;
+      say("Si el correo corresponde a una cuenta habilitada, recibirás instrucciones para recuperar el acceso.");
+    } catch (_error) {
+      say("No fue posible solicitar la recuperación. Intenta más tarde.", true);
+    } finally { reset.disabled = false; }
+  });
+  logout.addEventListener("click", async () => {
+    logout.disabled = true;
+    const { error } = await supabase.auth.signOut();
+    if (error) say("No fue posible cerrar la sesión. Intenta nuevamente.", true);
+    else say("Sesión cerrada.");
+    logout.disabled = false;
+  });
+}
