@@ -2,7 +2,9 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#10283f">\n<link rel="icon" href="./ania-icon.svg" type="image/svg+xml">\n<link rel="apple-touch-icon" href="./ania-icon.svg">
+<meta name="theme-color" content="#10283f">
+<link rel="icon" href="./ania-icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./ania-icon.svg">
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="description" content="ANIA — Plataforma académica integral.">
 <title>ANIA | Plataforma académica</title>
@@ -212,13 +214,15 @@ main{min-width:0}
  .sectionhead span{text-align:right}
 }
 @media(prefers-reduced-motion:reduce){#ania-workspace{animation:none}.navitem,.module{transition:none}}
-\n</style>
+
+</style>
 </head>
 <body>
 <div class="layout">
 <aside>
  <div class="brand"><img src="./ania-brand.svg" alt="ANIA · Plataforma académica" class="brand-logo"></div>
  <div class="navlabel">Espacio institucional</div>
+ <label class="nav-search"><span>⌕</span><input id="ania-nav-search" type="search" placeholder="Buscar módulo…" aria-label="Buscar módulo"></label>
  <nav id="ania-navigation" aria-label="Navegación principal">
   <button class="navitem active" data-view="inicio"><span class="navicon">⌂</span>Resumen general</button>
   <button class="navitem" data-view="instituciones"><span class="navicon">⌕</span>Directorio institucional</button>
@@ -336,6 +340,8 @@ main{min-width:0}
  toggle.addEventListener("click",()=>{const open=!layout.classList.contains("menu-open");layout.classList.toggle("menu-open",open);toggle.setAttribute("aria-expanded",String(open));toggle.setAttribute("aria-label",open?"Cerrar menú de módulos":"Abrir menú de módulos");});
  overlay.addEventListener("click",close);
  nav.addEventListener("click",e=>{if(e.target.closest(".navitem"))close();});
+ const search=document.getElementById("ania-nav-search");
+ search?.addEventListener("input",()=>{const term=search.value.trim().toLocaleLowerCase("es");nav.querySelectorAll(".navitem").forEach(item=>{item.hidden=term&&!item.textContent.toLocaleLowerCase("es").includes(term);});});
  document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
  window.addEventListener("resize",()=>{if(window.innerWidth>720)close();});
 })();
