@@ -38,7 +38,7 @@
     const snap=window.ANIA_CORE?.context.getSnapshot();
     const options=[...(snap?.memberships||[]).map(m=>({id:m.institution_id,name:m.ania_institutions?.display_name||m.ania_institutions?.legal_name||"Institución"}))];
     if(snap?.isPlatformAdmin) for(const i of snap.institutions||[]) if(!options.some(o=>o.id===i.id)) options.push({id:i.id,name:i.display_name||i.legal_name||"Institución"});
-    return '<section class="panel" style="padding:22px"><h3>Selecciona la institución activa</h3><p style="color:#68798a;font-size:13px">Elige el espacio institucional en el que vas a trabajar. El servidor volverá a validar tus permisos en cada operación.</p><label style="display:grid;gap:7px;max-width:520px">Institución<select id="ania-institution-context" style="padding:12px;border:1px solid #dce5ec;border-radius:9px"><option value="">Selecciona una institución…</option>'+options.map(o=>'<option value="'+esc(o.id)+'">'+esc(o.name)+'</option>').join('')+'</select></label></section>';
+    return '<section class="panel" style="padding:22px"><h3>Selecciona la institución activa</h3><p style="color:#68798a;font-size:13px">Elige el espacio institucional en el que vas a trabajar. El servidor volverá a validar tus permisos en cada operación.</p><label style="display:grid;gap:7px;max-width:520px">Institución<select id="ania-institution-context" style="padding:12px;border:1px solid #dce5ec;border-radius:9px"><option value="">Selecciona una institución…</option>'+options.map(o=>'<option value="'+esc(o.id)+'" '+(o.id===snap?.activeInstitutionId?'selected':'')+'>'+esc(o.name)+'</option>').join('')+'</select></label></section>';
   }
   async function loadRows(){
     const client=window.ANIA_SUPABASE, spec=config[tab];
