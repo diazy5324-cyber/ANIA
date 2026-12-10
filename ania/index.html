@@ -4,8 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#102b46">
 <link rel="manifest" href="./manifest.webmanifest">
-<meta name="description" content="ANIA — Plataforma integral de gestión educativa.">
-<title>ANIA | Gestión educativa</title>
+<meta name="description" content="ANIA — Plataforma académica integral.">
+<title>ANIA | Plataforma académica</title>
 <style>
 :root{color-scheme:light;--navy:#102b46;--blue:#245b88;--cyan:#5ac6c2;--gold:#e8b85c;--ink:#182b3d;--muted:#68798a;--line:#e4eaf0;--paper:#f4f7fa;--white:#fff}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -31,7 +31,7 @@ main{min-width:0}.topbar{height:76px;background:#fff;border-bottom:1px solid var
 <body>
 <div class="layout">
 <aside>
- <div class="brand"><div class="mark">A</div><div><strong>ANIA</strong><small>Gestión educativa</small></div></div>
+ <div class="brand"><div class="mark">A</div><div><strong>ANIA</strong><small>Plataforma académica</small></div></div>
  <div class="navlabel">Espacio institucional</div>
  <nav aria-label="Navegación principal">
   <button class="navitem active" data-view="inicio"><span class="navicon">⌂</span>Resumen general</button>
@@ -49,15 +49,19 @@ main{min-width:0}.topbar{height:76px;background:#fff;border-bottom:1px solid var
   <button class="navitem" data-view="evaluacion"><span class="navicon">◈</span>Evaluación</button>
    <button class="navitem" data-view="preguntas"><span class="navicon">▤</span>Banco de preguntas</button>
    <button class="navitem" data-view="simulacros"><span class="navicon">◷</span>Simulacros</button>
-   <button class="navitem" data-view="instrumentos"><span class="navicon">▧</span>Instrumentos imprimibles</button>\n   <button class="navitem" data-view="revision-hojas"><span class="navicon">▧</span>Revisión de hojas</button>
+   <button class="navitem" data-view="instrumentos"><span class="navicon">▧</span>Instrumentos imprimibles</button>
+   <button class="navitem" data-view="revision-hojas"><span class="navicon">▧</span>Revisión de hojas</button>
   <button class="navitem" data-view="docentes"><span class="navicon">♙</span>Docentes y grupos</button>
   <button class="navitem" data-view="estudiantes"><span class="navicon">♧</span>Estudiantes</button>
    <button class="navitem" data-view="vinculos"><span class="navicon">↔</span>Vincular cuentas estudiantes</button>
-   <button class="navitem" data-view="mi-espacio"><span class="navicon">⌂</span>Mi espacio</button>\n   <button class="navitem" data-view="plan-estudio"><span class="navicon">◎</span>Mi plan de estudio</button>
+   <button class="navitem" data-view="mi-espacio"><span class="navicon">⌂</span>Mi espacio</button>
+   <button class="navitem" data-view="plan-estudio"><span class="navicon">◎</span>Mi plan de estudio</button>
   <button class="navitem" data-view="acudientes"><span class="navicon">♙</span>Acudientes y familia</button>
   <button class="navitem" data-view="documentos"><span class="navicon">▧</span>Documentos y constancias</button>
-  <button class="navitem" data-view="carnes"><span class="navicon">▣</span>Carnés estudiantiles</button>\n  <button class="navitem" data-view="reconocimientos"><span class="navicon">✧</span>Reconocimientos y menciones</button>
+  <button class="navitem" data-view="carnes"><span class="navicon">▣</span>Carnés estudiantiles</button>
+  <button class="navitem" data-view="reconocimientos"><span class="navicon">✧</span>Reconocimientos y menciones</button>
   <button class="navitem" data-view="boletines"><span class="navicon">▤</span>Boletines</button>
+  <button class="navitem" data-view="portafolio"><span class="navicon">▣</span>Portafolio académico</button>
   <button class="navitem" data-view="calendario"><span class="navicon">▦</span>Calendario</button>
   <button class="navitem" data-view="comunicados"><span class="navicon">✉</span>Comunicados</button>
   <button class="navitem" data-view="seguimiento"><span class="navicon">◎</span>Observador y seguimiento</button>
@@ -95,7 +99,8 @@ main{min-width:0}.topbar{height:76px;background:#fff;border-bottom:1px solid var
 <script src="evaluaciones.js"></script>
 <script src="banco-preguntas.js"></script>
 <script src="simulacros.js"></script>
-<script src="instrumentos-imprimibles.js"></script>\n<script src="revision-hojas.js"></script>
+<script src="instrumentos-imprimibles.js"></script>
+<script src="revision-hojas.js"></script>
 <script src="vinculos-estudiantes.js"></script>
 <script src="mi-espacio.js"></script>
 <script src="informes.js"></script>
@@ -112,5 +117,8 @@ main{min-width:0}.topbar{height:76px;background:#fff;border-bottom:1px solid var
 <script src="inicio.js"></script>
 <script src="boletines.js"></script>
 <script src="documentos.js"></script>
-<script src="carnes-estudiantiles.js"></script>\n<script src="reconocimientos.js"></script>\n<script src="plan-estudio.js"></script>
+<script src="carnes-estudiantiles.js"></script>
+<script src="reconocimientos.js"></script>
+<script src="plan-estudio.js"></script>
+<script src="portafolio-academico.js"></script>
 </body></html>
