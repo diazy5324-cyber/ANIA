@@ -67,8 +67,5 @@ main{min-width:0}.topbar{height:76px;background:#fff;border-bottom:1px solid var
  </section>
 </main>
 </div>
-<script>
-const titles={inicio:["Una institución, una visión integral.","Organiza la gestión escolar y conecta el trabajo de toda la comunidad educativa."],academico:["Gestión académica","Currículo, planeación y seguimiento pedagógico en un flujo coherente."],evaluacion:["Evaluación y resultados","Diseña instrumentos y analiza el aprendizaje con trazabilidad."],docentes:["Docentes y grupos","Organiza asignaciones, cursos y procesos de acompañamiento."],estudiantes:["Estudiantes","Consulta y acompaña la trayectoria de aprendizaje de cada estudiante."],recursos:["Recursos y aula virtual","Conecta materiales, actividades, entregas y comunicación."],informes:["Informes institucionales","Convierte la información autorizada en seguimiento y decisiones."]};
-document.querySelectorAll(".navitem").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".navitem").forEach(x=>x.classList.remove("active"));b.classList.add("active");const t=titles[b.dataset.view];document.getElementById("crumb").textContent=b.textContent.trim();document.getElementById("pageTitle").textContent=t[0];document.getElementById("pageSub").textContent=t[1];}));
-</script>
+<script src="app.js"></script>
 </body></html>
