@@ -10,7 +10,7 @@
     docentes: ["platform_admin", "institution_admin", "academic_coordinator", "administrative_staff"],
     estudiantes: ["platform_admin", "institution_admin", "academic_coordinator", "administrative_staff", "teacher", "student", "guardian"],
     recursos: ["platform_admin", "institution_admin", "academic_coordinator", "teacher", "student", "guardian"],
-    informes: ["platform_admin", "institution_admin", "academic_coordinator"]
+    informes: ["platform_admin", "institution_admin", "academic_coordinator", "teacher"]
   };
   let auth = { user: null, roles: [], ready: false, error: null };
   const nav = document.querySelectorAll(".navitem");
