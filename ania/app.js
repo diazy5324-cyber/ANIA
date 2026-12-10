@@ -19,7 +19,6 @@
   "mi-espacio":{title:"Mi espacio de estudiante",sub:"Consulta tu trayectoria, asistencia, clases y resultados autorizados.",eyebrow:"Espacio personal",intro:"Tu aprendizaje y progreso escolar"},
   acudientes:{title:"Acudientes y familia",sub:"Administra los vínculos familiares y consulta la información autorizada de los estudiantes.",eyebrow:"Comunidad familiar",intro:"Familia e institución conectadas"},
   documentos:{title:"Documentos y constancias",sub:"Emite, consulta y revoca constancias de matrícula y certificados de estudio.",eyebrow:"Gestión documental",intro:"Documentos académicos con trazabilidad"},
-  "mi-espacio":{title:"Mi espacio estudiantil",sub:"Consulta tus calificaciones, asistencia, clases y simulacros.",eyebrow:"Portal del estudiante",intro:"Tu trayectoria académica"},
   boletines:{title:"Boletín académico",sub:"Consulta el promedio ponderado de evaluaciones calificadas y la asistencia acumulada.",eyebrow:"Seguimiento académico",intro:"Una visión del progreso del estudiante"},
   calendario:{title:"Calendario académico",sub:"Consulta y organiza eventos institucionales, reuniones, evaluaciones y fechas importantes.",eyebrow:"Calendario escolar",intro:"La vida institucional organizada"},
   comunicados:{title:"Comunicados institucionales",sub:"Comparte avisos por institución o grupo y confirma su lectura.",eyebrow:"Comunicación escolar",intro:"La comunidad educativa informada"},
