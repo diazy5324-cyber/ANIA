@@ -10,7 +10,7 @@
  async function load(){
   const c=auth(),x=snap();if(!db()||!c?.user||!x?.activeInstitutionId)throw new Error("Inicia sesión y selecciona una institución.");
   state.institutionId=x.activeInstitutionId;
-  const [a,g,s,e,st,o]=await Promise.all([
+  const [a,g,s,e,st,o,co]=await Promise.all([
    db().from("ania_teacher_assignments").select("id,teacher_membership_id,academic_group_id,subject_id,assignment_status").eq("institution_id",state.institutionId).eq("assignment_status","active"),
    db().from("ania_academic_groups").select("id,name,academic_year_id").eq("institution_id",state.institutionId),
    db().from("ania_subjects").select("id,name").eq("institution_id",state.institutionId),
