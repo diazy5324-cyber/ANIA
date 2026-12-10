@@ -1,0 +1,400 @@
+/* ==========================================================================
+   AULA360 · Sistema visual premium (capa de presentación)
+   Solo CSS: no toca lógica, IDs ni datos. Se carga DESPUÉS de styles.css.
+   ========================================================================== */
+:root{
+  --a-navy:#0b1f4d;--a-navy2:#12345A;--a-blue:#1e63e9;--a-blue-d:#1249b8;--a-sky:#e8f1ff;
+  --a-green:#12a874;--a-green-d:#0b7f58;--a-gold:#f5b82e;--a-gold-d:#d99a0b;--a-red:#e0483f;--a-red-d:#b3322b;
+  --a-bg:#f2f6fc;--a-card:#fff;--a-line:#e3eaf5;--a-ink:#10244d;--a-mut:#64748b;
+  --a-r:16px;--a-sh:0 8px 24px rgba(16,36,77,.07);--a-sh2:0 14px 34px rgba(16,36,77,.14);
+}
+body{background:radial-gradient(1200px 500px at 85% -10%,#dbe8ff 0,transparent 60%),var(--a-bg)!important;color:var(--a-ink);font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+
+/* ---------- Íconos del menú (SVG) ---------- */
+.aic-nav .aic-ico{width:34px!important;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.08);flex:none;font-size:15px!important;transition:.18s}
+.aic-svg{width:19px;height:19px;display:block}
+.aic-nav:hover .aic-ico{background:rgba(255,255,255,.16)}
+.aic-nav.active .aic-ico{background:rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.aic-sidebar{background:linear-gradient(185deg,#081a42 0,#0f2c66 60%,#0a2150 100%)!important;box-shadow:6px 0 30px rgba(8,26,66,.18)}
+#app .aic-sidebar nav button.aic-nav.active{background:linear-gradient(100deg,#1e63e9,#3b82f6)!important;box-shadow:0 8px 20px rgba(30,99,233,.45),inset 0 1px 0 rgba(255,255,255,.3)}
+.aic-nav{border-radius:12px!important}
+.aic-nav.active::after{content:"";margin-left:auto;width:6px;height:6px;border-radius:50%;background:var(--a-gold);box-shadow:0 0 0 3px rgba(245,184,46,.3)}
+.aic-side-label{color:#7f9bd0!important;letter-spacing:1.8px!important}
+.aic-avatar{overflow:hidden;background:linear-gradient(145deg,#fff,#cfe1ff)!important;box-shadow:0 4px 10px rgba(0,0,0,.2)}
+
+/* ---------- Encabezado y tarjetas ---------- */
+.aic-top h1{font-size:26px;letter-spacing:-.6px;background:linear-gradient(90deg,var(--a-navy),var(--a-blue));-webkit-background-clip:text;background-clip:text;color:transparent}
+.aic-eyebrow{color:var(--a-blue)!important}
+.aic-user,.aic-icon-btn,.aic-status{box-shadow:0 2px 6px rgba(16,36,77,.06);transition:.15s}
+.aic-icon-btn:hover,.aic-user:hover{transform:translateY(-1px);box-shadow:var(--a-sh)}
+.aic-card,.aic-main .bg-white.rounded-2xl,.aic-main .bg-white.rounded-xl{background:var(--a-card);border:1px solid var(--a-line)!important;border-radius:var(--a-r)!important;box-shadow:var(--a-sh)!important;transition:box-shadow .2s,transform .2s}
+.aic-card:hover{box-shadow:var(--a-sh2)!important}
+.aic-hero{background:linear-gradient(115deg,#0b2a6b 0,#1456c4 55%,#2f8cf0 100%)!important;border-radius:22px!important;box-shadow:0 18px 40px rgba(20,86,196,.28)!important}
+.aic-hero:before{content:"";position:absolute;inset:0;background:radial-gradient(500px 220px at 80% 0,rgba(255,255,255,.18),transparent 70%)}
+.aic-kpi{border-radius:18px!important;border:1px solid var(--a-line)!important;box-shadow:var(--a-sh)!important;position:relative;overflow:hidden;transition:.2s}
+.aic-kpi:hover{transform:translateY(-3px);box-shadow:var(--a-sh2)!important}
+.aic-kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--a-blue)}
+.aic-kpi:nth-child(2):before{background:var(--a-green)}.aic-kpi:nth-child(3):before{background:#8b5cf6}.aic-kpi:nth-child(4):before{background:var(--a-gold)}
+.aic-kpi-icon{box-shadow:inset 0 -3px 0 rgba(0,0,0,.06)}
+.aic-row{transition:.15s}.aic-row:hover{background:#f1f6ff;border-color:#c9dbf7}
+.aic-score{box-shadow:inset 0 -2px 0 rgba(0,0,0,.06)}
+
+/* ---------- Botones 3D (relieve, sombra, animación) ---------- */
+#app button,.aic-main button,#toast button,.pop button,[class*="fixed"] button{transition:transform .12s ease,box-shadow .12s ease,filter .15s ease,background-color .15s ease}
+/* azul */
+#app button.bg-indigo-600,#app button.bg-indigo-500,#app .bg-indigo-600.rounded,button[style*="#246be0"],button[style*="#4f46e5"],button[style*="#2864e8"],button[style*="#4338ca"],button[style*="#1d4ed8"]{
+  background:linear-gradient(180deg,#3b82f6 0,#1e63e9 55%,#1249b8 100%)!important;color:#fff!important;border:0!important;border-radius:12px!important;font-weight:800;
+  box-shadow:0 4px 0 #0c3a94,0 8px 16px rgba(30,99,233,.35),inset 0 1px 0 rgba(255,255,255,.35)!important;text-shadow:0 1px 0 rgba(0,0,0,.25)}
+/* verde */
+#app button.bg-emerald-600,#app button.bg-emerald-500,button[style*="#16a34a"],button[style*="#059669"],button[style*="#15803d"],button[style*="#22c55e"]{
+  background:linear-gradient(180deg,#34d399 0,#12a874 55%,#0b7f58 100%)!important;color:#fff!important;border:0!important;border-radius:12px!important;font-weight:800;
+  box-shadow:0 4px 0 #075f42,0 8px 16px rgba(18,168,116,.35),inset 0 1px 0 rgba(255,255,255,.4)!important;text-shadow:0 1px 0 rgba(0,0,0,.2)}
+/* rojo */
+button[style*="#dc2626"],button[style*="#ef4444"],#app button.bg-rose-600,#app button.bg-red-600{
+  background:linear-gradient(180deg,#f87171 0,#e0483f 55%,#b3322b 100%)!important;color:#fff!important;border:0!important;border-radius:12px!important;font-weight:800;
+  box-shadow:0 4px 0 #8a231e,0 8px 16px rgba(224,72,63,.35),inset 0 1px 0 rgba(255,255,255,.35)!important;text-shadow:0 1px 0 rgba(0,0,0,.2)}
+/* dorado / ámbar */
+#app button.bg-amber-500,button[style*="#f59e0b"],button[style*="#ffc42e"],button[style*="#d97706"],.aic-hero-actions button:not(.ghost){
+  background:linear-gradient(180deg,#ffd45e 0,#f5b82e 55%,#d99a0b 100%)!important;color:#3b2a00!important;border:0!important;border-radius:12px!important;font-weight:800;
+  box-shadow:0 4px 0 #a87204,0 8px 16px rgba(245,184,46,.4),inset 0 1px 0 rgba(255,255,255,.55)!important;text-shadow:0 1px 0 rgba(255,255,255,.4)}
+/* violeta */
+button[style*="#7c3aed"],button[style*="#7e22ce"],button[style*="#8b5cf6"]{
+  background:linear-gradient(180deg,#a78bfa 0,#7c3aed 60%,#5b21b6 100%)!important;color:#fff!important;border:0!important;border-radius:12px!important;font-weight:800;
+  box-shadow:0 4px 0 #4a1a94,0 8px 16px rgba(124,58,237,.35),inset 0 1px 0 rgba(255,255,255,.35)!important}
+/* secundarios (gris): relieve suave */
+#app button.bg-slate-200,#app button.bg-slate-100{background:linear-gradient(180deg,#fff,#e8eef8)!important;color:#27407a!important;border:1px solid #cfdaed!important;border-radius:12px!important;font-weight:700;box-shadow:0 3px 0 #c3d0e6,0 6px 12px rgba(16,36,77,.08)!important}
+/* hover / presionado */
+#app button.bg-indigo-600:hover,#app button.bg-emerald-600:hover,#app button.bg-slate-200:hover,button[style*="#246be0"]:hover,button[style*="#16a34a"]:hover,button[style*="#dc2626"]:hover,button[style*="#f59e0b"]:hover,.aic-hero-actions button:hover{transform:translateY(-2px);filter:brightness(1.06)}
+#app button.bg-indigo-600:active,#app button.bg-emerald-600:active,#app button.bg-slate-200:active,button[style*="#246be0"]:active,button[style*="#16a34a"]:active,button[style*="#dc2626"]:active,button[style*="#f59e0b"]:active,.aic-hero-actions button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25),inset 0 2px 4px rgba(0,0,0,.2)!important;filter:none}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(30,99,233,.45)!important;outline-offset:2px}
+button:disabled,button[disabled]{opacity:.55;cursor:not-allowed;transform:none!important;filter:grayscale(.3)}
+/* botones de las pestañas: no llevan 3D extra (ya tienen su estilo) */
+.aic-nav,.aic-tabs button,.aic-hamb,.aic-icon-btn,.aic-user{text-shadow:none!important}
+
+/* ---------- Pestañas ---------- */
+.aic-tabs button{border-radius:14px!important;box-shadow:0 3px 0 #d3dff1,0 6px 12px rgba(20,50,110,.06)!important}
+.aic-tabs button.on,#app nav.aic-tabs button.on{box-shadow:0 4px 0 #0c3a94,0 10px 20px rgba(30,99,233,.35)!important}
+.aic-tabs button:active{transform:translateY(2px)}
+
+/* ---------- Formularios ---------- */
+#app input:not([type=checkbox]):not([type=radio]):not([type=file]),#app select,#app textarea{border:1.5px solid #d5dfef;border-radius:12px;background:#fff;color:var(--a-ink);transition:border-color .15s,box-shadow .15s}
+#app input:focus,#app select:focus,#app textarea:focus{border-color:var(--a-blue)!important;box-shadow:0 0 0 4px rgba(30,99,233,.14);outline:0}
+#app input::placeholder,#app textarea::placeholder{color:#9aaac4}
+
+/* ---------- Tablas ---------- */
+#app table{border:1px solid var(--a-line);border-radius:14px}
+#app th{background:linear-gradient(180deg,#f4f8ff,#eaf1fc);color:#2a4373;letter-spacing:.06em}
+#app tbody tr{transition:background .12s}#app tbody tr:hover td{background:#f5f9ff}
+
+/* ---------- Ventanas, avisos ---------- */
+.pop{border-radius:16px!important;box-shadow:0 14px 40px rgba(16,36,77,.25)!important;border-left-width:5px!important;border-left-color:var(--a-blue)!important;animation:aPop .25s ease}
+@keyframes aPop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+.aic-main>div,.aic-main>section{animation:aIn .25s ease}
+@keyframes aIn{from{opacity:.0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- Login premium ---------- */
+.aic-login{background:var(--a-navy)!important}
+.aic-login-art{background:radial-gradient(600px 400px at 20% 10%,rgba(59,130,246,.45),transparent 60%),radial-gradient(500px 400px at 90% 100%,rgba(18,168,116,.30),transparent 60%),linear-gradient(160deg,#071a45,#0f2f72 70%,#1456c4)!important;position:relative;overflow:hidden}
+.aic-login-art:before{content:"";position:absolute;width:520px;height:520px;border-radius:50%;border:1px solid rgba(255,255,255,.1);right:-180px;top:-160px;box-shadow:0 0 0 50px rgba(255,255,255,.03),0 0 0 110px rgba(255,255,255,.025)}
+.aic-login-art>*{position:relative}
+.aic-login-logo{width:min(300px,70%);height:auto;background:#fff;border-radius:22px;padding:14px 18px;box-shadow:0 18px 40px rgba(0,0,0,.3)}
+.aic-login-art h1{font-size:40px!important}
+.aic-login-art h1 span{color:var(--a-gold)!important}
+.aic-feats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px;max-width:420px;width:100%}
+.aic-feats div{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:12px 8px;font-size:12px;font-weight:700;backdrop-filter:blur(6px)}
+.aic-feats svg{width:22px;height:22px;display:block;margin:0 auto 6px;stroke:var(--a-gold);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.aic-login-form{background:linear-gradient(180deg,#f5f9ff,#e9f1fc)!important}
+.aic-login-form>div{background:#fff;border:1px solid var(--a-line);border-radius:24px!important;padding:28px!important;box-shadow:0 24px 60px rgba(16,36,77,.15)!important}
+.aic-login-form h1{color:var(--a-navy)!important}
+.aic-login-form button.w-full,.aic-login-form button[onclick^="doAuth"]{padding:13px!important;font-size:15px!important}
+
+/* ---------- Responsive ---------- */
+@media(max-width:1100px){.aic-top h1{font-size:23px}}
+@media(max-width:760px){
+  .aic-top h1{font-size:20px}
+  .aic-feats{grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}.aic-feats div{font-size:10px;padding:8px 4px}
+  .aic-login-logo{width:210px;padding:10px 12px}
+  .aic-login-form>div{padding:20px!important;border-radius:20px!important}
+  #app button.bg-indigo-600,#app button.bg-emerald-600,button[style*="#246be0"],button[style*="#16a34a"]{box-shadow:0 3px 0 rgba(0,0,0,.28),0 6px 12px rgba(16,36,77,.2)!important}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{.aic-sidebar,.aic-top,.aic-tabs{display:none!important}body{background:#fff!important}.aic-card,.aic-kpi{box-shadow:none!important}}
+.aic-login-art h1{display:none!important}
+
+/* ===== Barra lateral profesional (solo computador) ===== */
+@media(min-width:761px){
+.aic-sidebar{background:linear-gradient(180deg,#0a1b3f 0,#0c2250 100%)!important;border-right:1px solid rgba(255,255,255,.06);box-shadow:none!important;padding:18px 12px 0!important}
+.aic-sidebar .aic-brand{padding:4px 4px 16px!important;border-bottom:1px solid rgba(255,255,255,.08)!important;margin-bottom:6px}
+.aic-sidebar .aic-brand-full{border-radius:12px;background:#fff;padding:8px 12px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.aic-side-label{font-size:10px!important;font-weight:700!important;letter-spacing:1.6px!important;color:#6f8cc4!important;padding:18px 10px 6px!important;display:flex;align-items:center;gap:8px}
+.aic-side-label:after{content:"";flex:1;height:1px;background:rgba(255,255,255,.08)}
+.aic-sidebar nav{gap:1px!important}
+#app .aic-sidebar nav button.aic-nav{position:relative;padding:8px 10px!important;gap:11px!important;font-size:13px!important;font-weight:600!important;color:#c9d6ee!important;border-radius:10px!important;background:transparent!important;box-shadow:none!important}
+#app .aic-sidebar nav button.aic-nav:hover{background:rgba(255,255,255,.07)!important;color:#fff!important}
+.aic-nav .aic-ico{width:30px!important;height:30px!important;border-radius:9px!important;background:transparent!important;box-shadow:none!important;color:#9fb6e0}
+.aic-nav:hover .aic-ico{color:#fff;background:rgba(255,255,255,.08)!important}
+.aic-svg{width:18px;height:18px}
+#app .aic-sidebar nav button.aic-nav.active{background:rgba(59,130,246,.2)!important;color:#fff!important;box-shadow:inset 0 0 0 1px rgba(96,165,250,.28)!important}
+#app .aic-sidebar nav button.aic-nav.active:before{content:"";position:absolute;left:-12px;top:8px;bottom:8px;width:4px;border-radius:0 4px 4px 0;background:#60a5fa}
+.aic-nav.active::after{display:none!important}
+.aic-nav.active .aic-ico{background:#2f6fe4!important;color:#fff;box-shadow:0 4px 10px rgba(47,111,228,.45)!important}
+.aic-side-bottom{background:#091a3b!important;border-top:1px solid rgba(255,255,255,.08)!important;margin-left:-12px!important;margin-right:-12px!important;padding:12px 16px 14px!important}
+.aic-side-bottom:hover{background:#0c2250!important}
+.aic-sidebar{scrollbar-color:#2a4780 transparent}
+.aic-sidebar::-webkit-scrollbar-thumb{background:#2a4780}
+}
+
+/* ===== Títulos de sección del menú: visibles y en 3D (computador) ===== */
+.aic-sec{display:flex;align-items:center;gap:9px;margin:16px 4px 6px;padding:8px 10px;border-radius:11px;font-size:12.5px;font-weight:900;letter-spacing:1.3px;text-transform:uppercase;color:#fff;
+ background:linear-gradient(180deg,#3b82f6 0,#1d4ed8 55%,#1e3a8a 100%);
+ border:1px solid rgba(147,197,253,.55);border-bottom-color:#172554;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -2px 0 rgba(0,0,0,.25),0 4px 0 #14275f,0 8px 14px rgba(0,0,0,.35);
+ text-shadow:0 1px 2px rgba(0,0,0,.45);transform:translateY(-1px)}
+.aic-sec-ic{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;font-size:14px;line-height:1;
+ background:linear-gradient(180deg,#ffffff 0,#dbeafe 100%);box-shadow:inset 0 -2px 0 rgba(30,58,138,.25),0 2px 4px rgba(0,0,0,.3);text-shadow:none}
+@media(max-width:760px){.aic-sec{margin:12px 2px 6px;font-size:12px}}
+
+/* ===== Botones del menú: 3D, compactos y con letra limpia (computador) ===== */
+@media(min-width:761px){
+#app .aic-sidebar nav{gap:5px!important}
+#app .aic-sidebar nav button.aic-nav{
+ padding:6px 9px!important;gap:9px!important;min-height:0;border-radius:10px!important;
+ font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif!important;font-size:13px!important;font-weight:600!important;letter-spacing:.1px!important;line-height:1.25!important;
+ color:#e6eefc!important;text-align:left;
+ background:linear-gradient(180deg,rgba(255,255,255,.13) 0,rgba(255,255,255,.05) 100%)!important;
+ border:1px solid rgba(255,255,255,.16)!important;border-bottom-color:rgba(0,0,0,.35)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 2px 0 rgba(4,12,34,.6),0 4px 7px rgba(0,0,0,.25)!important;
+ transition:transform .12s,box-shadow .12s,background .12s}
+#app .aic-sidebar nav button.aic-nav:hover{transform:translateY(-1px);background:linear-gradient(180deg,rgba(255,255,255,.2) 0,rgba(255,255,255,.09) 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 3px 0 rgba(4,12,34,.6),0 7px 10px rgba(0,0,0,.3)!important}
+#app .aic-sidebar nav button.aic-nav:active{transform:translateY(1px);box-shadow:inset 0 2px 4px rgba(0,0,0,.35),0 1px 0 rgba(4,12,34,.6)!important}
+#app .aic-sidebar nav button.aic-nav.active{background:linear-gradient(180deg,#5aa0ff 0,#2563eb 55%,#1d4ed8 100%)!important;border-color:rgba(191,219,254,.7)!important;border-bottom-color:#172554!important;color:#fff!important;font-weight:700!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 0 #14275f,0 8px 14px rgba(37,99,235,.5)!important}
+#app .aic-sidebar nav button.aic-nav.active:before{display:none}
+.aic-nav .aic-ico{width:24px!important;height:24px!important;border-radius:7px!important;background:rgba(255,255,255,.12)!important;color:#dbe7ff;flex:none}
+.aic-nav.active .aic-ico{background:rgba(255,255,255,.25)!important;color:#fff;box-shadow:none!important}
+.aic-svg{width:15px;height:15px}
+.aic-nav .aic-lb{flex:1;min-width:0;width:auto!important;text-align:left!important;font-size:13px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+
+/* ===== Seguimiento académico: botones y pantallas profesionales ===== */
+.ac{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+.ac-h{font-weight:800;font-size:20px;color:#0f2a55;letter-spacing:-.2px;margin:0}
+.ac-p{font-size:13px;color:#64748b;margin:4px 0 16px;max-width:760px;line-height:1.45}
+.ac-tabs{display:flex;flex-wrap:wrap;gap:4px;padding:5px;background:#eef2f8;border:1px solid #dde5f0;border-radius:14px;margin-bottom:18px;box-shadow:inset 0 1px 2px rgba(15,42,85,.06)}
+.ac-tab{padding:9px 15px;border-radius:10px;font-size:13px;font-weight:700;color:#475a78;background:transparent;border:0;cursor:pointer;transition:all .15s;font-family:inherit}
+.ac-tab:hover{background:#fff;color:#1e3a8a}
+.ac-tab.on{background:linear-gradient(180deg,#3b82f6,#1d4ed8);color:#fff;box-shadow:0 2px 0 #1e3a8a,0 4px 10px rgba(29,78,216,.28);text-shadow:0 1px 0 rgba(0,0,0,.15)}
+.ac-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:10px;font-size:12.5px;font-weight:700;color:#fff;border:0;cursor:pointer;line-height:1.2;font-family:inherit;white-space:nowrap;transition:transform .08s,box-shadow .08s,filter .15s}
+.ac-btn:hover{filter:brightness(1.06)}
+.ac-btn:active{transform:translateY(2px);box-shadow:none!important}
+.ac-btn:disabled{opacity:.55;cursor:not-allowed}
+.ac-pri{background:linear-gradient(180deg,#3b82f6,#1d4ed8);box-shadow:0 2px 0 #1e3a8a}
+.ac-ok{background:linear-gradient(180deg,#22c55e,#15803d);box-shadow:0 2px 0 #14532d}
+.ac-ia{background:linear-gradient(180deg,#8b5cf6,#6d28d9);box-shadow:0 2px 0 #4c1d95}
+.ac-sec{background:linear-gradient(180deg,#14b8a6,#0f766e);box-shadow:0 2px 0 #134e4a}
+.ac-neu{background:#fff;color:#475569;border:1px solid #cbd5e1;box-shadow:0 2px 0 #cbd5e1}
+.ac-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin:0 0 12px}
+.ac-actions{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;padding:10px 12px;background:#f8fafc;border:1px solid #e5eaf2;border-radius:12px}
+.ac-foot{margin-top:14px;display:flex;justify-content:flex-end}
+.ac-lbl{font-size:11.5px;font-weight:700;color:#475a78;display:block}
+.ac-note{font-size:12.5px;color:#64748b;margin:0 0 12px}
+.ac-sub{font-size:14px;color:#0f2a55;margin:4px 0 8px;padding-left:10px;border-left:4px solid #3b82f6}
+.ac-sub small{color:#64748b;font-weight:600;margin-left:4px}
+.ac-h3{font-weight:800;font-size:14px;color:#0f2a55;margin:22px 0 6px;padding-left:10px;border-left:4px solid #3b82f6}
+.ac-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.ac-kpi{background:#fff;border:1px solid #e1e8f2;border-top:4px solid var(--kc,#1e63e9);border-radius:12px;padding:12px 16px;box-shadow:0 2px 6px rgba(15,42,85,.06)}
+.ac-kpi b{display:block;font-size:26px;font-weight:800;color:var(--kc,#1e63e9);line-height:1.1}
+.ac-kpi span{font-size:12px;font-weight:700;color:#475a78}
+.ac-tw{border:1px solid #e1e8f2;border-radius:12px;overflow:auto;background:#fff;margin-bottom:6px}
+.ac-tw table{border-collapse:collapse;width:100%}
+.ac-tw th{font-size:11px!important;letter-spacing:.6px;color:#475a78!important;background:#f3f6fb;padding:11px 12px!important;text-align:left;font-weight:800;border-bottom:1px solid #e1e8f2!important}
+.ac-tw td{font-size:13px!important;color:#1e293b!important;padding:11px 12px!important;border-bottom:1px solid #eef2f7!important;vertical-align:middle}
+.ac-tw tbody tr:hover{background:#f8fbff}
+.ac-tw tbody tr:last-child td{border-bottom:0!important}
+.ac-acts{white-space:nowrap;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ac-form{display:grid;gap:10px;max-width:680px;background:#f8fafc;border:1px solid #dde5f0;border-radius:14px;padding:16px}
+.ac-ft{font-size:15px;color:#0f2a55}
+.ac select,.ac input:not([type=checkbox]),.ac textarea{transition:border-color .15s,box-shadow .15s}
+.ac select:focus,.ac input:focus,.ac textarea:focus{outline:0;border-color:#3b82f6!important;box-shadow:0 0 0 3px rgba(59,130,246,.18)}
+@media(max-width:760px){.ac-tabs{overflow-x:auto;flex-wrap:nowrap}.ac-tab{white-space:nowrap}}
+
+/* ===== Botones: mismo estilo en TODA la plataforma ===== */
+button[class*="bg-sky-500"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[class*="bg-sky-600"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[class*="bg-sky-700"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[class*="bg-blue-500"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[class*="bg-blue-600"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[class*="bg-blue-700"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[class*="bg-violet-500"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[class*="bg-violet-600"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[class*="bg-violet-700"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[class*="bg-purple-500"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[class*="bg-purple-600"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[class*="bg-purple-700"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[class*="bg-teal-500"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[class*="bg-teal-600"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[class*="bg-teal-700"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[class*="bg-green-500"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[class*="bg-green-600"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[class*="bg-green-700"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[class*="bg-orange-500"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[class*="bg-orange-600"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[class*="bg-orange-700"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[class*="bg-cyan-500"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[class*="bg-cyan-600"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[class*="bg-cyan-700"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[class*="bg-fuchsia-500"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[class*="bg-fuchsia-600"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[class*="bg-fuchsia-700"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[class*="bg-pink-500"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[class*="bg-pink-600"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[class*="bg-pink-700"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[style*="background:#1e63e9"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[style*="background:#64748b"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[style*="background:#2563eb"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[style*="background:#1456c4"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[style*="background:#12a874"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[style*="background:#0f766e"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[style*="background:#0d9488"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[style*="background:#6d28d9"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[style*="background:#475569"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[style*="background:#f5b82e"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[style*="background:#0ea5e9"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[style*="background:#0284c7"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[style*="background: #1e63e9"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[style*="background: #64748b"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[style*="background: #2563eb"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[style*="background: #1456c4"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[style*="background: #12a874"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[style*="background: #0f766e"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[style*="background: #0d9488"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[style*="background: #6d28d9"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[style*="background: #475569"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[style*="background: #f5b82e"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[style*="background: #0ea5e9"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[style*="background: #0284c7"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn){
+ background-image:linear-gradient(180deg,rgba(255,255,255,.24),rgba(0,0,0,.14))!important;color:#fff!important;border:0!important;
+ box-shadow:0 3px 0 rgba(0,0,0,.32),0 6px 12px rgba(15,23,42,.14)!important;border-radius:12px!important;font-weight:800;text-shadow:0 1px 0 rgba(0,0,0,.2)}
+button[class*="bg-sky-500"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[class*="bg-sky-600"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[class*="bg-sky-700"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[class*="bg-blue-500"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[class*="bg-blue-600"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[class*="bg-blue-700"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[class*="bg-violet-500"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[class*="bg-violet-600"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[class*="bg-violet-700"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[class*="bg-purple-500"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[class*="bg-purple-600"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[class*="bg-purple-700"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[class*="bg-teal-500"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[class*="bg-teal-600"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[class*="bg-teal-700"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[class*="bg-green-500"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[class*="bg-green-600"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[class*="bg-green-700"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[class*="bg-orange-500"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[class*="bg-orange-600"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[class*="bg-orange-700"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[class*="bg-cyan-500"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[class*="bg-cyan-600"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[class*="bg-cyan-700"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[class*="bg-fuchsia-500"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[class*="bg-fuchsia-600"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[class*="bg-fuchsia-700"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[class*="bg-pink-500"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[class*="bg-pink-600"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[class*="bg-pink-700"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[style*="background:#1e63e9"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[style*="background:#64748b"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[style*="background:#2563eb"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[style*="background:#1456c4"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[style*="background:#12a874"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[style*="background:#0f766e"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[style*="background:#0d9488"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[style*="background:#6d28d9"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[style*="background:#475569"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[style*="background:#f5b82e"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[style*="background:#0ea5e9"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[style*="background:#0284c7"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[style*="background: #1e63e9"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[style*="background: #64748b"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[style*="background: #2563eb"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[style*="background: #1456c4"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[style*="background: #12a874"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[style*="background: #0f766e"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[style*="background: #0d9488"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[style*="background: #6d28d9"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[style*="background: #475569"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[style*="background: #f5b82e"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[style*="background: #0ea5e9"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active,
+button[style*="background: #0284c7"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn):active{transform:translateY(2px);box-shadow:none!important}
+button[class*="bg-gray-100"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[class*="bg-gray-200"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[style*="background:#e2e8f0"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn),
+button[style*="background:#f1f5f9"]:not(.aic-nav):not(.aic-link):not(.aic-icon-btn):not(.aic-hamb):not(.ghost):not(.on):not(.active):not(.ac-tab):not(.ac-btn){background-image:linear-gradient(180deg,#fff,#e8eef8)!important;color:#27407a!important;border:1px solid #cfdaed!important;
+ box-shadow:0 3px 0 #c3d0e6,0 6px 12px rgba(16,36,77,.08)!important;border-radius:12px!important;font-weight:700}
+/* todos los botones de contenido: misma tipografía limpia */
+.aic-main button:not(.aic-nav):not(.aic-hamb):not(.aic-icon-btn):not(.aic-user){font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;letter-spacing:.1px}
+.aic-main select,.aic-main input:not([type=checkbox]):not([type=radio]):not([type=range]),.aic-main textarea{border-radius:10px}
+.aic-main select:focus,.aic-main input:focus,.aic-main textarea:focus{outline:0;border-color:#3b82f6!important;box-shadow:0 0 0 3px rgba(59,130,246,.18)}
+
+/* ===== Distribución de botones en fila (layout.js) ===== */
+.ac-row{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;gap:8px 10px!important;align-items:center;margin-top:10px;margin-bottom:6px}
+.ac-row>button,.ac-row>div>button{width:auto!important;margin:0!important;flex:0 0 auto}
+.ac-row>.ac-sp{flex:1}
+
+
+/* ===== Pestañas internas de las pantallas (todas las secciones): barra compacta y profesional ===== */
+button[style*="padding:9px 14px"][style*="border:1.5px solid"]{
+ font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif!important;font-size:13px!important;font-weight:700!important;
+ padding:8px 14px!important;border-radius:10px!important;border:1px solid #d3dcea!important;background:#fff!important;color:#475a78!important;
+ box-shadow:0 2px 0 #d3dcea!important;line-height:1.2;transition:transform .08s,box-shadow .08s,filter .15s}
+button[style*="padding:9px 14px"][style*="border:1.5px solid"]:hover{color:#1e3a8a!important;border-color:#9db4d8!important}
+button[style*="padding:9px 14px"][style*="border:1.5px solid #1e63e9"]{
+ background:linear-gradient(180deg,#3b82f6,#1d4ed8)!important;color:#fff!important;border-color:#1e3a8a!important;
+ box-shadow:0 2px 0 #1e3a8a,0 4px 10px rgba(29,78,216,.25)!important;text-shadow:0 1px 0 rgba(0,0,0,.18)}
+button[style*="padding:9px 14px"][style*="border:1.5px solid"]:active{transform:translateY(2px);box-shadow:none!important}
+/* enlaces de acción en tablas (Abrir, Vista previa, Imprimir…): como botones pequeños */
+.aic-table-wrap td .aic-link,.aic-table-wrap td a.aic-link{display:inline-flex;align-items:center;gap:4px;font-size:12px!important;font-weight:700;color:#1e3a8a!important;
+ background:#fff;border:1px solid #cfdaed;border-radius:8px;padding:5px 10px;margin:2px 4px 2px 0;box-shadow:0 2px 0 #cfdaed;text-decoration:none!important;cursor:pointer;white-space:nowrap}
+.aic-table-wrap td .aic-link:hover{background:#f1f6ff;border-color:#9db4d8}
+.aic-table-wrap td .aic-link:active{transform:translateY(2px);box-shadow:none}
+.aic-table-wrap td{font-size:13px!important;color:#334155}
+.aic-table-wrap th{font-size:11px!important;color:#475a78}
+
+/* ===== Todos los botones de un grupo en UNA sola línea (si no caben, se desplaza de lado) ===== */
+.ac-row,.ac-tabs,.ac-actions,.ac-acts{flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;padding-bottom:4px}
+.ac-row>button,.ac-tab,.ac-actions>button,.ac-acts>button{white-space:nowrap!important;flex:0 0 auto!important}
+.ac-row>button,.ac-actions>button{padding:8px 13px!important;font-size:13px!important}
+.ac-tabs{overflow-y:hidden}
+.ac-vsep{flex:0 0 1px;align-self:stretch;background:#c5d2e6;margin:4px 6px}
+.aic-card:has(>.ac-tabs){margin-bottom:14px}
+
+/* ===== Menú lateral: todos los botones con el mismo formato que "Cambiar de entorno" y "Trabajar sin internet" ===== */
+.aic-sidebar .aic-nav,#modo-sw,#offl-sw{display:flex!important;align-items:center;justify-content:center!important;gap:8px;width:100%!important;box-sizing:border-box;margin:6px 0 0!important;padding:9px 10px!important;min-height:0!important;
+ background:#ffffff22!important;background-image:none!important;border:1px solid #ffffff33!important;border-radius:10px!important;box-shadow:none!important;color:#fff!important;
+ font:700 12px "Segoe UI",system-ui,Arial,sans-serif!important;text-align:center!important;cursor:pointer;transition:background .15s}
+.aic-sidebar .aic-nav:hover,#modo-sw:hover,#offl-sw:hover{background:#ffffff38!important}
+.aic-sidebar .aic-nav.active,#offl-sw.on{background:#ffffff4d!important;border-color:#ffffff99!important}
+.aic-sidebar .aic-nav .aic-lb{flex:0 1 auto!important;text-align:center!important;font:700 12px "Segoe UI",system-ui,Arial,sans-serif!important;width:auto!important}
+.aic-sidebar .aic-nav .aic-ico{width:auto!important;height:auto!important;background:transparent!important;box-shadow:none!important;font-size:14px!important;color:inherit!important}
+#modo-sw small,#offl-sw small{display:block;font-weight:600;opacity:.8;font-size:10.5px}
+#offl-sw{background:#0f766e66!important;border-color:#5eead4aa!important}
+#modo-box{padding:2px 4px 6px}
+
+/* prioridad sobre reglas anteriores del menú */
+#app .aic-sidebar nav button.aic-nav,#app .aic-sidebar nav button.aic-nav:hover,#app .aic-sidebar nav button.aic-nav:active{display:flex!important;align-items:center;justify-content:center!important;gap:8px!important;width:100%!important;margin:6px 0 0!important;padding:9px 10px!important;transform:none!important;
+ background:#ffffff22!important;background-image:none!important;border:1px solid #ffffff33!important;border-radius:10px!important;box-shadow:none!important;color:#fff!important;font:700 12px "Segoe UI",system-ui,Arial,sans-serif!important}
+#app .aic-sidebar nav button.aic-nav:hover{background:#ffffff38!important}
+#app .aic-sidebar nav button.aic-nav.active{background:#ffffff4d!important;border-color:#ffffff99!important;background-image:none!important}
+#app .aic-sidebar nav button.aic-nav.active:before,#app .aic-sidebar nav button.aic-nav.active::after{display:none!important}
+#app .aic-sidebar nav button.aic-nav .aic-lb{flex:0 1 auto!important;text-align:center!important;font-size:12px!important;font-weight:700!important;white-space:normal!important;color:#fff!important}
+#app .aic-sidebar nav button.aic-nav .aic-ico{width:auto!important;height:auto!important;background:transparent!important;box-shadow:none!important;font-size:14px!important;color:#fff!important}
+#modo-sw,#offl-sw{flex-direction:column!important;gap:1px!important;line-height:1.25}
+/* títulos de grupo del menú: texto sencillo, para que solo los botones parezcan botones */
+#app .aic-sidebar .aic-sec{background:transparent!important;background-image:none!important;box-shadow:none!important;border:0!important;border-bottom:1px solid #ffffff22!important;border-radius:0!important;padding:10px 4px 4px!important;margin:10px 0 0!important;color:#9fb6e0!important;font-size:11px!important;letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;gap:6px}
+#app .aic-sidebar .aic-sec .aic-sec-ic{background:transparent!important;box-shadow:none!important;width:auto!important;height:auto!important;font-size:13px!important}
+/* Pantalla de entrada: los botones de tipo de cuenta se acomodan en varias líneas, sin barra de desplazamiento */
+.aic-login-form .ac-row,.aic-login-form .flex{flex-wrap:wrap!important;overflow:visible!important;overflow-x:visible!important}
+.aic-login-form .ac-row>button{flex:1 1 auto!important;min-width:0}
