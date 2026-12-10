@@ -24,6 +24,7 @@ Construir una plataforma educativa institucional nueva, con identidad y estructu
 - `MODELO_AUTORIZACION.md`: contrato objetivo para membresías, roles, invitaciones, revocación y auditoría.
 - `SEGURIDAD_Y_AUTORIZACION.md`: restricciones de seguridad heredadas y controles pendientes.
 - `CONTRATO_SUPABASE.md`: mapa de integración con la base existente.
+- `INFRAESTRUCTURA_Y_ENTORNOS.md`: recursos reales de GitHub, Vercel y Supabase, configuración del directorio de despliegue y separación de entornos.
 
 ## Alcance funcional objetivo
 ANIA debe recuperar y mejorar las capacidades de AulaICFES: gestión institucional y académica; docentes, estudiantes y grupos; planeación y aula virtual; tareas, talleres y guías; asistencia y horarios; banco de preguntas; simulacros Saber 11 y pruebas virtuales; calificación asistida por fotografía; resultados, analítica e informes; documentos institucionales; comunicación, biblioteca, soporte y administración; además de un modo offline seguro y sincronizable. El inventario detallado, roles, fases y mejoras obligatorias están en `ALCANCE_FUNCIONAL_AULAICFES_A_ANIA.md`.
