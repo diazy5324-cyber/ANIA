@@ -1,3 +1,7 @@
+## Alcance del producto — decisión vigente
+
+ANIA es exclusivamente académica. La vinculación de estudiantes a grupos/años es un vínculo de contexto académico, no una matrícula financiera. No se implementarán pagos, cobros, pensiones, cartera, facturación, contabilidad, nómina ni procesos comerciales. Las funciones de configuración y acceso institucional solo soportan la operación académica.
+
 # ANIA — estado de implementación y bloqueos reales
 
 Fecha de corte: 10 de diciembre de 2026.
