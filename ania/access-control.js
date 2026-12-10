@@ -2,6 +2,7 @@
 (() => {
   const roleAccess = {
     inicio: ["platform_admin", "institution_admin", "academic_coordinator", "administrative_staff", "teacher", "student", "guardian"],
+    boletines: ["platform_admin", "institution_admin", "academic_coordinator", "teacher", "student", "guardian"],
     configuracion: ["platform_admin"],
     usuarios: ["platform_admin", "institution_admin"],
     acudientes: ["platform_admin", "institution_admin", "administrative_staff", "guardian"],
