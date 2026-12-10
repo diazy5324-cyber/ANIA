@@ -1,59 +1,146 @@
-/* ANIA · gestión académica
-   Diseño de áreas, asignaturas y planificación en borrador local. */
+/* ANIA · planeación curricular persistente y revisión institucional. */
 (() => {
- const host=document.getElementById("ania-workspace"); if(!host)return;
- const state={tab:"asignaturas",subjects:[
-  {area:"Matemáticas",name:"Matemáticas",grade:"6°",hours:4,period:"Anual"},
-  {area:"Lenguaje",name:"Lengua castellana",grade:"6°",hours:4,period:"Anual"}
- ],plans:[]};
- const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- const tabs=[["asignaturas","Áreas y asignaturas"],["plan","Planificación curricular"],["intensidad","Intensidad horaria"]];
- function draw(){
-  const subjectMode=state.tab!=="plan", rows=subjectMode?state.subjects:state.plans;
-  host.innerHTML=`
-   <div class="sectionhead" style="margin-top:25px"><h3>Gestión académica</h3><span>Diseño curricular institucional</span></div>
-   <section class="panel" style="padding:20px">
-    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px">
-     ${tabs.map(t=>`<button type="button" data-tab="${t[0]}" style="border:1px solid ${state.tab===t[0]?"#245b88":"#e4eaf0"};background:${state.tab===t[0]?"#eaf3f8":"#fff"};color:#29465f;border-radius:9px;padding:9px 13px;cursor:pointer;font-size:12px;font-weight:700">${t[1]}</button>`).join("")}
-    </div>
-    <div class="eyebrow">Organización del currículo</div>
-    <h3 style="margin:5px 0 15px;font-size:20px">${state.tab==="plan"?"Planeación y competencias":state.tab==="intensidad"?"Intensidad horaria semanal":"Catálogo de áreas y asignaturas"}</h3>
-    <form id="ania-academic-form" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end">
-     ${subjectMode?`
-      <label style="font-size:11px;color:#53697b">Área<input name="area" required maxlength="70" placeholder="Ej. Ciencias naturales" style="display:block;width:100%;margin-top:5px;padding:10px;border:1px solid #dce5ec;border-radius:8px"></label>
-      <label style="font-size:11px;color:#53697b">Asignatura<input name="name" required maxlength="70" placeholder="Ej. Biología" style="display:block;width:100%;margin-top:5px;padding:10px;border:1px solid #dce5ec;border-radius:8px"></label>
-      <label style="font-size:11px;color:#53697b">Grado<input name="grade" required maxlength="20" placeholder="Ej. 8°" style="display:block;width:100%;margin-top:5px;padding:10px;border:1px solid #dce5ec;border-radius:8px"></label>
-      <label style="font-size:11px;color:#53697b">Horas semanales<input name="hours" type="number" min="1" max="20" required placeholder="4" style="display:block;width:100%;margin-top:5px;padding:10px;border:1px solid #dce5ec;border-radius:8px"></label>
-     `: `
-      <label style="font-size:11px;color:#53697b">Área o asignatura<input name="subject" required maxlength="90" placeholder="Ej. Matemáticas - 6°" style="display:block;width:100%;margin-top:5px;padding:10px;border:1px solid #dce5ec;border-radius:8px"></label>
-      <label style="font-size:11px;color:#53697b">Periodo<input name="period" required maxlength="30" placeholder="Ej. Periodo 1" style="display:block;width:100%;margin-top:5px;padding:10px;border:1px solid #dce5ec;border-radius:8px"></label>
-      <label style="grid-column:1/-1;font-size:11px;color:#53697b">Competencia o propósito de aprendizaje<textarea name="goal" required maxlength="500" rows="3" placeholder="Describe el aprendizaje que se espera desarrollar..." style="display:block;width:100%;margin-top:5px;padding:10px;border:1px solid #dce5ec;border-radius:8px;resize:vertical"></textarea></label>
-     `}
-     <button type="submit" style="grid-column:1/-1;border:0;border-radius:8px;background:#153a5b;color:#fff;padding:11px 15px;font-weight:700;cursor:pointer">Añadir al borrador</button>
-    </form>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin:22px 0 9px"><strong style="font-size:13px">${state.tab==="plan"?"Planeaciones registradas en este borrador":"Asignaturas registradas en este borrador"}</strong><span style="font-size:11px;color:#68798a">${rows.length} registros</span></div>
-    <div style="display:grid;gap:8px">
-     ${rows.map((r,i)=>`<div style="border:1px solid #e4eaf0;border-radius:10px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:flex-start"><div><strong style="font-size:13px">${esc(subjectMode?r.name:r.subject)}</strong><div style="font-size:11px;color:#68798a;margin-top:3px">${esc(subjectMode?`${r.area} · Grado ${r.grade} · ${r.hours} horas/semana`:`${r.period} · ${r.goal}`)}</div></div><button type="button" data-remove="${i}" style="border:1px solid #e4eaf0;background:#fff;color:#8b5360;border-radius:7px;padding:6px 9px;cursor:pointer;font-size:11px">Quitar</button></div>`).join("")}
-    </div>
-   </section>
-   <div class="notice"><strong>Validación prevista:</strong> no se publicará un plan de estudios hasta confirmar que los grados existen en la estructura institucional, que no hay asignaturas duplicadas y que la suma de horas respeta la intensidad aprobada. Los datos actuales son ejemplos y borradores temporales.</div>
-   <div class="sectionhead"><h3>Próximos controles del módulo</h3><span>Antes de publicar el plan oficial</span></div>
-   <div class="modules">
-    <article class="module"><div class="moduleicon">◎</div><div><h4>Coherencia curricular</h4><p>Áreas, asignaturas, competencias, estándares y evidencias relacionadas.</p></div></article>
-    <article class="module"><div class="moduleicon">◷</div><div><h4>Horas y periodos</h4><p>Validación de intensidad por grado, jornada y calendario.</p></div></article>
-    <article class="module"><div class="moduleicon">✓</div><div><h4>Aprobación institucional</h4><p>Revisión y publicación por personal con atribuciones verificadas.</p></div></article>
-   </div>`;
-  host.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{state.tab=b.dataset.tab;draw();}));
-  host.querySelector("#ania-academic-form").addEventListener("submit",e=>{
-   e.preventDefault();const f=new FormData(e.currentTarget);
-   if(subjectMode){
-    const row={area:String(f.get("area")).trim(),name:String(f.get("name")).trim(),grade:String(f.get("grade")).trim(),hours:Number(f.get("hours")),period:"Anual"};
-    if(state.subjects.some(s=>s.name.toLowerCase()===row.name.toLowerCase()&&s.grade.toLowerCase()===row.grade.toLowerCase())){alert("Ya existe esa asignatura para el grado indicado en este borrador.");return;}
-    state.subjects.push(row);
-   } else state.plans.push({subject:String(f.get("subject")).trim(),period:String(f.get("period")).trim(),goal:String(f.get("goal")).trim()});
-   draw();
-  });
-  host.querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>{rows.splice(Number(b.dataset.remove),1);draw();}));
+ const host=document.getElementById("ania-workspace");if(!host)return;
+ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const state={institutionId:null,groups:[],subjects:[],years:[],assignments:[],plans:[],teacherMembershipId:null,busy:false};
+ const roleNames={institution_admin:"Rectoría",academic_coordinator:"Coordinación académica",teacher:"Docente"};
+ const statusNames={draft:"Borrador",submitted:"En revisión",approved:"Aprobada",returned:"Devuelta"};
+ const roles=()=>window.ANIA_AUTH_CONTEXT?.roles||[];
+ const isReviewer=()=>roles().some(r=>["institution_admin","academic_coordinator","platform_admin"].includes(r));
+ const isTeacher=()=>roles().includes("teacher");
+ const snap=()=>window.ANIA_CORE?.context.getSnapshot();
+ function institutionPicker(){
+  const x=snap(),opts=[...(x?.memberships||[]).map(m=>({id:m.institution_id,name:m.ania_institutions?.display_name||m.ania_institutions?.legal_name||"Institución"}))];
+  if(x?.isPlatformAdmin)for(const i of x.institutions||[])if(!opts.some(o=>o.id===i.id))opts.push({id:i.id,name:i.display_name||i.legal_name});
+  return '<label style="display:grid;gap:6px;max-width:520px;font-size:12px;color:#53697b">Institución activa<select id="ania-plan-institution" style="padding:10px;border:1px solid #dce5ec;border-radius:8px"><option value="">Selecciona…</option>'+opts.map(o=>'<option value="'+esc(o.id)+'" '+(o.id===state.institutionId?"selected":"")+'>'+esc(o.name)+'</option>').join("")+'</select></label>';
+ }
+ async function load(){
+  const db=window.ANIA_SUPABASE,ctx=window.ANIA_AUTH_CONTEXT,x=snap();
+  if(!db||!ctx?.user||!x?.activeInstitutionId)throw new Error("Inicia sesión y selecciona una institución.");
+  state.institutionId=x.activeInstitutionId;
+  const iid=state.institutionId;
+  const [groups,subjects,years,assignments,plans]=await Promise.all([
+   db.from("ania_academic_groups").select("id,name,academic_year_id,grade_level_id,status").eq("institution_id",iid).eq("status","active").order("name"),
+   db.from("ania_subjects").select("id,name,area_name,status").eq("institution_id",iid).eq("status","active").order("name"),
+   db.from("ania_academic_years").select("id,name,is_current,status").eq("institution_id",iid).order("starts_on",{ascending:false}),
+   db.from("ania_teacher_assignments").select("id,teacher_membership_id,academic_group_id,subject_id,weekly_hours").eq("institution_id",iid).eq("assignment_status","active"),
+   db.from("ania_area_plans").select("id,institution_id,academic_year_id,academic_group_id,subject_id,teacher_membership_id,title,learning_goals,competencies,standards,content_outline,methodology,assessment_strategy,resources,workflow_status,submitted_at,reviewed_at,reviewed_by,review_notes,created_at,updated_at").eq("institution_id",iid).order("updated_at",{ascending:false})
+  ]);
+  for(const q of [groups,subjects,years,assignments,plans])if(q.error)throw q.error;
+  state.groups=groups.data||[];state.subjects=subjects.data||[];state.years=years.data||[];state.assignments=assignments.data||[];state.plans=plans.data||[];
+  const own=(x?.memberships||[]).find(m=>m.institution_id===iid&&m.user_id===ctx.user.id);
+  state.teacherMembershipId=own?.id||null;
+ }
+ const group=id=>state.groups.find(x=>x.id===id);
+ const subject=id=>state.subjects.find(x=>x.id===id);
+ const year=id=>state.years.find(x=>x.id===id);
+ const assigned=()=>state.assignments.filter(a=>a.teacher_membership_id===state.teacherMembershipId);
+ const canCreate=()=>isTeacher()&&Boolean(state.teacherMembershipId)&&assigned().length>0;
+ const fields=[
+  ["learning_goals","Propósitos y objetivos de aprendizaje",12000],
+  ["competencies","Competencias a desarrollar",12000],
+  ["standards","Estándares y derechos básicos de aprendizaje",12000],
+  ["content_outline","Contenidos y secuencia temática",20000],
+  ["methodology","Metodología y estrategias didácticas",12000],
+  ["assessment_strategy","Evaluación y evidencias de aprendizaje",12000],
+  ["resources","Recursos y materiales",8000]
+ ];
+ function textFields(plan){
+  return fields.map(([key,label,max])=>'<label class="ania-field" style="grid-column:1/-1">'+label+'<textarea name="'+key+'" maxlength="'+max+'" rows="'+(key==="content_outline"?4:3)+'" style="width:100%;resize:vertical">'+esc(plan?.[key]||"")+'</textarea></label>').join("");
+ }
+ function render(){
+  const createAssignments=canCreate()?assigned():[];
+  const createOptions=createAssignments.map(a=>{
+   const g=group(a.academic_group_id),s=subject(a.subject_id),y=g&&year(g.academic_year_id);
+   return g&&s&&y?'<option value="'+esc(a.id)+'">'+esc(s.name+' · '+g.name+' · '+y.name)+'</option>':"";
+  }).join("");
+  host.innerHTML='<div class="sectionhead" style="margin-top:25px"><h3>Planeación curricular</h3><span>Planes de área conectados a Supabase</span></div>'+
+   '<section class="panel" style="padding:20px">'+institutionPicker()+
+   '<div id="ania-plan-message" aria-live="polite"></div>'+
+   (canCreate()?'<h3 style="margin:20px 0 8px">Crear plan de área</h3><p style="font-size:13px;color:#68798a">El plan se asocia a un grupo, asignatura, año lectivo y asignación docente activa. Se guarda inicialmente como borrador.</p>'+
+    '<form id="ania-plan-create" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px">'+
+    '<label class="ania-field">Asignación docente<select name="assignment_id" required><option value="">Selecciona grupo y asignatura</option>'+createOptions+'</select></label>'+
+    '<label class="ania-field">Título del plan<input name="title" required maxlength="180" placeholder="Plan de área anual"></label>'+
+    textFields(null)+
+    '<button type="submit" style="grid-column:1/-1;border:0;border-radius:8px;background:#153a5b;color:#fff;padding:11px 14px;font-weight:700">Guardar borrador</button></form>':'')+
+   '<h3 style="margin:24px 0 10px">Planes registrados</h3>'+
+   '<p style="font-size:12px;color:#68798a">Los docentes consultan sus asignaciones. Coordinación y rectoría pueden revisar los planes enviados, según sus permisos institucionales.</p>'+
+   '<div style="display:grid;gap:10px">'+(state.plans.length?state.plans.map(p=>{
+    const g=group(p.academic_group_id),s=subject(p.subject_id),y=year(p.academic_year_id);
+    const mine=p.teacher_membership_id===state.teacherMembershipId;
+    const editable=mine&&isTeacher()&&["draft","returned"].includes(p.workflow_status);
+    const review=isReviewer()&&p.workflow_status==="submitted";
+    return '<article style="border:1px solid #e4eaf0;border-radius:10px;padding:14px">'+
+     '<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><strong>'+esc(p.title)+'</strong><div style="font-size:11px;color:#68798a;margin-top:4px">'+esc((s?.area_name?s.area_name+" · ":"")+(s?.name||"Asignatura")+" · "+(g?.name||"Grupo")+" · "+(y?.name||"Año lectivo"))+'</div></div><span class="status">'+esc(statusNames[p.workflow_status]||p.workflow_status)+'</span></div>'+
+     (p.review_notes?'<div class="notice" style="margin-top:10px"><strong>Observaciones:</strong> '+esc(p.review_notes)+'</div>':'')+
+     '<details style="margin-top:10px"><summary style="cursor:pointer;color:#245b88;font-size:12px;font-weight:700">Ver contenido curricular</summary><div style="display:grid;gap:9px;margin-top:10px">'+fields.map(([k,l])=>'<div><strong style="font-size:11px">'+esc(l)+'</strong><p style="white-space:pre-wrap;font-size:12px;color:#53697b;margin:4px 0">'+esc(p[k]||"Sin registrar")+'</p></div>').join("")+'</div></details>'+
+     (editable?'<details style="margin-top:10px"><summary style="cursor:pointer;color:#245b88;font-size:12px;font-weight:700">Editar borrador</summary><form data-edit-plan="'+esc(p.id)+'" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:10px"><label class="ania-field" style="grid-column:1/-1">Título<input name="title" maxlength="180" required value="'+esc(p.title)+'"></label>'+textFields(p)+'<button type="submit" style="grid-column:1/-1;border:1px solid #dce5ec;background:#fff;border-radius:8px;padding:9px">Guardar cambios</button></form></details><button type="button" data-submit-plan="'+esc(p.id)+'" style="margin-top:10px;border:0;border-radius:8px;background:#153a5b;color:#fff;padding:9px 12px;font-size:12px;font-weight:700">Enviar a revisión</button>':'')+
+     (review?'<form data-review-plan="'+esc(p.id)+'" style="display:grid;gap:8px;margin-top:12px;border-top:1px solid #edf1f4;padding-top:12px"><strong style="font-size:12px">Revisión académica</strong><label class="ania-field">Decisión<select name="decision"><option value="approved">Aprobar</option><option value="returned">Devolver para ajustes</option></select></label><label class="ania-field">Observaciones<textarea name="notes" rows="3" maxlength="6000" placeholder="Explica los ajustes requeridos si se devuelve el plan."></textarea></label><button type="submit" style="border:0;border-radius:8px;background:#153a5b;color:#fff;padding:9px 12px;font-size:12px;font-weight:700">Registrar revisión</button></form>':'')+
+    '</article>';
+   }).join(""):'<p style="font-size:13px;color:#68798a">Todavía no hay planes de área. No se muestran registros de ejemplo.</p>')+'</div></section>'+
+   '<p class="notice">El docente solo puede crear o editar planes de grupos y asignaturas donde tiene una asignación activa. La aprobación y devolución se ejecutan en el servidor y quedan en el registro de auditoría.</p>';
+  host.querySelector("#ania-plan-institution")?.addEventListener("change",e=>{if(e.target.value){window.ANIA_CORE.context.select(e.target.value);draw();}});
+  host.querySelector("#ania-plan-create")?.addEventListener("submit",createPlan);
+  host.querySelectorAll("[data-edit-plan]").forEach(f=>f.addEventListener("submit",savePlan));
+  host.querySelectorAll("[data-submit-plan]").forEach(b=>b.addEventListener("click",()=>submitPlan(b.dataset.submitPlan,b)));
+  host.querySelectorAll("[data-review-plan]").forEach(f=>f.addEventListener("submit",reviewPlan));
+ }
+ function collect(form){
+  const fd=new FormData(form),data={};
+  data.title=String(fd.get("title")||"").trim();
+  for(const [key] of fields)data[key]=String(fd.get(key)||"").trim();
+  if(data.title.length<3)throw new Error("El título debe tener al menos 3 caracteres.");
+  return data;
+ }
+ async function createPlan(e){
+  e.preventDefault();if(state.busy)return;state.busy=true;
+  const form=e.currentTarget,button=form.querySelector("button");button.disabled=true;button.textContent="Guardando…";
+  try{
+   const fd=new FormData(form),assignment=state.assignments.find(a=>a.id===String(fd.get("assignment_id")));
+   if(!assignment||assignment.teacher_membership_id!==state.teacherMembershipId)throw new Error("Selecciona una asignación docente activa propia.");
+   const g=group(assignment.academic_group_id);if(!g)throw new Error("El grupo ya no está disponible.");
+   const payload={institution_id:state.institutionId,academic_year_id:g.academic_year_id,academic_group_id:g.id,subject_id:assignment.subject_id,teacher_membership_id:state.teacherMembershipId,...collect(form)};
+   const {error}=await window.ANIA_SUPABASE.from("ania_area_plans").insert(payload);
+   if(error)throw error;
+   await load();render();host.querySelector("#ania-plan-message").innerHTML='<p role="status" style="color:#24745b;font-size:12px">Borrador guardado correctamente.</p>';
+  }catch(err){host.querySelector("#ania-plan-message").innerHTML='<p role="status" style="color:#a33b35;font-size:12px">'+esc(err.message||"No se pudo guardar el borrador.")+'</p>';}
+  finally{state.busy=false;if(button.isConnected){button.disabled=false;button.textContent="Guardar borrador";}}
+ }
+ async function savePlan(e){
+  e.preventDefault();if(state.busy)return;state.busy=true;
+  const form=e.currentTarget,button=form.querySelector("button");button.disabled=true;button.textContent="Guardando…";
+  try{
+   const {error}=await window.ANIA_SUPABASE.from("ania_area_plans").update(collect(form)).eq("id",form.dataset.editPlan);
+   if(error)throw error;await load();render();
+   host.querySelector("#ania-plan-message").innerHTML='<p role="status" style="color:#24745b;font-size:12px">Cambios guardados.</p>';
+  }catch(err){host.querySelector("#ania-plan-message").innerHTML='<p role="status" style="color:#a33b35;font-size:12px">'+esc(err.message||"No se pudieron guardar los cambios.")+'</p>';}
+  finally{state.busy=false;if(button.isConnected){button.disabled=false;button.textContent="Guardar cambios";}}
+ }
+ async function workflow(body,button,successText){
+  if(state.busy)return;state.busy=true;const original=button.textContent;button.disabled=true;button.textContent="Procesando…";
+  try{
+   const {data,error}=await window.ANIA_SUPABASE.functions.invoke("ania-academic-workflows",{body});
+   if(error||!data?.ok)throw new Error(data?.error||error?.message||"No se pudo completar la operación.");
+   await load();render();host.querySelector("#ania-plan-message").innerHTML='<p role="status" style="color:#24745b;font-size:12px">'+esc(data.message||successText)+'</p>';
+  }catch(err){host.querySelector("#ania-plan-message").innerHTML='<p role="status" style="color:#a33b35;font-size:12px">'+esc(err.message||"No se pudo completar la operación.")+'</p>';}
+  finally{state.busy=false;if(button.isConnected){button.disabled=false;button.textContent=original;}}
+ }
+ function submitPlan(id,button){return workflow({action:"submit",plan_id:id},button,"Planeación enviada a revisión.");}
+ function reviewPlan(e){
+  e.preventDefault();const form=e.currentTarget,fd=new FormData(form),button=form.querySelector("button");
+  return workflow({action:"review",plan_id:form.dataset.reviewPlan,decision:String(fd.get("decision")),notes:String(fd.get("notes")||"").trim()},button,"Revisión registrada.");
+ }
+ async function draw(){
+  const ctx=window.ANIA_AUTH_CONTEXT,x=snap();
+  if(!ctx?.ready){host.innerHTML='<section class="panel" style="padding:20px">Validando sesión…</section>';return;}
+  if(!ctx.user){host.innerHTML='<section class="panel" style="padding:20px">Inicia sesión para consultar la planeación curricular.</section>';return;}
+  if(ctx.error){host.innerHTML='<div class="notice">No fue posible validar tus permisos. El módulo permanece bloqueado.</div>';return;}
+  if(!isReviewer()&&!isTeacher()){host.innerHTML='<div class="notice">Tu rol no tiene acceso a la planeación curricular.</div>';return;}
+  if(!x?.activeInstitutionId){host.innerHTML='<section class="panel" style="padding:20px">'+institutionPicker()+'</section>';host.querySelector("#ania-plan-institution")?.addEventListener("change",e=>{if(e.target.value){window.ANIA_CORE.context.select(e.target.value);draw();}});return;}
+  try{await load();render();}catch(err){host.innerHTML='<div class="notice">No se pudo cargar la planeación: '+esc(err.message||"Error de conexión")+'</div>';}
  }
  window.addEventListener("ania:view",e=>{if(e.detail?.view==="academico")draw();});
+ window.addEventListener("ania:authorization",()=>{if(document.querySelector('.navitem.active[data-view="academico"]'))draw();});
+ window.addEventListener("ania:core:institution-context",()=>{if(document.querySelector('.navitem.active[data-view="academico"]'))draw();});
+ if(document.querySelector('.navitem.active[data-view="academico"]'))draw();
 })();
