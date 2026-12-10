@@ -4,6 +4,7 @@
 (() => {
   const definitions = [
     { id:"identity", title:"Identidad y sesión", version:"0.1.0", entrypoint:"auth.js", maturity:"foundation", dataSource:"Supabase Auth" },
+    { id:"offline-core", title:"Operación sin conexión", version:"0.1.0", entrypoint:"offline.js", maturity:"foundation", dataSource:"Service Worker + IndexedDB cifrado + sincronización RLS" },
     { id:"institution-admin", title:"Administración institucional", version:"0.1.0", entrypoint:"configuracion.js", maturity:"connected-crud", dataSource:"Supabase" },
     { id:"academic-structure", title:"Estructura académica", version:"0.1.0", entrypoint:"estructura-academica.js", maturity:"connected-crud", dataSource:"Supabase + RLS" },
     { id:"teacher-assignments", title:"Docentes y asignaciones", version:"0.1.0", entrypoint:"docentes-asignaciones.js", maturity:"connected-crud", dataSource:"Supabase + RLS" },
