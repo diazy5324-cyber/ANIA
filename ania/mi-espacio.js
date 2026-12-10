@@ -119,7 +119,7 @@
   tick();state.timer=setInterval(tick,1000);
  }
  async function submitExam(automatic){
-  if(state.busy)return;if(state.pendingSaves>0){if(automatic)state.autoSubmitRequested=true;else note("Espera a que se guarden las respuestas antes de entregar.",true);return;}if(!navigator.onLine){note("Se requiere conexión para entregar y calificar el simulacro.",true);return;}
+  if(state.busy)return;if(state.pendingSaves>0){if(automatic)state.autoSubmitRequested=true;else note("Espera a que se guarden las respuestas antes de entregar.",true);return;}if(!navigator.onLine){if(automatic)state.autoSubmitRequested=true;note("Se requiere conexión para entregar y calificar el simulacro.",true);return;}
   if(!automatic&&!window.confirm("¿Deseas entregar el simulacro? No podrás modificar tus respuestas después."))return;
   state.busy=true;try{
    const {data,error}=await db().rpc("ania_submit_mock_exam",{p_attempt_id:state.currentAttempt.id});if(error)throw error;
@@ -140,6 +140,7 @@
  window.addEventListener("ania:view",e=>{if(e.detail?.view==="mi-espacio")draw();else stopTimer();});
  window.addEventListener("ania:authorization",()=>{if(document.querySelector('.navitem.active[data-view="mi-espacio"]'))draw();});
  window.addEventListener("ania:core:institution-context",()=>{if(document.querySelector('.navitem.active[data-view="mi-espacio"]'))draw();});
+ window.addEventListener("online",()=>{if(state.currentAttempt?.attempt_status==="in_progress"&&state.currentExam){const end=new Date(state.currentAttempt.started_at).getTime()+Number(state.currentExam.duration_minutes||60)*60000;if(state.autoSubmitRequested||Date.now()>=end)submitExam(true);}});
  window.addEventListener("beforeunload",stopTimer);
  if(document.querySelector('.navitem.active[data-view="mi-espacio"]'))draw();
 })();
