@@ -26,7 +26,7 @@ Los siguientes dominios son módulos independientes; el estado indica qué exist
 | Estructura académica | Sedes, grados, años, periodos, grupos, asignaturas | `estructura-academica.js`; CRUD inicial conectado |
 | Docentes y asignaciones | Personal, asignación docente, grupos y carga | `docentes-asignaciones.js`; CRUD conectado, pendiente prueba integral con institución real |
 | Gestión curricular | Áreas, asignaturas, intensidad y planeación | `gestion-academica.js`; CRUD conectado, pendiente validación funcional integral |
-| Matrícula y estudiantes | Matrícula, acudientes, trayectorias y grupos | `estudiantes.js`, `vinculos-estudiantes.js`, `acudientes.js`; CRUD, vínculos y consulta familiar, pendiente pruebas end-to-end |
+| Matrícula y estudiantes | Matrícula, acudientes, trayectorias y grupos | `estudiantes.js`, `vinculos-estudiantes.js`, `acudientes.js`; CRUD, importación CSV transaccional, exportación autorizada y vínculos; pendiente pruebas end-to-end |
 | Asistencia y convivencia | Asistencia, observador y seguimiento | `asistencia.js`, `seguimiento.js`; asistencia y observaciones con visibilidad familiar controlada; convivencia avanzada pendiente |
 | Evaluación | Banco, pruebas, rúbricas, calificación y resultados | `evaluaciones.js`, `banco-preguntas.js`, `simulacros.js`, `mi-espacio.js`; flujos base conectados, rúbricas y pruebas integrales pendientes |
 | Aula virtual y recursos | Clases, tareas, entregas, biblioteca y comunicación | `recursos.js`, `actividades.js`, `comunicados.js`; biblioteca privada, entregas de texto y comunicados conectados; chat y archivos de entregas pendientes |
