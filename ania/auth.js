@@ -150,6 +150,10 @@ if (!configured) {
     setSession(session);
     queueMicrotask(() => refreshAuthorization(session?.user || null));
   });
+  window.addEventListener("online", () => {
+    const user = window.ANIA_AUTH_CONTEXT?.user;
+    if (user) refreshAuthorization(user);
+  });
 
   form.addEventListener("submit", async e => {
     e.preventDefault();
