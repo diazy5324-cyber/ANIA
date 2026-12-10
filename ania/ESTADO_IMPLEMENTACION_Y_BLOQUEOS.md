@@ -158,3 +158,14 @@ Por tanto, no existe una cuenta real con la que iniciar sesión, una institució
 - GitHub Actions #40: SUCCESS. Vercel preview: READY, commit `2314d4156de647703e2ea1419f9b5d76b46a8813`.
 - Se desactivó SSO Protection de Vercel para que el preview no redirija a la autenticación de Vercel. La autenticación de ANIA mediante Supabase permanece intacta.
 - Pruebas funcionales E2E siguen pendientes hasta contar con una cuenta, institución, docentes, asignaciones y estudiantes reales.
+
+
+## Composición de evaluaciones con banco de preguntas — 10 de diciembre de 2026
+
+- El docente puede agregar a un borrador preguntas previamente publicadas en un banco de la misma asignación docente, sin mezclar grupos, asignaturas o instituciones.
+- Cada pregunta se incorpora con orden y puntaje individual. PostgreSQL impide que la suma de puntos exceda el puntaje máximo de la evaluación.
+- Solo se pueden agregar, cambiar o retirar preguntas mientras la evaluación está en borrador. La publicación bloquea la edición de la composición mediante RLS.
+- La interfaz consulta únicamente enunciado, opciones y metadatos pedagógicos; nunca solicita ni presenta la tabla separada de claves correctas.
+- Tabla `ania_assessment_questions`: RLS habilitado, cuatro políticas (lectura, inserción, actualización y eliminación restringidas), trigger de validación de puntajes.
+- SQL aplicado y registrado en `ania/supabase/migrations/20261210000100_assessment_question_composition.sql`.
+- Supabase Security/Performance/Health checks: sin incidencias reportadas. Pendiente prueba E2E con usuarios y datos institucionales reales.
