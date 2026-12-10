@@ -34,7 +34,7 @@
   for(const a of state.assignments){const g=groups.find(x=>x.id===a.academic_group_id);if(!g)continue;combos.push({assignment:a,group:g});}
   return combos.map(({assignment:a,group:g})=>{
    const enrolled=state.enrollments.filter(e=>e.academic_group_id===g.id&&e.academic_year_id===g.academic_year_id);
-   const lessons=state.lessons.filter(l=>l.assignment_id===a.id);
+   const lessons=state.lessons.filter(l=>l.assignment_id===a.id&&["planned","completed"].includes(l.lesson_status));
    const att=state.attendance.filter(r=>r.assignment_id===a.id);
    const assessments=state.assessments.filter(x=>x.assignment_id===a.id&&x.assessment_status!=="draft");
    const resultIds=new Set(assessments.map(x=>x.id));
