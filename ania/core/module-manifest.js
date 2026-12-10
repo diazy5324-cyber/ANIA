@@ -9,6 +9,7 @@
     { id:"academic-structure", title:"Estructura académica", version:"0.1.0", entrypoint:"estructura-academica.js", maturity:"connected-crud", dataSource:"Supabase + RLS" },
     { id:"teacher-assignments", title:"Docentes y asignaciones", version:"0.1.0", entrypoint:"docentes-asignaciones.js", maturity:"connected-crud", dataSource:"Supabase + RLS" },
     { id:"students-enrollment", title:"Estudiantes y matrícula", version:"0.1.0", entrypoint:"estudiantes.js", maturity:"connected-crud", dataSource:"Supabase + RLS" },
+    { id:"student-account-link", title:"Vinculación de cuentas estudiantiles", version:"0.1.0", entrypoint:"vinculos-estudiantes.js", maturity:"connected-crud", dataSource:"Supabase Auth + RLS + verificación institucional" },
     { id:"guardian-family", title:"Acudientes y familia", version:"0.1.0", entrypoint:"acudientes.js", maturity:"connected-crud", dataSource:"Supabase + RLS" },
     { id:"user-management", title:"Usuarios y permisos", version:"0.1.0", entrypoint:"usuarios.js", maturity:"connected-crud", dataSource:"Supabase Auth + Edge Functions + RLS" },
     { id:"academic-management", title:"Gestión académica y planes de área", version:"0.3.0", entrypoint:"gestion-academica.js", maturity:"connected-crud", dataSource:"Supabase + RLS + Edge Functions" },
