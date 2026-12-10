@@ -6,7 +6,8 @@
     { id:"dashboard", title:"Tablero institucional", version:"0.1.0", entrypoint:"inicio.js", maturity:"connected-read", dataSource:"Indicadores agregados de Supabase + RLS" },
     { id:"report-cards", title:"Boletín académico", version:"0.1.0", entrypoint:"boletines.js", maturity:"connected-read", dataSource:"Resultados ponderados + asistencia acumulada + RLS" },
     { id:"documents", title:"Documentos y constancias", version:"0.1.0", entrypoint:"documentos.js", maturity:"connected-workflow", dataSource:"RPC de emisión numerada + RLS + revocación auditada" },
-    { id:"student-id-cards", title:"Carnés estudiantiles", version:"0.1.0", entrypoint:"carnes-estudiantiles.js", maturity:"connected-print", dataSource:"Matrículas activas + fichas de estudiante + RLS" },\n    { id:"student-recognitions", title:"Reconocimientos y menciones", version:"0.1.0", entrypoint:"reconocimientos.js", maturity:"connected-print-audited", dataSource:"Matrículas + estudiantes + emisión y revocación auditadas + RLS" },
+    { id:"student-id-cards", title:"Carnés estudiantiles", version:"0.1.0", entrypoint:"carnes-estudiantiles.js", maturity:"connected-print", dataSource:"Matrículas activas + fichas de estudiante + RLS" },
+    { id:"student-recognitions", title:"Reconocimientos y menciones", version:"0.1.0", entrypoint:"reconocimientos.js", maturity:"connected-print-audited", dataSource:"Matrículas + estudiantes + emisión y revocación auditadas + RLS" },
     { id:"identity", title:"Identidad y sesión", version:"0.1.0", entrypoint:"auth.js", maturity:"foundation", dataSource:"Supabase Auth" },
     { id:"offline-core", title:"Operación sin conexión", version:"0.1.0", entrypoint:"offline.js", maturity:"foundation", dataSource:"Service Worker + IndexedDB cifrado + sincronización RLS" },
     { id:"institution-admin", title:"Administración institucional", version:"0.1.0", entrypoint:"configuracion.js", maturity:"connected-crud", dataSource:"Supabase" },
@@ -14,7 +15,8 @@
     { id:"teacher-assignments", title:"Docentes y asignaciones", version:"0.1.0", entrypoint:"docentes-asignaciones.js", maturity:"connected-crud", dataSource:"Supabase + RLS" },
     { id:"students-enrollment", title:"Estudiantes y matrícula", version:"0.1.0", entrypoint:"estudiantes.js", maturity:"connected-crud", dataSource:"Supabase + RLS" },
     { id:"student-account-link", title:"Vinculación de cuentas estudiantiles", version:"0.1.0", entrypoint:"vinculos-estudiantes.js", maturity:"connected-crud", dataSource:"Supabase Auth + RLS + verificación institucional" },
-    { id:"student-portal", title:"Espacio personal del estudiante", version:"0.1.0", entrypoint:"mi-espacio.js", maturity:"connected-workflow", dataSource:"Supabase + RLS + vínculo verificado + simulacros con scoring servidor" },\n    { id:"student-study-plan", title:"Plan personal de estudio", version:"0.1.0", entrypoint:"plan-estudio.js", maturity:"connected-workflow", dataSource:"Metas por matrícula activa + RLS estudiante/guardian/docente según alcance" },
+    { id:"student-portal", title:"Espacio personal del estudiante", version:"0.1.0", entrypoint:"mi-espacio.js", maturity:"connected-workflow", dataSource:"Supabase + RLS + vínculo verificado + simulacros con scoring servidor" },
+    { id:"student-study-plan", title:"Plan personal de estudio", version:"0.1.0", entrypoint:"plan-estudio.js", maturity:"connected-workflow", dataSource:"Metas por matrícula activa + RLS estudiante/guardian/docente según alcance" },
     { id:"guardian-family", title:"Acudientes y familia", version:"0.1.0", entrypoint:"acudientes.js", maturity:"connected-crud", dataSource:"Supabase + RLS" },
     { id:"user-management", title:"Usuarios y permisos", version:"0.1.0", entrypoint:"usuarios.js", maturity:"connected-crud", dataSource:"Supabase Auth + Edge Functions + RLS" },
     { id:"academic-management", title:"Gestión académica y planes de área", version:"0.3.0", entrypoint:"gestion-academica.js", maturity:"connected-crud", dataSource:"Supabase + RLS + Edge Functions" },
@@ -31,10 +33,12 @@
     { id:"evaluation", title:"Evaluaciones y calificaciones", version:"0.1.0", entrypoint:"evaluaciones.js", maturity:"connected-crud", dataSource:"Supabase + RLS + validación SQL" },
     { id:"question-bank", title:"Banco de preguntas", version:"0.1.0", entrypoint:"banco-preguntas.js", maturity:"connected-crud", dataSource:"Supabase + RLS + RPC transaccional" },
     { id:"mock-exams", title:"Simulacros", version:"0.1.0", entrypoint:"simulacros.js", maturity:"connected-crud", dataSource:"Supabase + RLS + validación SQL" },
-    { id:"printable-assessments", title:"Instrumentos imprimibles", version:"0.1.0", entrypoint:"instrumentos-imprimibles.js", maturity:"connected-print", dataSource:"Simulacros publicados + preguntas publicadas; sin acceso a claves" },\n    { id:"answer-sheet-review", title:"Revisión de hojas de respuesta", version:"0.1.0", entrypoint:"revision-hojas.js", maturity:"connected-private-storage-review", dataSource:"Supabase Storage privado + RLS por institución/asignación + revisión manual docente" },
+    { id:"printable-assessments", title:"Instrumentos imprimibles", version:"0.1.0", entrypoint:"instrumentos-imprimibles.js", maturity:"connected-print", dataSource:"Simulacros publicados + preguntas publicadas; sin acceso a claves" },
+    { id:"answer-sheet-review", title:"Revisión de hojas de respuesta", version:"0.1.0", entrypoint:"revision-hojas.js", maturity:"connected-private-storage-review", dataSource:"Supabase Storage privado + RLS por institución/asignación + revisión manual docente" },
     { id:"reports", title:"Informes académicos", version:"0.1.0", entrypoint:"informes.js", maturity:"connected-read", dataSource:"Agregados de Supabase + RLS" },
     { id:"early-warning", title:"Alertas tempranas", version:"0.1.0", entrypoint:"alertas-tempranas.js", maturity:"connected-read", dataSource:"Matrícula + asistencia + resultados agregados con RLS" },
-    { id:"learning-resources", title:"Recursos y aula virtual", version:"0.1.0", entrypoint:"recursos.js", maturity:"connected-storage", dataSource:"Supabase Storage privado + RLS + metadatos por asignación" }
+    { id:"learning-resources", title:"Recursos y aula virtual", version:"0.1.0", entrypoint:"recursos.js", maturity:"connected-storage", dataSource:"Supabase Storage privado + RLS + metadatos por asignación" },
+    { id:"academic-portfolio", title:"Portafolio e historial académico", version:"0.1.0", entrypoint:"portafolio-academico.js", maturity:"connected-read", dataSource:"Resultados, asistencia, entregas, observaciones y reconocimientos existentes + RLS" }
   ];
   for (const definition of definitions) {
     try { window.ANIA_CORE.modules.register(definition); }
