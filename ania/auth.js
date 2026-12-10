@@ -84,7 +84,7 @@ if (!configured) {
       return;
     }
     window.ANIA_SUPABASE = supabase;
-    const { data: platformAdmin } = await supabase
+    const { data: platformAdmin, error: platformAdminError } = await supabase
       .from("ania_platform_admins")
       .select("user_id")
       .eq("user_id", user.id)
@@ -95,7 +95,8 @@ if (!configured) {
       .select("id,institution_id,membership_status,ania_institutions(id,display_name,legal_name),ania_role_assignments(role_key,active)")
       .eq("user_id", user.id)
       .eq("membership_status", "active");
-    if (error && !navigator.onLine) {
+    const networkFailure = e => Boolean(e && (e.name === "TypeError" || e.status >= 500 || /failed to fetch|network|load failed|connection/i.test(String(e.message || ""))));
+    if ((!navigator.onLine || networkFailure(error) || networkFailure(platformAdminError)) && (error || platformAdminError)) {
       const cached = await window.ANIA_OFFLINE?.authGet(user.id);
       if (cached) {
         window.ANIA_CORE?.context.initialize({ user, memberships: cached.memberships || [], institutions: cached.institutions || [], isPlatformAdmin: Boolean(cached.isPlatformAdmin) });
