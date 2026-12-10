@@ -2,7 +2,7 @@
 (() => {
  const host=document.getElementById("ania-workspace");if(!host)return;
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- const state={institutions:[],members:[],activeId:null,busy:false};
+ const state={institutions:[],members:[],catalog:[],rolePermissions:[],overrides:[],activeId:null,busy:false};
  const roles=()=>window.ANIA_AUTH_CONTEXT?.roles||[];
  const allowed=()=>roles().some(r=>["institution_admin","platform_admin"].includes(r));
  function picker(){
@@ -26,6 +26,14 @@
   if(!state.activeId){state.members=[];return;}
   const m=await db.from("ania_memberships").select("id,user_id,membership_status,ania_role_assignments(role_key,active)").eq("institution_id",state.activeId).order("created_at",{ascending:false});
   if(m.error)throw m.error;state.members=m.data||[];
+  const [catalog,rolePermissions,overrides]=await Promise.all([
+   db.from("ania_permission_catalog").select("permission_key,module_key,description,scope_requirement,sensitive").eq("scope_requirement","institution").order("module_key"),
+   db.from("ania_role_permissions").select("role_key,permission_key").eq("granted",true),
+   db.from("ania_membership_permission_overrides").select("membership_id,permission_key,effect,expires_at").eq("scope_type","institution").is("scope_id",null)
+  ]);
+  for(const q of [catalog,rolePermissions,overrides])if(q.error)throw q.error;
+  state.catalog=(catalog.data||[]).filter(p=>!p.permission_key.startsWith("platform.")&&!["permissions.delegate","users.invite","users.roles.manage","institution.manage","guardian.links.manage"].includes(p.permission_key));
+  state.rolePermissions=rolePermissions.data||[];state.overrides=overrides.data||[];
  }
  function render(){
   const roleNames={institution_admin:"Administrador institucional",academic_coordinator:"Coordinador",administrative_staff:"Secretaría / administrativo",teacher:"Docente",student:"Estudiante",guardian:"Acudiente"};
@@ -40,12 +48,45 @@
    '<button type="submit" style="border:0;border-radius:8px;background:#153a5b;color:#fff;padding:11px 14px;font-weight:700">Enviar invitación</button></form>'+
    '<h3 style="margin:24px 0 10px">Membresías de la institución</h3>'+
    '<div style="display:grid;gap:8px">'+(state.members.length?state.members.map(m=>{
-    const active=(m.ania_role_assignments||[]).filter(r=>r.active).map(r=>roleNames[r.role_key]||r.role_key);
-    return '<article style="border:1px solid #e4eaf0;border-radius:9px;padding:11px 13px"><div style="display:flex;justify-content:space-between;gap:10px"><strong>'+esc(m.user_id.slice(0,8))+'…</strong><span class="status">'+esc(m.membership_status)+'</span></div><div style="font-size:11px;color:#68798a;margin-top:4px">'+esc(active.join(" · ")||"Sin rol activo")+'</div></article>';
+    const active=(m.ania_role_assignments||[]).filter(r=>r.active).map(r=>r.role_key);
+    const labels=active.map(r=>roleNames[r]||r);
+    const eligible=active.some(r=>["academic_coordinator","administrative_staff","teacher"].includes(r))&&!active.includes("institution_admin")&&m.membership_status==="active";
+    const available=state.catalog.filter(p=>state.rolePermissions.some(g=>active.includes(g.role_key)&&g.permission_key===p.permission_key));
+    const controls=available.map(p=>{
+     const ov=state.overrides.find(o=>o.membership_id===m.id&&o.permission_key===p.permission_key&&(!o.expires_at||new Date(o.expires_at)>new Date()));
+     const selected=ov?.effect||"inherit";
+     return '<label style="display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #edf1f4;font-size:12px"><span><strong>'+esc(p.description)+'</strong><small style="display:block;color:#7a8995">'+esc(p.module_key)+' · '+esc(p.permission_key)+'</small></span><select name="'+esc(p.permission_key)+'" data-original="'+selected+'" style="padding:7px;border:1px solid #dce5ec;border-radius:7px;background:#fff"><option value="inherit" '+(selected==="inherit"?"selected":"")+'>Heredar del rol</option><option value="allow" '+(selected==="allow"?"selected":"")+'>Permitir</option><option value="deny" '+(selected==="deny"?"selected":"")+'>Denegar</option></select></label>';
+    }).join("");
+    return '<article style="border:1px solid #e4eaf0;border-radius:9px;padding:12px 13px"><div style="display:flex;justify-content:space-between;gap:10px"><strong>'+esc(m.user_id.slice(0,8))+'…</strong><span class="status">'+esc(m.membership_status)+'</span></div><div style="font-size:11px;color:#68798a;margin-top:4px">'+esc(labels.join(" · ")||"Sin rol activo")+'</div>'+
+    (eligible&&available.length?'<details style="margin-top:10px"><summary style="cursor:pointer;color:#245b88;font-size:12px;font-weight:700">Delegar permisos individuales ('+available.length+')</summary><form data-permission-form="'+esc(m.id)+'" style="margin-top:10px">'+controls+'<button type="submit" style="margin-top:10px;border:0;border-radius:8px;background:#153a5b;color:#fff;padding:9px 12px;font-size:12px;font-weight:700">Guardar permisos</button></form></details>':'')+
+    '</article>';
    }).join(""):'<p style="font-size:13px;color:#68798a">No hay membresías registradas.</p>')+'</div></section>'+
-   '<p class="notice">La interfaz no puede asignar roles directamente. El servidor valida los permisos users.invite y users.roles.manage, y registra la aceptación de cada invitación.</p>';
+   '<p class="notice">La delegación solo modifica permisos que ya pertenecen al rol base de coordinadores, secretaría o docentes. No permite elevar roles ni conceder funciones globales, invitaciones o administración de usuarios. Cada cambio queda auditado.</p>';
   host.querySelector("#ania-users-institution")?.addEventListener("change",async e=>{state.activeId=e.target.value;try{await load();render();}catch(err){host.innerHTML='<div class="notice">'+esc(err.message)+'</div>';}});
   host.querySelector("#ania-users-invite")?.addEventListener("submit",invite);
+  host.querySelectorAll("[data-permission-form]").forEach(form=>form.addEventListener("submit",saveDelegations));
+ }
+ async function saveDelegations(e){
+  e.preventDefault();if(state.busy)return;state.busy=true;
+  const form=e.currentTarget,button=form.querySelector('button[type="submit"]');
+  button.disabled=true;button.textContent="Guardando…";
+  try{
+   const membershipId=form.dataset.permissionForm;
+   const changes=[...form.querySelectorAll("select[name]")].filter(x=>x.value!==x.dataset.original);
+   for(const field of changes){
+    const action=field.value==="inherit"?"clear_permission_override":"delegate_permission";
+    const body={action,institution_id:state.activeId,membership_id:membershipId,permission_key:field.name};
+    if(field.value!=="inherit")body.effect=field.value;
+    const {data,error}=await window.ANIA_SUPABASE.functions.invoke("ania-invitations",{body});
+    if(error||!data?.ok)throw new Error(data?.error||error?.message||"No se pudo guardar un permiso.");
+   }
+   await load();render();
+   const msg=host.querySelector("#ania-users-message");
+   if(msg)msg.innerHTML='<p role="status" style="color:#24745b;font-size:12px">Permisos actualizados y registrados en auditoría.</p>';
+  }catch(err){
+   const msg=host.querySelector("#ania-users-message");
+   if(msg)msg.innerHTML='<p role="status" style="color:#a33b35;font-size:12px">'+esc(err.message||"No se pudieron guardar los permisos.")+'</p>';
+  }finally{state.busy=false;if(button.isConnected){button.disabled=false;button.textContent="Guardar permisos";}}
  }
  async function invite(e){
   e.preventDefault();if(state.busy)return;state.busy=true;
