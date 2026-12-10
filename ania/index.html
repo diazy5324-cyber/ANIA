@@ -103,6 +103,25 @@ main{min-width:0}.topbar{height:76px;background:#fff;border-bottom:1px solid var
  .topbar{padding-left:10px;padding-right:10px}
 }
 
+
+/* Filas densas de evaluación y asistencia: controles apilados en pantallas estrechas. */
+@media(max-width:720px){
+ #ania-workspace .ania-att-row,
+ #ania-workspace [data-enrollment]{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  gap:8px!important;
+  align-items:stretch!important;
+ }
+ #ania-workspace .ania-att-row>div,
+ #ania-workspace [data-enrollment]>div{min-width:0}
+ #ania-workspace .ania-att-row select,
+ #ania-workspace .ania-att-row input,
+ #ania-workspace [data-enrollment] input,
+ #ania-workspace [data-enrollment] select{width:100%;min-width:0}
+ #ania-workspace .ania-att-row,
+ #ania-workspace [data-enrollment]{padding:12px 0!important}
+}
 </style>
 </head>
 <body>
