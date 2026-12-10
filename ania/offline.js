@@ -99,14 +99,14 @@
   emit();return {synced,pending:await pending(ownerId)};
  }
  async function enqueueActivitySubmission(ownerId,payload){
-  if(!ownerId||payload?.student_user_id!==ownerId||payload?.submission_status!=="submitted"||!payload?.institution_id||!payload?.activity_id||!payload?.enrollment_id||!payload?.content)throw new Error("La entrega offline no contiene identidad o alcance válidos.");
+  if(!ownerId||payload?.student_user_id!==ownerId||payload?.submission_status!=="submitted"||!payload?.institution_id||!payload?.activity_id||!payload?.enrollment_id||!payload?.content||String(payload.content).length>12000)throw new Error("La entrega offline no contiene identidad o alcance válidos.");
   const encrypted=await seal(ownerId,payload),id=crypto.randomUUID();
   await request("queue","readwrite",s=>s.put({id,ownerId,institutionId:payload.institution_id,kind:"activity-submission",iv:encrypted.iv,cipher:encrypted.cipher,createdAt:Date.now(),attempts:0}));
   emit();return id;
  }
  async function pendingActivitySubmissions(ownerId){
   const all=await request("queue","readonly",s=>s.getAll()),items=all.filter(x=>x.ownerId===ownerId&&x.kind==="activity-submission").sort((a,b)=>a.createdAt-b.createdAt),out=[];
-  for(const item of items){try{out.push({...await unseal(ownerId,item),queueId:item.id,offline_pending:true});}catch(_){ }}
+  for(const item of items){try{out.push({...await unseal(ownerId,item),queueId:item.id,offline_pending:true,lastError:item.lastError||null,attempts:item.attempts||0});}catch(_){ }}
   return out;
  }
  async function flushActivitySubmissions(supabase,ownerId){
