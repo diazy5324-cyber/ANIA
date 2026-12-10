@@ -17,6 +17,7 @@
     planeacion: ["platform_admin", "institution_admin", "academic_coordinator", "teacher"],
     asistencia: ["platform_admin", "institution_admin", "academic_coordinator", "teacher"],
     "clases-virtuales": ["platform_admin", "institution_admin", "academic_coordinator", "teacher"],
+    "aula-ingles": ["platform_admin", "institution_admin", "academic_coordinator", "teacher", "student"],
     cobertura: ["platform_admin", "institution_admin", "academic_coordinator", "teacher"],
     "acompanamiento-docente": ["platform_admin", "institution_admin", "academic_coordinator"],
     mejoramiento: ["platform_admin", "institution_admin", "academic_coordinator", "teacher"],
