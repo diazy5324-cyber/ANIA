@@ -23,7 +23,19 @@
  ];
  const variants=["Exploración inicial","Medición guiada","Comparación de materiales","Control de variables","Registro de observaciones","Análisis de resultados","Resolución de un reto","Diseño de procedimiento","Interpretación de datos","Desafío de aplicación"];
  const level = g => g==="Preescolar"?{stage:"Exploración sensorial",difficulty:"Descubrimiento",scale:1}:Number(g)<=3?{stage:"Básica primaria · inicial",difficulty:"Inicial",scale:1.2}:Number(g)<=5?{stage:"Básica primaria · avanzada",difficulty:"Básico",scale:1.5}:Number(g)<=7?{stage:"Básica secundaria · inicial",difficulty:"Intermedio",scale:2}:Number(g)<=9?{stage:"Básica secundaria · avanzada",difficulty:"Intermedio alto",scale:2.5}:{stage:"Educación media",difficulty:"Avanzado",scale:3};
- const labs = grades.flatMap(g=>themes.flatMap((t,ti)=>variants.map((v,vi)=>({id:g+"-"+t.id+"-"+(vi+1),grade:g,theme:t.id,subject:t.name,title:t.name+" · "+v,variant:vi+1,number:ti*10+vi+1,level:level(g),goal:t.question,tools:t.tools,materials:t.materials,steps:t.steps,themeData:t}))));
+ const variantGuides=[
+  "Observa el modelo sin modificar parámetros y describe sus componentes principales.",
+  "Identifica las variables disponibles, selecciona sus unidades y registra una lectura inicial y otra final.",
+  "Compara dos configuraciones cambiando un parámetro a la vez y explica qué diferencia observas.",
+  "Mantén constante una variable, modifica la otra y explica por qué ese control es importante.",
+  "Registra al menos tres observaciones ordenadas y diferencia lo observado de tu interpretación.",
+  "Relaciona el resultado con el concepto científico o matemático y señala los límites del modelo.",
+  "Formula una predicción antes de ejecutar la simulación y contrástala con el resultado obtenido.",
+  "Diseña una secuencia segura y reproducible; justifica el orden de los pasos.",
+  "Organiza las lecturas en una pequeña tabla y describe el patrón o relación que identificas.",
+  "Aplica el concepto a una situación cotidiana y explica qué información adicional necesitarías."
+ ];
+ const labs = grades.flatMap(g=>themes.flatMap((t,ti)=>variants.map((v,vi)=>{const guide=variantGuides[vi],stage=level(g);return {id:g+"-"+t.id+"-"+(vi+1),grade:g,theme:t.id,subject:t.name,title:t.name+" · "+v,variant:vi+1,number:ti*10+vi+1,level:stage,goal:t.question+" Enfoque: "+guide,tools:t.tools,materials:t.materials,steps:[...t.steps,guide+" Registra la evidencia y redacta una conclusión acorde con "+stage.stage+"."],themeData:t};})));
  const state={grade:"6",theme:"all",search:"",selected:null,tools:new Set(),materials:new Set(),done:new Set(),readings:null,attempts:0};
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const filtered=()=>labs.filter(l=>l.grade===state.grade&&(state.theme==="all"||l.theme===state.theme)&&(!state.search||(l.title+" "+l.subject+" "+l.goal).toLowerCase().includes(state.search.toLowerCase())));
