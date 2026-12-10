@@ -1,0 +1,64 @@
+/* ANIA · shell funcional de navegación (sin autenticación ni datos reales).
+   Esta capa es una vista de producto; no concede permisos ni simula una sesión. */
+(() => {
+  const roleNames = {
+    directivo: "Directivo", docente: "Docente", estudiante: "Estudiante", secretaria: "Secretaría"
+  };
+  const views = {
+    inicio: {title:"Una institución, una visión integral.", sub:"Organiza la gestión escolar y conecta el trabajo de toda la comunidad educativa.", eyebrow:"Panel institucional", intro:"Bienvenido al espacio de gestión de ANIA", body:"Desde aquí se conectarán los procesos académicos, administrativos y pedagógicos de la institución."},
+    academico:{title:"Gestión académica",sub:"Currículo, planeación y seguimiento pedagógico en un flujo coherente.",eyebrow:"Dominio académico",intro:"Del currículo a la práctica de aula",items:[["Plan de estudios","Estructura áreas, asignaturas, grados y periodos."],["Plan de Área","Organiza estándares, competencias, DBA y evidencias."],["Planeación pedagógica","Construye planeaciones anuales, por periodo y por clase."],["Seguimiento curricular","Registra avances, pendientes y reprogramaciones."]]},
+    evaluacion:{title:"Evaluación y resultados",sub:"Diseña instrumentos y analiza el aprendizaje con trazabilidad.",eyebrow:"Dominio evaluativo",intro:"Evaluar para orientar el aprendizaje",items:[["Banco de preguntas","Clasifica preguntas por área, grado, tema y competencia."],["Evaluaciones","Prepara actividades, pruebas y rúbricas."],["Calificación y retroalimentación","Registra resultados y observaciones con trazabilidad."],["Planes de mejoramiento","Identifica oportunidades de refuerzo y seguimiento."]]},
+    docentes:{title:"Docentes y grupos",sub:"Organiza asignaciones, cursos y procesos de acompañamiento.",eyebrow:"Comunidad docente",intro:"Equipos de trabajo conectados",items:[["Personal docente","Gestiona solicitudes, perfiles y asignaciones autorizadas."],["Cursos y grupos","Organiza grupos, estudiantes y responsables."],["Horarios","Coordina jornadas, espacios y carga académica."],["Acompañamiento","Da seguimiento a procesos y compromisos pedagógicos."]]},
+    estudiantes:{title:"Estudiantes",sub:"Consulta y acompaña la trayectoria de aprendizaje de cada estudiante.",eyebrow:"Comunidad estudiantil",intro:"Cada estudiante, una trayectoria",items:[["Matrícula y grupos","Consulta la vinculación institucional autorizada."],["Actividades y tareas","Accede a trabajos, entregas y retroalimentación."],["Asistencia","Consulta el registro personal cuando esté habilitado."],["Progreso académico","Visualiza avances y resultados propios."]]},
+    recursos:{title:"Recursos y aula virtual",sub:"Conecta materiales, actividades, entregas y comunicación.",eyebrow:"Enseñanza y aprendizaje",intro:"Recursos disponibles para aprender y enseñar",items:[["Aula virtual","Organiza clases, actividades y espacios de aprendizaje."],["Biblioteca de recursos","Centraliza guías, documentos y materiales autorizados."],["Tareas y entregas","Gestiona instrucciones, fechas y evidencias."],["Comunicaciones","Facilita mensajes y avisos institucionales."]]},
+    informes:{title:"Informes institucionales",sub:"Convierte la información autorizada en seguimiento y decisiones.",eyebrow:"Analítica educativa",intro:"Información clara para decidir mejor",items:[["Indicadores académicos","Resume información agregada con contexto."],["Seguimiento pedagógico","Relaciona planeación, ejecución y acompañamiento."],["Informes por periodo","Prepara reportes según permisos institucionales."],["Trazabilidad","Consulta el historial de acciones autorizadas."]]}
+  };
+  const roleCopy = {
+    directivo:"Visión institucional: seguimiento académico, personal, grupos e informes según las atribuciones asignadas.",
+    docente:"Espacio pedagógico: cursos asignados, planeación, recursos, asistencia y evaluación de sus grupos.",
+    estudiante:"Espacio personal: actividades, materiales, entregas y resultados propios.",
+    secretaria:"Gestión administrativa delegada: únicamente los trámites y documentos que la institución autorice."
+  };
+  const content = document.querySelector(".content");
+  const hero = document.querySelector(".hero");
+  if (!content || !hero) return;
+  let activeRole = "directivo";
+  let activeView = "inicio";
+  const workspace = document.createElement("section");
+  workspace.id = "ania-workspace";
+  workspace.setAttribute("aria-live","polite");
+  hero.insertAdjacentElement("afterend", workspace);
+  const user = document.querySelector(".user");
+  if (user) {
+    const picker = document.createElement("label");
+    picker.style.cssText = "display:flex;align-items:center;gap:7px;margin-right:12px;color:#68798a;font-size:11px";
+    picker.innerHTML = '<span>Explorar vista</span><select id="ania-role" aria-label="Explorar vista de rol" style="border:1px solid #e4eaf0;border-radius:8px;padding:7px;background:#fff;color:#182b3d"><option value="directivo">Directivo</option><option value="docente">Docente</option><option value="estudiante">Estudiante</option><option value="secretaria">Secretaría</option></select>';
+    user.prepend(picker);
+    picker.querySelector("select").addEventListener("change", e => { activeRole=e.target.value; render(); });
+  }
+  function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+  function render(){
+    const v=views[activeView] || views.inicio;
+    document.getElementById("crumb").textContent = document.querySelector('[data-view="'+activeView+'"]')?.textContent.trim() || "Resumen general";
+    document.getElementById("pageTitle").textContent=v.title;
+    document.getElementById("pageSub").textContent=v.sub;
+    const items=v.items || [
+      ["Gestión académica","Conecta currículo, planeación y seguimiento."],
+      ["Comunidad educativa","Organiza el trabajo de directivos, docentes y estudiantes."],
+      ["Evaluación y mejora","Usa evidencias para orientar decisiones pedagógicas."]
+    ];
+    workspace.innerHTML = '<div class="sectionhead" style="margin-top:25px"><h3>'+esc(v.intro)+'</h3><span>'+esc(roleNames[activeRole])+'</span></div>'+
+      '<div class="panel" style="padding:20px 22px;margin-bottom:16px;background:linear-gradient(110deg,#fff,#f5fafb)"><div class="eyebrow">'+esc(v.eyebrow)+'</div><p style="margin:7px 0 0;color:#53697b;font-size:13px">'+esc(roleCopy[activeRole])+'</p></div>'+
+      '<div class="modules">'+items.map((it,i)=>'<article class="module"><div class="moduleicon">'+["▤","◈","♙","✧"][i%4]+'</div><div><h4>'+esc(it[0])+'</h4><p>'+esc(it[1])+'</p><span class="status">Módulo por implementar</span></div></article>').join("")+'</div>'+
+      '<div class="notice" style="margin-top:18px"><strong>Estado de esta vista:</strong> estructura de navegación y alcance funcional. No hay datos reales, autenticación ni permisos conectados en este entorno.</div>';
+  }
+  document.querySelectorAll(".navitem").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      document.querySelectorAll(".navitem").forEach(x=>x.classList.toggle("active",x===btn));
+      activeView=btn.dataset.view || "inicio";
+      render();
+    });
+  });
+  // El panel estático de tarjetas se conserva como referencia visual; la navegación usa el workspace dinámico.
+  render();
+})();
