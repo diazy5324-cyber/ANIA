@@ -1,0 +1,19 @@
+const CACHE="ania-shell-v1";
+const ASSETS=["./","./index.html","./app.js","./offline.js","./config.js","./auth.js","./core/context.js","./core/module-manifest.js","./access-control.js","./instituciones.js","./configuracion.js","./estructura-academica.js","./docentes-asignaciones.js","./estudiantes.js","./acudientes.js","./usuarios.js","./gestion-academica.js","./planeacion-clases.js","./asistencia.js","./evaluaciones.js","./informes.js","./manifest.webmanifest","./ania-icon.svg"];
+self.addEventListener("install",event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS.map(path=>new Request(path,{cache:"reload"})))).then(()=>self.skipWaiting()));});
+self.addEventListener("activate",event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith("ania-")&&key!==CACHE&&key!=="ania-cdn-v1").map(key=>caches.delete(key)))).then(()=>self.clients.claim()));});
+self.addEventListener("fetch",event=>{
+ const req=event.request;if(req.method!=="GET")return;
+ const url=new URL(req.url);
+ if(url.origin!==self.location.origin){
+  if(url.hostname==="esm.sh"){
+   event.respondWith(caches.open("ania-cdn-v1").then(async cache=>{const hit=await cache.match(req);try{const fresh=await fetch(req);if(fresh.ok)cache.put(req,fresh.clone());return fresh;}catch(_){return hit||Response.error();}}));
+  }return;
+ }
+ if(req.mode==="navigate"){
+  event.respondWith(fetch(req).then(response=>{const copy=response.clone();caches.open(CACHE).then(c=>c.put("./index.html",copy));return response;}).catch(()=>caches.match("./index.html")));
+  return;
+ }
+ if(url.pathname.endsWith("/sw.js"))return;
+ event.respondWith(caches.match(req).then(hit=>hit||fetch(req).then(response=>{if(response.ok){const copy=response.clone();caches.open(CACHE).then(c=>c.put(req,copy));}return response;})));
+});
