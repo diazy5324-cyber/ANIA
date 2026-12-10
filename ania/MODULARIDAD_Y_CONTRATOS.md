@@ -26,8 +26,8 @@ Los siguientes dominios son módulos independientes; el estado indica qué exist
 | Estructura académica | Sedes, grados, años, periodos, grupos, asignaturas | `estructura-academica.js`; CRUD inicial conectado |
 | Docentes y asignaciones | Personal, asignación docente, grupos y carga | `docentes-asignaciones.js`; CRUD conectado, pendiente prueba integral con institución real |
 | Gestión curricular | Áreas, asignaturas, intensidad y planeación | `gestion-academica.js`; CRUD conectado, pendiente validación funcional integral |
-| Matrícula y estudiantes | Matrícula, acudientes, trayectorias y grupos | `estudiantes.js`, `vinculos-estudiantes.js`; CRUD y vinculación verificada, pendiente pruebas end-to-end |
-| Asistencia y convivencia | Asistencia, observador y seguimiento | `asistencia.js`; asistencia conectada, observador y convivencia pendientes |
+| Matrícula y estudiantes | Matrícula, acudientes, trayectorias y grupos | `estudiantes.js`, `vinculos-estudiantes.js`, `acudientes.js`; CRUD, vínculos y consulta familiar, pendiente pruebas end-to-end |
+| Asistencia y convivencia | Asistencia, observador y seguimiento | `asistencia.js`, `seguimiento.js`; asistencia y observaciones con visibilidad familiar controlada; convivencia avanzada pendiente |
 | Evaluación | Banco, pruebas, rúbricas, calificación y resultados | `evaluaciones.js`, `banco-preguntas.js`, `simulacros.js`, `mi-espacio.js`; flujos base conectados, rúbricas y pruebas integrales pendientes |
 | Aula virtual y recursos | Clases, tareas, entregas, biblioteca y comunicación | `recursos.js`, `actividades.js`; biblioteca privada y entregas de texto conectadas; archivos de entregas y comunicación pendientes |
 | Informes y analítica | Boletines, reportes, indicadores y certificados | `informes.js`; indicadores agregados conectados; boletines y certificados pendientes |
