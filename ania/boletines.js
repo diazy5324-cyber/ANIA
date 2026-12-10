@@ -49,7 +49,7 @@
   try{
    const fd=new FormData(form),studentId=String(fd.get("student_id")),yearId=String(fd.get("academic_year_id")),periodId=String(fd.get("grading_period_id"));
    const enrollment=state.enrollments.find(x=>x.student_id===studentId&&x.academic_year_id===yearId);
-   if(!enrollment)throw new Error("No existe una matrícula autorizada para ese estudiante y año.");
+   if(!enrollment)throw new Error("No existe una vinculación académica autorizada para ese estudiante y año.");
    const period=state.periods.find(p=>p.id===periodId&&p.academic_year_id===yearId);if(!period)throw new Error("Selecciona un periodo del año elegido.");
    if(!navigator.onLine){
     const cached=await window.ANIA_OFFLINE?.cacheGet(auth().user.id,"report-card:"+state.institutionId+":"+enrollment.id+":"+periodId);
