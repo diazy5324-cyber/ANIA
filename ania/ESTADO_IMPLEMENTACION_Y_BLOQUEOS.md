@@ -174,3 +174,12 @@ Por tanto, no existe una cuenta real con la que iniciar sesión, una institució
 - Se agregó composición guiada por filtros de dificultad y nivel cognitivo, con selección aleatoria de preguntas publicadas disponibles y cantidad definida por el docente.
 - La propuesta se inserta mediante `ania_compose_assessment_questions`, función SECURITY INVOKER, ejecutable por authenticated y no por anon. Valida asignación, estado borrador, pertenencia institucional, publicación de banco/preguntas, duplicados, cantidad máxima y suma total de puntos antes de insertar el lote.
 - La composición es una propuesta docente revisable; no se genera ni se publica contenido sin intervención del docente. No se presenta como generación por IA ni requiere una API externa.
+
+
+## Consolidación de evaluación por competencias — 10 de diciembre de 2026
+
+- Se formalizó la migración de integridad para `ania_rubric_scores`: tabla, clave única por evaluación/vinculación/criterio, índice de consulta, RLS, políticas de lectura institucional/docente/estudiante/acudiente, y validación de nivel, puntaje, evaluación publicada y pertenencia al grupo/año.
+- La función de validación es `SECURITY INVOKER`; el cliente no puede ejecutarla directamente. El trigger es el único punto de aplicación.
+- Se registró en el historial remoto la reconciliación de la composición de preguntas y la integridad de calificación por rúbricas. Las migraciones ya están también versionadas en la rama `ania-foundation`.
+- El control de navegación de Rúbricas y competencias permite ahora la consulta a administradores de plataforma e institucionales; las acciones de creación y calificación continúan limitadas por permisos de asignación y políticas RLS.
+- No se crearon usuarios, instituciones, estudiantes ni notas de prueba. La prueba E2E con identidades reales sigue pendiente.
