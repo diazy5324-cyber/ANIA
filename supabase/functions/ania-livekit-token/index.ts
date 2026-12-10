@@ -46,7 +46,7 @@ Deno.serve(async (req: Request) => {
 
     const { data: session, error: sessionError } = await db
       .from("ania_virtual_sessions")
-      .select("id,institution_id,assignment_id,academic_group_id,subject_id,session_status")
+      .select("id,institution_id,assignment_id,academic_group_id,academic_year_id,subject_id,session_status")
       .eq("id", sessionId)
       .maybeSingle();
     if (sessionError || !session) return reply({ error: "No tienes acceso a esta clase o no existe." }, 404);
