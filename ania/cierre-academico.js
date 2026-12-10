@@ -24,6 +24,22 @@
     const {data:years,error}=await db().from("ania_academic_years").select("id,name,starts_on,ends_on,status").eq("institution_id",institutionId).order("starts_on",{ascending:false});
     if(error){msg(error.message,true);return;}
     const opts=years||[];
+    const readiness=el.querySelector("#ania-yearend-readiness");
+    const inspectYear=async yearId=>{
+      if(!yearId){readiness.textContent="Selecciona un año para consultar su estado académico.";return;}
+      readiness.textContent="Revisando periodos, evaluaciones y vinculaciones…";
+      try{
+        const [periods,assessments,enrollments]=await Promise.all([
+          db().from("ania_grading_periods").select("id,status").eq("academic_year_id",yearId),
+          db().from("ania_assessments").select("id,assessment_status").eq("academic_year_id",yearId),
+          db().from("ania_enrollments").select("id",{count:"exact",head:true}).eq("institution_id",institutionId).eq("academic_year_id",yearId)
+        ]);
+        const err=periods.error||assessments.error||enrollments.error;if(err)throw err;
+        const open=(periods.data||[]).filter(x=>x.status!=="closed").length;
+        const drafts=(assessments.data||[]).filter(x=>x.assessment_status==="draft").length;
+        readiness.innerHTML="<strong>Estado de revisión:</strong> "+(periods.data||[]).length+" periodos ("+open+" sin cerrar) · "+(assessments.data||[]).length+" evaluaciones ("+drafts+" en borrador) · "+Number(enrollments.count||0)+" vinculaciones académicas. <span>Este resumen es informativo; no certifica notas completas.</span>";
+      }catch(e){readiness.textContent="No fue posible consultar el estado: "+(e.message||"error");}
+    };
     const option=y=>'<option value="'+esc(y.id)+'">'+esc(y.name)+' · '+esc(y.status)+' ('+esc(y.starts_on)+' – '+esc(y.ends_on)+')</option>';
     el.querySelector("#ania-yearend-source").innerHTML='<option value="">Selecciona…</option>'+opts.map(option).join("");
     el.querySelector("#ania-yearend-target").innerHTML='<option value="">Sin definir</option>'+opts.map(option).join("");
