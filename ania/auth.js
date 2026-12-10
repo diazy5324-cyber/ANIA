@@ -25,6 +25,7 @@ panel.innerHTML = `
     <button id="ania-login" type="submit" style="padding:11px 16px;border:0;border-radius:9px;background:#153a5b;color:white;font-weight:700;cursor:pointer">Iniciar sesión</button>\n    <button id="ania-signup" type="button" style="padding:11px 16px;border:1px solid #cbd9e4;border-radius:9px;background:#fff;color:#245b88;font-weight:700;cursor:pointer">Crear cuenta</button>
     <button id="ania-resend-confirmation" type="button" hidden style="padding:11px 12px;border:1px solid #dce5ec;border-radius:9px;background:white;color:#245b88;cursor:pointer">Reenviar confirmación</button>
     <button id="ania-reset" type="button" style="padding:11px 12px;border:1px solid #dce5ec;border-radius:9px;background:white;color:#245b88;cursor:pointer">Recuperar contraseña</button>
+    <button id="ania-bootstrap-admin" type="button" hidden style="padding:11px 12px;border:1px solid #b7d6c4;border-radius:9px;background:#f2faf5;color:#17643b;cursor:pointer">Activar administración inicial</button>
     <button id="ania-logout" type="button" hidden style="padding:11px 12px;border:1px solid #dce5ec;border-radius:9px;background:white;color:#245b88;cursor:pointer">Cerrar sesión</button>
   </form>
   <p id="ania-auth-message" role="status" aria-live="polite" style="margin:13px 0 0;font-size:12px;color:#53697b"></p>
@@ -43,6 +44,8 @@ const signup = panel.querySelector("#ania-signup");
 const resend = panel.querySelector("#ania-resend-confirmation");
 const reset = panel.querySelector("#ania-reset");
 const logout = panel.querySelector("#ania-logout");
+const bootstrapAdmin = panel.querySelector("#ania-bootstrap-admin");
+const BOOTSTRAP_ACCOUNT_ID = "cdee1f44-f7f8-4b43-afcb-ff20e268fd33";
 
 function say(text, bad = false) {
   message.textContent = text;
@@ -73,6 +76,7 @@ function setSession(session) {
   reset.hidden = signedIn;
   resend.hidden = signedIn;
   logout.hidden = !signedIn;
+  bootstrapAdmin.hidden = !signedIn || session.user.id !== BOOTSTRAP_ACCOUNT_ID;
   email.disabled = signedIn;
   password.disabled = signedIn;
   const userTitle = document.querySelector(".user strong");
@@ -212,6 +216,18 @@ if (!configured) {
     say("Tu cuenta está autenticada, pero aún no tiene una vinculación ni un rol institucional activo. Un administrador de ANIA debe invitarte y asignarte el perfil correspondiente. Por seguridad, crear una cuenta no concede permisos automáticamente.", true);
   }
 
+  bootstrapAdmin.addEventListener("click", async () => {
+    bootstrapAdmin.disabled = true;
+    say("Verificando la cuenta para activar la administración inicial…");
+    try {
+      const { data, error } = await supabase.functions.invoke("ania-invitations", { body: { action: "bootstrap" } });
+      if (error || !data?.ok) throw error || new Error(data?.error || "No se pudo activar la administración inicial.");
+      await refreshAuthorization((await supabase.auth.getUser()).data.user);
+      say(data.message || "Administración inicial activada. Ya puedes configurar ANIA.");
+    } catch (error) {
+      say(error?.message || "No se pudo activar la administración inicial. Confirma primero tu correo e inténtalo de nuevo.", true);
+    } finally { bootstrapAdmin.disabled = false; }
+  });
   form.addEventListener("submit", async e => {
     e.preventDefault();
     login.disabled = true;
