@@ -90,6 +90,13 @@
   const {error}=await db().from("ania_learning_activities").update({activity_status:status}).eq("id",id);
   if(error){note(error.message,true);return;}await load();render();note(status==="published"?"Actividad publicada.":"Actividad cerrada.");
  }
+ async function queueOfflineSubmission(payload){
+  const queueId=await window.ANIA_OFFLINE.enqueueActivitySubmission(auth().user.id,payload);
+  const local={...payload,id:"offline:"+queueId,offline_pending:true,score:null,feedback:null};
+  state.submissions=state.submissions.filter(x=>!(x.activity_id===payload.activity_id&&x.enrollment_id===payload.enrollment_id));state.submissions.push(local);
+  await window.ANIA_OFFLINE.cachePut(auth().user.id,"activities:bundle:"+state.institutionId,{assignments:state.assignments,groups:state.groups,subjects:state.subjects,activities:state.activities,enrollments:state.enrollments,submissions:state.submissions});
+  render();note("Respuesta guardada en este dispositivo. Queda pendiente de sincronización y no se considera entregada oficialmente hasta que el servidor la confirme.");
+ }
  async function submitActivity(e){
   e.preventDefault();
   const form=e.currentTarget,id=form.dataset.submitActivity,a=state.activities.find(x=>x.id===id),enrollment=state.enrollments.find(x=>x.academic_group_id===a?.academic_group_id&&x.academic_year_id===a?.academic_year_id);
@@ -97,21 +104,12 @@
   const content=String(new FormData(form).get("content")||"").trim();if(!content){note("Escribe tu respuesta antes de enviar.",true);return;}
   const existing=state.submissions.find(x=>x.activity_id===id&&x.enrollment_id===enrollment.id);
   const payload={institution_id:state.institutionId,activity_id:id,enrollment_id:enrollment.id,academic_group_id:a.academic_group_id,academic_year_id:a.academic_year_id,student_user_id:auth().user.id,content,submission_status:"submitted",submitted_at:new Date().toISOString()};
-  if(!navigator.onLine){
-   try{
-    const queueId=await window.ANIA_OFFLINE.enqueueActivitySubmission(auth().user.id,payload);
-    const local={...payload,id:"offline:"+queueId,offline_pending:true,score:null,feedback:null};
-    state.submissions=state.submissions.filter(x=>!(x.activity_id===id&&x.enrollment_id===enrollment.id));state.submissions.push(local);
-    await window.ANIA_OFFLINE.cachePut(auth().user.id,"activities:bundle:"+state.institutionId,{assignments:state.assignments,groups:state.groups,subjects:state.subjects,activities:state.activities,enrollments:state.enrollments,submissions:state.submissions});
-    render();note("Respuesta guardada en este dispositivo. Queda pendiente de sincronización y no se considera entregada oficialmente hasta que el servidor la confirme.");
-   }catch(err){note(err.message||"No se pudo guardar la entrega offline.",true);}
-   return;
-  }
+  if(!navigator.onLine){try{await queueOfflineSubmission(payload);}catch(err){note(err.message||"No se pudo guardar la entrega offline.",true);}return;}
   const q=existing?.offline_pending
    ?await db().from("ania_activity_submissions").upsert(payload,{onConflict:"activity_id,enrollment_id"})
    :existing?await db().from("ania_activity_submissions").update({content,submission_status:"submitted",submitted_at:new Date().toISOString()}).eq("id",existing.id)
    :await db().from("ania_activity_submissions").insert(payload);
-  if(q.error){note(q.error.message,true);return;}await load();render();note("Entrega enviada correctamente.");
+  if(q.error){if(/fetch|network|timeout|offline/i.test(String(q.error.message||""))){try{await queueOfflineSubmission(payload);return;}catch(err){note(err.message||"No se pudo guardar la entrega offline.",true);return;}}note(q.error.message,true);return;}await load();render();note("Entrega enviada correctamente.");
  }
  async function gradeSubmission(e){
   e.preventDefault();const form=e.currentTarget,id=form.dataset.gradeSubmission,fd=new FormData(form),score=Number(fd.get("score")),feedback=String(fd.get("feedback")||"").trim();
