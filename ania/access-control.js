@@ -1,0 +1,74 @@
+/* ANIA · barrera de navegación visual. RLS sigue siendo la protección real de los datos. */
+(() => {
+  const roleAccess = {
+    configuracion: ["institution_admin"],
+    estructura: ["institution_admin", "academic_coordinator"],
+    academico: ["institution_admin", "academic_coordinator", "teacher"],
+    evaluacion: ["institution_admin", "academic_coordinator", "teacher"],
+    docentes: ["institution_admin", "academic_coordinator", "administrative_staff"],
+    estudiantes: ["institution_admin", "academic_coordinator", "administrative_staff", "teacher", "student", "guardian"],
+    recursos: ["institution_admin", "academic_coordinator", "teacher", "student", "guardian"],
+    informes: ["institution_admin", "academic_coordinator"]
+  };
+  let auth = { user: null, roles: [], ready: false, error: null };
+  const nav = document.querySelectorAll(".navitem");
+  const notice = (message) => {
+    let box = document.getElementById("ania-route-notice");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "ania-route-notice";
+      box.className = "notice";
+      const content = document.querySelector(".content");
+      content?.prepend(box);
+    }
+    box.textContent = message;
+  };
+  function permitted(view) {
+    if (!roleAccess[view]) return true;
+    if (!auth.ready || !auth.user) return false;
+    if (auth.error) return false;
+    return auth.roles.some(role => roleAccess[view].includes(role));
+  }
+  document.addEventListener("click", event => {
+    const button = event.target.closest(".navitem[data-view]");
+    if (!button) return;
+    const view = button.dataset.view;
+    if (!permitted(view)) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      notice(!auth.user
+        ? "Inicia sesión para acceder a los módulos institucionales."
+        : auth.error || "Tu cuenta aún no tiene un rol activo autorizado para este módulo. Solicita una invitación al administrador institucional.");
+    }
+  }, true);
+  function apply() {
+    nav.forEach(button => {
+      const view = button.dataset.view;
+      const allowed = permitted(view);
+      button.disabled = !allowed;
+      button.setAttribute("aria-disabled", String(!allowed));
+      button.title = allowed ? "" : "Requiere sesión y rol institucional autorizado";
+      button.style.opacity = allowed ? "1" : ".55";
+      button.style.cursor = allowed ? "pointer" : "not-allowed";
+    });
+    const picker = document.getElementById("ania-role");
+    if (picker?.closest("label")) picker.closest("label").hidden = true;
+    if (auth.user && auth.ready && !auth.error && auth.roles.length) {
+      const labels = {
+        institution_admin: "Administrador institucional",
+        academic_coordinator: "Coordinación académica",
+        administrative_staff: "Personal administrativo",
+        teacher: "Docente",
+        student: "Estudiante",
+        guardian: "Acudiente"
+      };
+      const small = document.querySelector(".user small");
+      if (small) small.textContent = auth.roles.map(r => labels[r] || r).join(" · ");
+    }
+  }
+  window.addEventListener("ania:authorization", event => {
+    auth = event.detail || auth;
+    apply();
+  });
+  apply();
+})();
