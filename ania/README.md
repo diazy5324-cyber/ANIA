@@ -23,4 +23,4 @@ Construir una plataforma educativa institucional nueva, con identidad y estructu
 6. La IA genera borradores revisables; no modifica registros oficiales sin aprobación.
 
 ## Estado
-**Fundación visual inicial.** No es todavía una versión productiva ni contiene autenticación conectada, persistencia, ni módulos operativos.
+**Fundación visual y autenticación base.** El formulario de acceso está implementado, pero la conexión requiere configurar la URL y clave pública de Supabase. No se han conectado datos académicos, perfiles institucionales ni permisos; los módulos siguen sin ser operativos.
