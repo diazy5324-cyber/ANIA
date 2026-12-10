@@ -4,10 +4,12 @@ on:
     branches: [ania-foundation]
     paths:
       - "ania/**"
+      - "supabase/**"
       - ".github/workflows/ania-validation.yml"
   pull_request:
     paths:
       - "ania/**"
+      - "supabase/**"
       - ".github/workflows/ania-validation.yml"
 jobs:
   validate:
@@ -20,6 +22,11 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           find ania -type f -name "*.js" -print0 | xargs -0 -n1 node --check
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Check invitation Edge Function
+        run: deno check supabase/functions/ania-invitations/index.ts
       - name: Verify local HTML and service-worker assets
         run: |
           python - <<'PY'
