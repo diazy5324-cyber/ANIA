@@ -14,8 +14,8 @@
 
 ## Componentes de datos
 
-- `ania_permission_catalog`: catálogo de 32 acciones con dominio, descripción, sensibilidad y requisito de alcance.
-- `ania_role_permissions`: 50 concesiones iniciales por rol.
+- `ania_permission_catalog`: catálogo de 34 acciones con dominio, descripción, sensibilidad y requisito de alcance.
+- `ania_role_permissions`: 53 concesiones iniciales por rol.
 - `ania_membership_permission_overrides`: estructura para concesiones o denegaciones individuales por membresía y alcance.
 - `private.has_permission(institution_id, permission_key)`: evaluación central de permisos institucionales, incluyendo denegaciones explícitas.
 - RLS de estructura académica: altas, cambios y eliminaciones de sedes, grados, años, periodos, asignaturas y grupos consultan `structure.manage`.
@@ -85,3 +85,8 @@ Las políticas RLS permiten al acudiente consultar únicamente el estudiante y l
 La función `ania-invitations` se actualizó a la versión 6: el CORS deja de aceptar cualquier origen y las invitaciones institucionales exigen los permisos `users.invite` y `users.roles.manage` (salvo administrador global), con evaluación de denegaciones y concesiones institucionales individuales. La aceptación de invitación sigue vinculando la cuenta solo al correo verificado.
 
 No se han creado cuentas de acudientes ni vínculos de prueba. La validación funcional con usuarios reales queda pendiente de la primera institución y sus usuarios.
+
+
+## Gestión de usuarios e invitaciones
+
+Se incorporó la vista `usuarios.js` para que el administrador institucional invite coordinadores, personal administrativo, docentes, estudiantes y acudientes. La consola global sigue siendo exclusiva de `platform_admin`; el administrador institucional ve únicamente las instituciones donde tiene membresía activa. La Edge Function `ania-invitations` valida en servidor los permisos `users.invite` y `users.roles.manage`, aplica denegaciones institucionales individuales y nunca concede acceso antes de la aceptación desde el correo verificado. La lista de membresías muestra identificadores parciales y roles activos; no expone correos de terceros desde el navegador.
