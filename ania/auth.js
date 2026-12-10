@@ -99,6 +99,7 @@ if (!configured) {
       const cached = await window.ANIA_OFFLINE?.authGet(user.id);
       if (cached) {
         window.ANIA_CORE?.context.initialize({ user, memberships: cached.memberships || [], institutions: cached.institutions || [], isPlatformAdmin: Boolean(cached.isPlatformAdmin) });
+        if (cached.activeInstitutionId) { try { window.ANIA_CORE?.context.select(cached.activeInstitutionId); } catch (_) {} }
         const active = window.ANIA_CORE?.context.getSnapshot();
         window.ANIA_AUTH_CONTEXT = { user, roles: active?.activeRoles || [], globalRoles: cached.globalRoles || [], memberships: cached.memberships || [], ready: true, error: null, offline: true };
       } else {
@@ -120,7 +121,7 @@ if (!configured) {
       window.ANIA_CORE?.context.initialize({ user, memberships, institutions, isPlatformAdmin: Boolean(platformAdmin) });
       const active = window.ANIA_CORE?.context.getSnapshot();
       window.ANIA_AUTH_CONTEXT = { user, roles: active?.activeRoles || [], globalRoles, memberships, ready: true, error: null, offline: false };
-      try { await window.ANIA_OFFLINE?.authPut(user.id, { memberships, institutions, isPlatformAdmin: Boolean(platformAdmin), globalRoles }); } catch (cacheError) { console.warn("ANIA: no se pudo guardar el contexto offline", cacheError); }
+      try { await window.ANIA_OFFLINE?.authPut(user.id, { memberships, institutions, isPlatformAdmin: Boolean(platformAdmin), globalRoles, activeInstitutionId: active?.activeInstitutionId || null }); } catch (cacheError) { console.warn("ANIA: no se pudo guardar el contexto offline", cacheError); }
       if (navigator.onLine) { try { await window.ANIA_OFFLINE?.flushAttendance(supabase, user.id); } catch (syncError) { console.warn("ANIA: sincronización pendiente", syncError); } }
     }
     window.dispatchEvent(new CustomEvent("ania:authorization", { detail: window.ANIA_AUTH_CONTEXT }));
