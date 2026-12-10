@@ -44,7 +44,7 @@
   alertas:{title:"Alertas tempranas",sub:"Identifica señales agregadas de asistencia y desempeño para orientar el acompañamiento escolar.",eyebrow:"Prevención y acompañamiento",intro:"Señales pedagógicas para actuar a tiempo"}
  };
  const connected=new Set(["inicio","secretaria","informes","alertas","carnes","instituciones","configuracion","usuarios","estructura","academico","planeacion","horarios","clases-virtuales","cobertura","acompanamiento-docente","mejoramiento","tutorias","guias","asistencia","evaluacion","competencias","preguntas","simulacros","instrumentos","revision-hojas","docentes","estudiantes","vinculos","mi-espacio","plan-estudio","acudientes","recursos","actividades","seguimiento","comunicados","novedades","calendario","boletines","documentos","reconocimientos","portafolio","progreso"]);
- const labels={platform_admin:"Administrador de plataforma",institution_admin:"Responsable institucional",academic_coordinator:"Coordinación académica",administrative_staff:"Apoyo institucional",teacher:"Docente",student:"Estudiante",guardian:"Acudiente"};
+ const labels={platform_admin:"Administrador de plataforma",institution_admin:"Responsable institucional",academic_coordinator:"Coordinación académica",administrative_staff:"Secretaría / administrativo",teacher:"Docente",student:"Estudiante",guardian:"Acudiente"};
  const content=document.querySelector(".content"),hero=document.querySelector(".hero");if(!content||!hero)return;
  let activeView="inicio";
  const workspace=document.createElement("section");workspace.id="ania-workspace";workspace.setAttribute("aria-live","polite");hero.insertAdjacentElement("afterend",workspace);
