@@ -23,6 +23,7 @@
   "mi-espacio":{title:"Mi espacio de estudiante",sub:"Consulta tu trayectoria, asistencia, clases y resultados autorizados.",eyebrow:"Espacio personal",intro:"Tu aprendizaje y progreso escolar"},
   acudientes:{title:"Acudientes y familia",sub:"Administra los vínculos familiares y consulta la información autorizada de los estudiantes.",eyebrow:"Comunidad familiar",intro:"Familia e institución conectadas"},
   documentos:{title:"Documentos y constancias",sub:"Emite, consulta y revoca constancias de matrícula y certificados de estudio.",eyebrow:"Gestión documental",intro:"Documentos académicos con trazabilidad"},
+  carnes:{title:"Carnés estudiantiles",sub:"Prepara e imprime carnés de estudiantes matriculados en la institución.",eyebrow:"Identificación escolar",intro:"Carnés listos para imprimir"}
   boletines:{title:"Boletín académico",sub:"Consulta el promedio ponderado de evaluaciones calificadas y la asistencia acumulada.",eyebrow:"Seguimiento académico",intro:"Una visión del progreso del estudiante"},
   calendario:{title:"Calendario académico",sub:"Consulta y organiza eventos institucionales, reuniones, evaluaciones y fechas importantes.",eyebrow:"Calendario escolar",intro:"La vida institucional organizada"},
   comunicados:{title:"Comunicados institucionales",sub:"Comparte avisos por institución o grupo y confirma su lectura.",eyebrow:"Comunicación escolar",intro:"La comunidad educativa informada"},
@@ -32,7 +33,7 @@
   informes:{title:"Informes institucionales",sub:"Convierte la información autorizada en seguimiento y decisiones.",eyebrow:"Analítica educativa",intro:"Información clara para decidir mejor"},
   alertas:{title:"Alertas tempranas",sub:"Identifica señales agregadas de asistencia y desempeño para orientar el acompañamiento escolar.",eyebrow:"Prevención y acompañamiento",intro:"Señales pedagógicas para actuar a tiempo"}
  };
- const connected=new Set(["inicio","informes","alertas","instituciones","configuracion","usuarios","estructura","academico","planeacion","horarios","clases-virtuales","cobertura","mejoramiento","asistencia","evaluacion","preguntas","simulacros","instrumentos","docentes","estudiantes","vinculos","mi-espacio","acudientes","recursos","actividades","seguimiento","comunicados","calendario","boletines","documentos"]);
+ const connected=new Set(["inicio","informes","alertas","carnes","instituciones","configuracion","usuarios","estructura","academico","planeacion","horarios","clases-virtuales","cobertura","mejoramiento","asistencia","evaluacion","preguntas","simulacros","instrumentos","docentes","estudiantes","vinculos","mi-espacio","acudientes","recursos","actividades","seguimiento","comunicados","calendario","boletines","documentos"]);
  const labels={platform_admin:"Administrador de plataforma",institution_admin:"Administrador institucional",academic_coordinator:"Coordinación académica",administrative_staff:"Personal administrativo",teacher:"Docente",student:"Estudiante",guardian:"Acudiente"};
  const content=document.querySelector(".content"),hero=document.querySelector(".hero");if(!content||!hero)return;
  let activeView="inicio";
