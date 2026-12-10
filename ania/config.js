@@ -1,7 +1,6 @@
 /* ANIA · configuración pública del cliente.
- * Completa estos dos valores con Project URL y anon/publishable key de Supabase.
- * Esta clave es pública por diseño: la seguridad depende de RLS y políticas correctas.
- * NUNCA coloques aquí service_role, claves secretas ni contraseñas.
+ * La publishable key es pública por diseño; la protección real está en Auth y RLS.
+ * Nunca incluir service_role, secret keys ni contraseñas en el navegador.
  */
-export const SUPABASE_URL = "";
-export const SUPABASE_ANON_KEY = "";
+export const SUPABASE_URL = "https://mcfveaelmrwtmchekwbg.supabase.co";
+export const SUPABASE_ANON_KEY = "sb_publishable_oWys84gdLUHagrpi06wP1A_jAga8Nk6";
