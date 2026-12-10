@@ -32,7 +32,7 @@
    db().from("ania_assessment_results").select("id,assessment_id,score,feedback,graded_at,academic_year_id,academic_group_id").eq("institution_id",iid).eq("enrollment_id",id).order("graded_at",{ascending:false}),
    db().from("ania_attendance_records").select("id,attendance_status,created_at,subject_id,notes").eq("institution_id",iid).eq("enrollment_id",id).order("created_at",{ascending:false}).limit(500),
    db().from("ania_activity_submissions").select("id,activity_id,submission_status,submitted_at,score,feedback,content").eq("institution_id",iid).eq("enrollment_id",id).order("submitted_at",{ascending:false}),
-   db().from("ania_student_observations").select("id,title,details,observation_type,severity,follow_up_status,follow_up_due,created_at,guardian_visible").eq("institution_id",iid).eq("enrollment_id",id).order("created_at",{ascending:false}),
+   db().from("ania_student_observations").select("id,title,details,observation_type,severity,follow_up_status,follow_up_due,created_at,guardian_visible,competency_id").eq("institution_id",iid).eq("enrollment_id",id).order("created_at",{ascending:false}),
    db().from("ania_student_recognitions").select("id,title,description,recognition_type,recognition_status,issued_at").eq("institution_id",iid).eq("enrollment_id",id).order("created_at",{ascending:false})
   ]);
   for(const q of [r,a,s,o,n])if(q.error)throw q.error;
@@ -44,7 +44,7 @@
   ]);
   if(ce.error)throw ce.error;if(rs.error)throw rs.error;
   state.competencyEvidence=ce.data||[];state.rubricScores=rs.data||[];
-  const competencyIds=[...new Set(state.competencyEvidence.map(x=>x.competency_id).filter(Boolean))],criterionIds=[...new Set(state.rubricScores.map(x=>x.criterion_id).filter(Boolean))];
+  const competencyIds=[...new Set([...state.competencyEvidence.map(x=>x.competency_id),...state.observations.map(x=>x.competency_id)].filter(Boolean))],criterionIds=[...new Set(state.rubricScores.map(x=>x.criterion_id).filter(Boolean))];
   const [co,cr]=await Promise.all([
    competencyIds.length?db().from("ania_competencies").select("id,code,name").in("id",competencyIds):{data:[],error:null},
    criterionIds.length?db().from("ania_rubric_criteria").select("id,criterion").in("id",criterionIds):{data:[],error:null}
@@ -57,7 +57,7 @@
   for(const x of state.results)items.push({date:x.graded_at||"",kind:"Evaluación",title:"Resultado de evaluación",detail:"Puntaje: "+x.score,extra:x.feedback||""});
   for(const x of state.attendance)items.push({date:x.created_at||"",kind:"Asistencia",title:({present:"Asistencia",absent:"Inasistencia",late:"Llegada tarde",excused:"Ausencia justificada"})[x.attendance_status]||x.attendance_status,detail:x.notes||""});
   for(const x of state.submissions)items.push({date:x.submitted_at||"",kind:"Actividad",title:"Entrega de actividad",detail:({submitted:"Entregada",graded:"Calificada",late:"Entregada fuera de plazo",returned:"Devuelta"})[x.submission_status]||x.submission_status,extra:x.score==null?"":("Puntaje: "+x.score),feedback:x.feedback||""});
-  for(const x of state.observations)items.push({date:x.created_at||"",kind:"Acompañamiento",title:x.title,detail:x.details,extra:"Seguimiento: "+x.follow_up_status});
+  for(const x of state.observations){const competency=state.competencies.find(c=>c.id===x.competency_id);items.push({date:x.created_at||"",kind:"Acompañamiento",title:x.title,detail:x.details,extra:"Seguimiento: "+x.follow_up_status+(x.competency_id?" · Competencia: "+(competency?.name||"Asociada"):"")});}
   const resultByAssessment=new Map(state.results.map(x=>[x.assessment_id,x]));
   for(const x of state.competencyEvidence){const result=resultByAssessment.get(x.assessment_id),competency=state.competencies.find(c=>c.id===x.competency_id);items.push({date:result?.graded_at||"",kind:"Competencia",title:competency?.name||"Evidencia de competencia",detail:x.evidence_description,extra:competency?.code||"Asociada a evaluación"});}
   for(const x of state.rubricScores){const criterion=state.rubricCriteria.find(c=>c.id===x.criterion_id);items.push({date:x.graded_at||"",kind:"Rúbrica",title:criterion?.criterion||"Criterio de rúbrica",detail:"Nivel: "+x.level_key+" · Puntaje: "+x.score,feedback:x.feedback||""});}
