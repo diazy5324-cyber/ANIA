@@ -250,3 +250,12 @@ Por tanto, no existe una cuenta real con la que iniciar sesión, una institució
 - La relación `competency_id` se valida en PostgreSQL con trigger `SECURITY INVOKER`; no se confía únicamente en los filtros del navegador. Se agregó índice para consultas por institución y competencia.
 - La asociación se muestra en el observador y en el portafolio del estudiante, manteniendo intactas las reglas existentes de observaciones visibles para acudientes verificados.
 - Migración aplicada y versionada como `20261210142500_student_observation_competency_evidence.sql`. No se crearon observaciones ni estudiantes de prueba.
+
+
+## Corrección de registro y confirmación de correo — 10 de diciembre de 2026
+
+- Se verificaron los registros de Auth: Supabase aceptó una solicitud de registro y generó el envío del correo de confirmación. La cuenta resultante permanece sin confirmar; por eso los intentos de inicio de sesión devolvieron `email_not_confirmed`.
+- La interfaz ya explica ese estado, presenta el control para reenviar confirmación y traduce errores de registro/inicio de sesión en mensajes útiles.
+- El enlace de confirmación y recuperación usa la URL estable de la vista previa de ANIA, en vez de depender del origen desde el que se abra el sitio.
+- Pendiente de configuración en el panel de Supabase: definir la URL estable de ANIA como Site URL y añadirla a Redirect URLs. Después debe probarse el enlace real de confirmación en el teléfono.
+- El primer usuario registrado aún no obtiene rol ni institución automáticamente. La asignación del primer administrador institucional/plataforma requiere el procedimiento de bootstrap seguro; no se debe otorgar por metadata editable del navegador.
