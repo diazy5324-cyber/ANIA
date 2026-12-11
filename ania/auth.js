@@ -45,7 +45,6 @@ const email = panel.querySelector("#ania-email");
 const password = panel.querySelector("#ania-password");
 const loginRole = panel.querySelector("#ania-login-role");
 const login = panel.querySelector("#ania-login");
-const signup = registration.querySelector("#ania-register-submit");
 const resend = panel.querySelector("#ania-resend-confirmation");
 const reset = panel.querySelector("#ania-reset");
 const logout = panel.querySelector("#ania-logout");
@@ -68,6 +67,7 @@ registration.innerHTML=`
 const accessColumns=panel.querySelector(".ania-access-columns");
 const loginCard=accessColumns.querySelector(".ania-access-card");
 const authMessage=accessColumns.querySelector("#ania-auth-message");
+const signup = registration.querySelector("#ania-register-submit");
 accessColumns.insertBefore(registration,loginCard);
 accessColumns.appendChild(authMessage);
 const registerEmail=registration.querySelector("#ania-register-email"),registerPassword=registration.querySelector("#ania-register-password"),registerRole=registration.querySelector("#ania-register-role"),registerName=registration.querySelector("#ania-register-name"),registerPhone=registration.querySelector("#ania-register-phone"),registerDepartment=registration.querySelector("#ania-register-department"),registerMunicipality=registration.querySelector("#ania-register-municipality"),registerSchoolSearch=registration.querySelector("#ania-register-school-search"),registerSchool=registration.querySelector("#ania-register-school"),registerHelp=registration.querySelector("#ania-register-role-help");
