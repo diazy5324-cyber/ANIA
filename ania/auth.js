@@ -66,7 +66,11 @@ registration.innerHTML=`
 <label style="display:grid;gap:5px;font-size:12px;color:#53697b">Buscar colegio<input id="ania-register-school-search" type="search" maxlength="100" placeholder="Escribe el nombre del colegio" disabled style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit"></label>
 <label style="display:grid;gap:5px;font-size:12px;color:#53697b">Colegio / institución educativa<select id="ania-register-school" disabled style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit"><option value="">Selecciona primero un municipio</option></select></label>
 <p id="ania-register-role-help" style="grid-column:1/-1;margin:0;color:#68798a;font-size:12px">Todos los perfiles institucionales deben seleccionar su departamento, municipio y colegio.</p>\n<button id="ania-signup" type="button" style="grid-column:1/-1;padding:12px 16px;border:0;border-radius:9px;background:#176b78;color:white;font-weight:700;cursor:pointer">Crear cuenta</button>`;
-panel.querySelector(".ania-access-columns").appendChild(registration);
+const accessColumns=panel.querySelector(".ania-access-columns");
+const loginCard=accessColumns.querySelector(".ania-access-card");
+const authMessage=accessColumns.querySelector("#ania-auth-message");
+accessColumns.insertBefore(registration,loginCard);
+accessColumns.appendChild(authMessage);
 const registerEmail=registration.querySelector("#ania-register-email"),registerPassword=registration.querySelector("#ania-register-password"),registerRole=registration.querySelector("#ania-register-role"),registerName=registration.querySelector("#ania-register-name"),registerPhone=registration.querySelector("#ania-register-phone"),registerDepartment=registration.querySelector("#ania-register-department"),registerMunicipality=registration.querySelector("#ania-register-municipality"),registerSchoolSearch=registration.querySelector("#ania-register-school-search"),registerSchool=registration.querySelector("#ania-register-school"),registerHelp=registration.querySelector("#ania-register-role-help");
 const registrationApi="https://www.datos.gov.co/resource/cfw5-qzt5.json",registrationYear="2025";
 let registrationDepartments=[],registrationMunicipalities=[],registrationSchools=[];
