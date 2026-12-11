@@ -7,7 +7,7 @@
   "solicitudes-institucionales":{title:"Solicitudes de rectoría",sub:"Revisa las solicitudes de registro de rectoría, coordinación, docencia, secretaría y estudiantes.",eyebrow:"Administración general",intro:"Validación de solicitudes institucionales"},
   secretaria:{title:"Secretaría académica",sub:"Acompaña los registros escolares, las vinculaciones y la documentación académica de la institución.",eyebrow:"Gestión académica",intro:"La operación escolar organizada y trazable"},
   configuracion:{title:"Configuración académica",sub:"Prepara los periodos, niveles y parámetros académicos de tu institución.",eyebrow:"Configuración académica",intro:"Prepara el entorno de aprendizaje"},
-  usuarios:{title:"Cuentas y permisos académicos",sub:"Invita docentes, estudiantes y acudientes y administra sus permisos académicos.",eyebrow:"Comunidad educativa",intro:"Cada integrante con el acceso que necesita"},
+  usuarios:{title:"Cuentas y permisos académicos",sub:"Invita docentes y estudiantes y administra sus permisos académicos.",eyebrow:"Comunidad educativa",intro:"Cada integrante con el acceso que necesita"},
   estructura:{title:"Estructura académica",sub:"Organiza sedes, niveles, grados, jornadas, grupos y periodos.",eyebrow:"Organización académica",intro:"La estructura de tu institución"},
   academico:{title:"Gestión académica",sub:"Currículo, planeación y seguimiento pedagógico en un flujo coherente.",eyebrow:"Dominio académico",intro:"Del currículo a la práctica de aula"},
   planeacion:{title:"Planeación de clases",sub:"Prepara sesiones con unidades curriculares, secuencias didácticas y recursos de aprendizaje.",eyebrow:"Trabajo docente",intro:"De la planeación curricular a cada sesión"},
@@ -32,7 +32,6 @@
   "plan-estudio":{title:"Mi plan personal de estudio",sub:"Define metas de aprendizaje, organiza tus acciones y registra tus avances.",eyebrow:"Autonomía y hábitos",intro:"Tu aprendizaje con metas claras"},
   portafolio:{title:"Portafolio académico",sub:"Reúne resultados, evidencias de competencias, rúbricas y acompañamiento académico.",eyebrow:"Trayectoria del estudiante",intro:"Evidencias del proceso de aprendizaje"},
   progreso:{title:"Progreso académico",sub:"Consulta resultados normalizados por asignatura y periodo, junto con los registros de asistencia.",eyebrow:"Analítica del aprendizaje",intro:"Una lectura clara del avance académico"},
-  acudientes:{title:"Familia y acudientes",sub:"Consulta la información académica autorizada de los estudiantes vinculados.",eyebrow:"Comunidad familiar",intro:"Familia e institución conectadas"},
   documentos:{title:"Documentos académicos",sub:"Emite y consulta constancias de estudio y documentos de trayectoria académica.",eyebrow:"Documentación académica",intro:"Registros académicos con trazabilidad"},
   reconocimientos:{title:"Reconocimientos y menciones",sub:"Crea, emite, consulta e imprime menciones internas por logros y progreso académico.",eyebrow:"Trayectoria y mérito académico",intro:"Reconocer el esfuerzo y los logros de aprendizaje"},
   carnes:{title:"Identificación estudiantil",sub:"Prepara e imprime identificaciones internas de estudiantes vinculados.",eyebrow:"Comunidad estudiantil",intro:"Identificación para la vida escolar"},
@@ -51,8 +50,8 @@
   informes:{title:"Informes académicos",sub:"Consulta indicadores autorizados de aprendizaje, asistencia y seguimiento.",eyebrow:"Analítica educativa",intro:"Información clara para orientar el aprendizaje"},
   alertas:{title:"Alertas tempranas",sub:"Identifica señales agregadas de asistencia y desempeño para orientar el acompañamiento escolar.",eyebrow:"Prevención y acompañamiento",intro:"Señales pedagógicas para actuar a tiempo"}
  };
- const connected=new Set(["inicio","secretaria","informes","alertas","carnes","instituciones","configuracion","usuarios","estructura","academico","planeacion","horarios","clases-virtuales","cobertura","acompanamiento-docente","mejoramiento","tutorias","guias","asistencia","evaluacion","competencias","preguntas","simulacros","instrumentos","revision-hojas","docentes","estudiantes","vinculos","mi-espacio","plan-estudio","acudientes","recursos","laboratorios","espacios-academicos","actividades","seguimiento","comunicados","novedades","calendario","mensajeria","boletines","documentos","reconocimientos","portafolio","progreso","cierre-academico"]);
- const labels={platform_admin:"Administrador de plataforma",institution_admin:"Responsable institucional",rector:"Rector",academic_coordinator:"Coordinación académica",administrative_staff:"Secretaría / administrativo",teacher:"Docente",student:"Estudiante",guardian:"Acudiente"};
+ const connected=new Set(["inicio","secretaria","informes","alertas","carnes","instituciones","configuracion","usuarios","estructura","academico","planeacion","horarios","clases-virtuales","cobertura","acompanamiento-docente","mejoramiento","tutorias","guias","asistencia","evaluacion","competencias","preguntas","simulacros","instrumentos","revision-hojas","docentes","estudiantes","vinculos","mi-espacio","plan-estudio","recursos","laboratorios","espacios-academicos","actividades","seguimiento","comunicados","novedades","calendario","mensajeria","boletines","documentos","reconocimientos","portafolio","progreso","cierre-academico"]);
+ const labels={platform_admin:"Administrador de plataforma",institution_admin:"Responsable institucional",rector:"Rector",academic_coordinator:"Coordinación académica",administrative_staff:"Secretaría / administrativo",teacher:"Docente",student:"Estudiante"};
  const content=document.querySelector(".content"),hero=document.querySelector(".hero");if(!content||!hero)return;
  let activeView="inicio";
  const workspace=document.createElement("section");workspace.id="ania-workspace";workspace.setAttribute("aria-live","polite");hero.insertAdjacentElement("afterend",workspace);
@@ -61,7 +60,7 @@
   inicio:{label:"Centro institucional",links:[["Secretaría","secretaria"],["Estructura","estructura"],["Informes","informes"],["Alertas","alertas"]]},
   instituciones:{label:"Directorio institucional",links:[["Configuración","configuracion"],["Usuarios","usuarios"],["Estructura","estructura"],["Secretaría","secretaria"]]},
   configuracion:{label:"Administración institucional",links:[["Estructura","estructura"],["Usuarios","usuarios"],["Secretaría","secretaria"],["Cierre académico","cierre-academico"]]},
-  usuarios:{label:"Comunidad y accesos",links:[["Docentes","docentes"],["Estudiantes","estudiantes"],["Acudientes","acudientes"],["Vinculaciones","vinculos"]]},
+  usuarios:{label:"Comunidad y accesos",links:[["Docentes","docentes"],["Estudiantes","estudiantes"],["Vinculaciones","vinculos"]]},
   estructura:{label:"Organización académica",links:[["Gestión académica","academico"],["Docentes","docentes"],["Horarios","horarios"],["Calendario","calendario"]]},
   horarios:{label:"Organización de jornadas",links:[["Estructura","estructura"],["Docentes","docentes"],["Planeación","planeacion"],["Clases virtuales","clases-virtuales"]]},
   "clases-virtuales":{label:"Aula conectada",links:[["Planeación","planeacion"],["Horarios","horarios"],["Actividades","actividades"],["Recursos","recursos"]]},
@@ -76,7 +75,7 @@
   simulacros:{label:"Evaluación aplicada",links:[["Preguntas","preguntas"],["Instrumentos","instrumentos"],["Revisión de hojas","revision-hojas"],["Boletines","boletines"]]},
   instrumentos:{label:"Evaluación en papel",links:[["Simulacros","simulacros"],["Preguntas","preguntas"],["Revisión de hojas","revision-hojas"],["Evaluaciones","evaluacion"]]},
   "revision-hojas":{label:"Revisión de respuestas",links:[["Instrumentos","instrumentos"],["Simulacros","simulacros"],["Evaluaciones","evaluacion"],["Boletines","boletines"]]},
-  vinculos:{label:"Identidad estudiantil",links:[["Estudiantes","estudiantes"],["Usuarios","usuarios"],["Acudientes","acudientes"],["Boletines","boletines"]]},
+  vinculos:{label:"Identidad estudiantil",links:[["Estudiantes","estudiantes"],["Usuarios","usuarios"],["Boletines","boletines"]]},
   "plan-estudio":{label:"Autonomía del aprendizaje",links:[["Mi espacio","mi-espacio"],["Actividades","actividades"],["Recursos","recursos"],["Progreso","progreso"]]},
   portafolio:{label:"Evidencias y trayectoria",links:[["Progreso","progreso"],["Competencias","competencias"],["Reconocimientos","reconocimientos"],["Boletines","boletines"]]},
   progreso:{label:"Analítica del aprendizaje",links:[["Boletines","boletines"],["Portafolio","portafolio"],["Asistencia","asistencia"],["Alertas","alertas"]]},
@@ -101,7 +100,6 @@
   docentes:{label:"Equipo docente",links:[["Asignaciones","docentes"],["Planeación","planeacion"],["Acompañamiento","acompanamiento-docente"],["Tutorías","tutorias"]]},
   estudiantes:{label:"Trayectoria estudiantil",links:[["Vinculaciones","vinculos"],["Boletines","boletines"],["Seguimiento","seguimiento"],["Portafolio","portafolio"]]},
   "mi-espacio":{label:"Portal del estudiante",links:[["Mi plan","plan-estudio"],["Actividades","actividades"],["Recursos","recursos"],["Progreso","progreso"]]},
-  acudientes:{label:"Familia y acompañamiento",links:[["Estudiantes","estudiantes"],["Boletines","boletines"],["Calendario","calendario"],["Novedades","novedades"]]},
   informes:{label:"Analítica académica",links:[["Progreso","progreso"],["Boletines","boletines"],["Asistencia","asistencia"],["Alertas","alertas"]]},
   calendario:{label:"Agenda escolar",links:[["Comunicados","comunicados"],["Novedades","novedades"],["Horarios","horarios"],["Tutorías","tutorias"]]},
   actividades:{label:"Aula y aprendizaje",links:[["Guías","guias"],["Recursos","recursos"],["Evaluaciones","evaluacion"],["Seguimiento","seguimiento"]]}
