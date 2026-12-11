@@ -70,7 +70,7 @@
     box.textContent = message;
   };
   function permitted(view) {
-    if (!roleAccess[view]) return true;
+    if (!roleAccess[view]) return false;
     if (!auth.ready || !auth.user) return false;
     if (auth.error) return false;
     const effectiveRoles = auth.roles.flatMap(role => role === "rector" ? ["rector", "institution_admin"] : [role]);
