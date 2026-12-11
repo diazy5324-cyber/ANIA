@@ -36,7 +36,7 @@
    db.from("ania_membership_permission_overrides").select("membership_id,permission_key,effect,expires_at").eq("scope_type","institution").is("scope_id",null)
   ]);
   for(const q of [catalog,rolePermissions,overrides])if(q.error)throw q.error;
-  state.catalog=(catalog.data||[]).filter(p=>!p.permission_key.startsWith("platform.")&&!["permissions.delegate","users.invite","users.roles.manage","institution.manage","guardian.links.manage"].includes(p.permission_key));
+  state.catalog=(catalog.data||[]).filter(p=>!p.permission_key.startsWith("platform.")&&!["permissions.delegate","users.invite","users.roles.manage","institution.manage"].includes(p.permission_key));
   state.rolePermissions=rolePermissions.data||[];state.overrides=overrides.data||[];
  }
  function render(){
