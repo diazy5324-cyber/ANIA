@@ -6,7 +6,7 @@
  const host=document.getElementById("ania-workspace");if(!host)return;
  const state={institutionId:null,announcements:[],reads:new Set(),events:[],filter:"all",busy:false};
  const db=()=>window.ANIA_SUPABASE,auth=()=>window.ANIA_AUTH_CONTEXT,snap=()=>window.ANIA_CORE?.context.getSnapshot();
- const roles=()=>auth()?.roles||[];
+ const roles=()=>[...new Set([...(auth()?.roles||[]),...(auth()?.globalRoles||[])])];
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const fmt=v=>v?new Intl.DateTimeFormat("es-CO",{dateStyle:"medium",timeStyle:"short"}).format(new Date(v)):"Fecha pendiente";
  const notice=(s,bad=false)=>{const n=host.querySelector("#ania-updates-message");if(n)n.innerHTML='<p role="status" style="font-size:12px;color:'+(bad?"#a33b35":"#24745b")+'">'+esc(s)+'</p>';};
@@ -44,7 +44,7 @@
   const c=auth(),x=snap();if(!c?.ready){host.innerHTML='<div class="notice">Validando sesión…</div>';return;}
   if(!c.user){host.innerHTML='<div class="notice">Inicia sesión para consultar novedades académicas.</div>';return;}
   if(c.error){host.innerHTML='<div class="notice">No se pudieron validar tus permisos.</div>';return;}
-  if(!roles().some(r=>["platform_admin","institution_admin","academic_coordinator","administrative_staff","teacher","student","guardian"].includes(r))){host.innerHTML='<div class="notice">Tu rol no tiene acceso a este módulo.</div>';return;}
+  if(!roles().some(r=>["platform_admin","institution_admin","academic_coordinator","administrative_staff","teacher","student"].includes(r))){host.innerHTML='<div class="notice">Tu rol no tiene acceso a este módulo.</div>';return;}
   if(!x?.activeInstitutionId){host.innerHTML='<div class="notice">Selecciona una institución.</div>';return;}
   try{await load();render();}catch(e){host.innerHTML='<div class="notice">'+esc(e.message||"No se pudieron cargar las novedades.")+'</div>';}
  }
