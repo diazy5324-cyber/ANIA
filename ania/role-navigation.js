@@ -78,15 +78,26 @@
   const roles=Array.isArray(ctx.roles)?ctx.roles:auth.roles;
   const user=ctx.user||auth.user;
   const authenticated=Boolean(user)&&auth.ready!==false&&!auth.error;
-  let visible=authenticated?definitions.filter(d=>roles.includes(d.key)||(d.key==="rector"&&roles.includes("institution_admin"))):definitions;
-  if(authenticated&&roles.includes("platform_admin"))visible=definitions.filter(d=>d.key==="platform_admin");
+  const normalized=new Set(roles.map(role=>role==="institution_admin"?"rector":role));
+  let visible=authenticated?definitions.filter(d=>normalized.has(d.key)):definitions;
+  // El administrador general opera en un entorno global separado del colegio.
+  if(authenticated&&normalized.has("platform_admin"))visible=definitions.filter(d=>d.key==="platform_admin");
+  let firstAllowed=null;
   groups.forEach(g=>{
    const allowed=visible.some(d=>d.key===g.key);
-   g.head.disabled=authenticated&&!allowed;
+   g.section.hidden=authenticated&&!allowed;
+   g.head.disabled=!authenticated&&!allowed;
    g.head.title=authenticated&&!allowed?"Este espacio corresponde a otro rol institucional.":"";
    g.head.classList.toggle("role-nav-locked",authenticated&&!allowed);
    if(authenticated&&!allowed){g.list.hidden=true;g.head.setAttribute("aria-expanded","false");g.section.classList.remove("expanded");}
+   if(authenticated&&allowed&&!firstAllowed)firstAllowed=g;
   });
+  // Abrir automáticamente el entorno autorizado al iniciar sesión.
+  if(authenticated&&firstAllowed){
+   firstAllowed.list.hidden=false;
+   firstAllowed.head.setAttribute("aria-expanded","true");
+   firstAllowed.section.classList.add("expanded");
+  }
   const activeView=document.getElementById("ania-workspace")?.dataset.activeView||"inicio";
   nav.querySelectorAll(".role-nav-link").forEach(link=>link.classList.toggle("active",link.dataset.view===activeView));
  }
