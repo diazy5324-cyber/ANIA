@@ -109,5 +109,15 @@
  }
  window.addEventListener("ania:authorization",event=>{auth=event.detail||auth;apply();});
  window.addEventListener("ania:core:institution-context",event=>{const ctx=event.detail||{};auth={...auth,roles:ctx.activeRoles||[],ready:Boolean(ctx.ready),error:null};apply();});
+
+ window.addEventListener("ania:role-selected",event=>{
+  const role=event.detail?.role;
+  const target=groups.find(g=>g.key===role);
+  if(!target)return;
+  groups.forEach(g=>{g.list.hidden=true;g.head.setAttribute("aria-expanded","false");g.section.classList.remove("expanded");});
+  target.list.hidden=false;target.head.setAttribute("aria-expanded","true");target.section.classList.add("expanded");
+  const first=target.list.querySelector(".role-nav-link");
+  first?.click();
+ });
  apply();
 })();
