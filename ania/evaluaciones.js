@@ -4,7 +4,7 @@
  const state={institutionId:null,membershipId:null,assignments:[],groups:[],subjects:[],years:[],periods:[],assessments:[],roster:[],students:[],results:[],allResults:[],versions:[],banks:[],bankQuestions:[],assessmentQuestions:[],selected:null,busy:false};
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const ctx=()=>window.ANIA_AUTH_CONTEXT, snap=()=>window.ANIA_CORE?.context.getSnapshot(), db=()=>window.ANIA_SUPABASE;
- const roles=()=>ctx()?.roles||[];
+ const roles=()=>[...new Set([...(ctx()?.roles||[]),...(ctx()?.globalRoles||[])])];
  const teacher=()=>roles().includes("teacher");
  const reviewer=()=>roles().some(r=>["academic_coordinator","institution_admin","platform_admin"].includes(r));
  const ownsAssessment=a=>Boolean(a&&teacher()&&a.teacher_membership_id===state.membershipId);
