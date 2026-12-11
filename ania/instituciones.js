@@ -105,8 +105,22 @@
               <p>${escapeHTML(row.legal_name || "Nombre legal no disponible")}</p>
               <p style="margin-top:5px">Código: ${escapeHTML(row.institution_code || "No registrado")}</p>
               <span class="status">Institución activa</span>
+              <button type="button" data-enter-institution="${escapeHTML(row.id)}" style="display:block;margin-top:12px;padding:10px 14px;border:0;border-radius:9px;background:#153a5b;color:#fff;font-weight:750;cursor:pointer">Entrar a PROASECH →</button>
             </div>
           </article>`).join("");
+        results.querySelectorAll("[data-enter-institution]").forEach(button => button.addEventListener("click", () => {
+          const institutionId = button.getAttribute("data-enter-institution");
+          try {
+            const context = window.ANIA_CORE?.context;
+            if (!context?.select) throw new Error("No está disponible el selector institucional. Recarga ANIA.");
+            context.select(institutionId);
+            try { const userId = window.ANIA_AUTH_CONTEXT?.user?.id; if (userId) sessionStorage.setItem("ania-active-institution:" + userId, institutionId); } catch (_) {}
+            say("PROASECH seleccionada. Abriendo el panel institucional…");
+            const home = document.querySelector('[data-view="inicio"]');
+            if (home) home.click();
+            else { const menu = document.querySelector('[data-view="secretaria"]'); if (menu) menu.click(); }
+          } catch (error) { say(error?.message || "No fue posible abrir la institución.", true); }
+        }));
       }
     } catch (error) {
       results.innerHTML = "";
