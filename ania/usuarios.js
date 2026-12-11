@@ -3,7 +3,7 @@
  const host=document.getElementById("ania-workspace");if(!host)return;
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const state={institutions:[],members:[],invitations:[],catalog:[],rolePermissions:[],overrides:[],activeId:null,busy:false};
- const roles=()=>window.ANIA_AUTH_CONTEXT?.roles||[];
+ const roles=()=>[...new Set([...(window.ANIA_AUTH_CONTEXT?.roles||[]),...(window.ANIA_AUTH_CONTEXT?.globalRoles||[])])];
  const allowed=()=>roles().some(r=>["institution_admin","platform_admin"].includes(r));
  function picker(){
   return '<label style="display:grid;gap:6px;max-width:500px;font-size:12px;color:#53697b">Institución activa<select id="ania-users-institution" style="padding:10px;border:1px solid #dce5ec;border-radius:8px">'+state.institutions.map(i=>'<option value="'+esc(i.id)+'" '+(i.id===state.activeId?"selected":"")+'>'+esc(i.display_name||i.legal_name)+'</option>').join("")+'</select></label>';
