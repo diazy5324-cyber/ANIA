@@ -48,7 +48,7 @@
    '<p style="font-size:13px;color:#68798a">La invitación se envía al correo indicado. El usuario solo recibe acceso después de aceptar el enlace y verificar esa misma dirección.</p>'+
    '<form id="ania-users-invite" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;align-items:end">'+
    '<label class="ania-field">Correo electrónico<input name="email" type="email" maxlength="254" required placeholder="persona@correo.com"></label>'+
-   '<label class="ania-field">Perfil institucional<select name="role_key" required><option value="academic_coordinator">Coordinador académico</option><option value="administrative_staff">Secretaría / administrativo</option><option value="teacher">Docente</option><option value="student">Estudiante</option></select></label>'+
+   '<label class="ania-field">Perfil institucional<select name="role_key" required><option value="academic_coordinator">Coordinador académico</option><option value="administrative_staff">Secretaría</option><option value="teacher">Docente</option><option value="student">Estudiante</option></select></label>'+
    '<button type="submit" style="border:0;border-radius:8px;background:#153a5b;color:#fff;padding:11px 14px;font-weight:700">Enviar invitación</button></form>'+
    '<h3 style="margin:24px 0 10px">Invitaciones recientes</h3>'+
    '<div style="display:grid;gap:8px">'+(state.invitations.length?state.invitations.map(inv=>{
