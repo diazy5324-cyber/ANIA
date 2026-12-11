@@ -21,7 +21,6 @@
     { id:"student-account-link", title:"Vinculación de cuentas estudiantiles", version:"0.1.0", entrypoint:"vinculos-estudiantes.js", maturity:"connected-crud", dataSource:"Supabase Auth + RLS + verificación institucional" },
     { id:"student-portal", title:"Espacio personal del estudiante", version:"0.1.0", entrypoint:"mi-espacio.js", maturity:"connected-workflow", dataSource:"Supabase + RLS + vínculo verificado + simulacros con scoring servidor" },
     { id:"student-study-plan", title:"Plan personal de estudio", version:"0.1.0", entrypoint:"plan-estudio.js", maturity:"connected-workflow", dataSource:"Metas por vinculación académica activa + RLS estudiante/guardian/docente según alcance" },
-    { id:"guardian-family", title:"Acudientes y familia", version:"0.1.0", entrypoint:"acudientes.js", maturity:"connected-crud", dataSource:"Supabase + RLS" },
     { id:"user-management", title:"Usuarios y permisos", version:"0.1.0", entrypoint:"usuarios.js", maturity:"connected-crud", dataSource:"Supabase Auth + Edge Functions + RLS" },
     { id:"academic-management", title:"Gestión académica y planes de área", version:"0.3.0", entrypoint:"gestion-academica.js", maturity:"connected-crud", dataSource:"Supabase + RLS + Edge Functions" },
     { id:"lesson-planning", title:"Planeación de clases", version:"0.1.0", entrypoint:"planeacion-clases.js", maturity:"connected-guided-planning-curriculum-resources-offline-queue", dataSource:"Supabase + RLS + unidades curriculares + biblioteca publicada + caché cifrada + cola idempotente" },
