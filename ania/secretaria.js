@@ -9,14 +9,13 @@
   const host = () => document.getElementById("ania-workspace");
   const context = () => window.ANIA_CORE?.context.getSnapshot() || {};
   const db = () => window.ANIA_SUPABASE;
-  const canOpen = () => (window.ANIA_AUTH_CONTEXT?.roles || []).some(role =>
+  const canOpen = () => [...new Set([...(window.ANIA_AUTH_CONTEXT?.roles || []), ...(window.ANIA_AUTH_CONTEXT?.globalRoles || [])])].some(role =>
     ["platform_admin","institution_admin","academic_coordinator","administrative_staff"].includes(role)
   );
   const shortcuts = [
     ["estudiantes","Estudiantes","Directorio y registros académicos"],
     ["vinculos","Vincular cuentas","Verificación de cuentas estudiantiles"],
     ["docentes","Docentes y grupos","Directorio de personal docente"],
-    ["acudientes","Acudientes y familia","Relaciones familiares verificadas"],
     ["documentos","Documentos y constancias","Consulta y emisión autorizada"],
     ["calendario","Calendario","Eventos y fechas institucionales"],
     ["comunicados","Comunicados","Información para la comunidad"]
