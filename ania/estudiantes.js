@@ -6,7 +6,7 @@
  const host=document.getElementById("ania-workspace");if(!host)return;
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const state={institutionId:null,students:[],groups:[],years:[],enrollments:[],tab:"students",busy:false,search:"",importRows:[],importErrors:[],importFileName:"",importSummary:null};
- const roles=()=>window.ANIA_AUTH_CONTEXT?.roles||[];
+ const roles=()=>[...new Set([...(window.ANIA_AUTH_CONTEXT?.roles||[]),...(window.ANIA_AUTH_CONTEXT?.globalRoles||[])])];
  const canManageStudents=()=>roles().some(r=>["institution_admin","administrative_staff","platform_admin"].includes(r));
  const canEnroll=()=>roles().some(r=>["institution_admin","administrative_staff","platform_admin"].includes(r));
  const note=(s,bad=false)=>'<p role="status" style="color:'+(bad?"#a33b35":"#53697b")+';font-size:12px">'+esc(s)+'</p>';
