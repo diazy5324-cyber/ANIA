@@ -101,10 +101,10 @@
     if (auth.user && auth.ready && !auth.error && auth.roles.length) {
       const labels = {
         platform_admin: "Administrador de plataforma",
-        institution_admin: "Rectoría institucional",
+        institution_admin: "Rector",
         rector: "Rector",
         academic_coordinator: "Coordinación académica",
-        administrative_staff: "Secretaría / administrativo",
+        administrative_staff: "Secretaría",
         teacher: "Docente",
         student: "Estudiante",      };
       const small = document.querySelector(".user small");
