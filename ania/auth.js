@@ -27,8 +27,7 @@ panel.innerHTML = `
     <label style="display:grid;gap:5px;font-size:12px;color:#53697b">Entrar como
       <select id="ania-login-role" required style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit"><option value="">Selecciona tu rol</option><option value="platform_admin">Administrador general</option><option value="rector">Rector</option><option value="academic_coordinator">Coordinador académico</option><option value="administrative_staff">Secretaría</option><option value="teacher">Docente</option><option value="student">Estudiante</option></select>
     </label>
-    <button id="ania-login" type="submit" style="padding:11px 16px;border:0;border-radius:9px;background:#153a5b;color:white;font-weight:700;cursor:pointer">Iniciar sesión</button>\n    <button id="ania-signup" type="button" style="padding:11px 16px;border:1px solid #cbd9e4;border-radius:9px;background:#fff;color:#245b88;font-weight:700;cursor:pointer">Crear cuenta</button>
-    <button id="ania-resend-confirmation" type="button" hidden style="padding:11px 12px;border:1px solid #dce5ec;border-radius:9px;background:white;color:#245b88;cursor:pointer">Reenviar confirmación</button>
+    <button id="ania-login" type="submit" style="padding:11px 16px;border:0;border-radius:9px;background:#153a5b;color:white;font-weight:700;cursor:pointer">Iniciar sesión</button>\n    <button id="ania-resend-confirmation" type="button" hidden style="padding:11px 12px;border:1px solid #dce5ec;border-radius:9px;background:white;color:#245b88;cursor:pointer">Reenviar confirmación</button>
     <button id="ania-reset" type="button" style="padding:11px 12px;border:1px solid #dce5ec;border-radius:9px;background:white;color:#245b88;cursor:pointer">Recuperar contraseña</button>
     <button id="ania-bootstrap-admin" type="button" hidden style="padding:11px 12px;border:1px solid #b7d6c4;border-radius:9px;background:#f2faf5;color:#17643b;cursor:pointer">Activar administración inicial</button>
     <button id="ania-logout" type="button" hidden style="padding:11px 12px;border:1px solid #dce5ec;border-radius:9px;background:white;color:#245b88;cursor:pointer">Cerrar sesión</button>
@@ -46,7 +45,7 @@ const email = panel.querySelector("#ania-email");
 const password = panel.querySelector("#ania-password");
 const loginRole = panel.querySelector("#ania-login-role");
 const login = panel.querySelector("#ania-login");
-const signup = panel.querySelector("#ania-signup");
+const signup = registration.querySelector("#ania-register-submit");
 const resend = panel.querySelector("#ania-resend-confirmation");
 const reset = panel.querySelector("#ania-reset");
 const logout = panel.querySelector("#ania-logout");
@@ -65,7 +64,7 @@ registration.innerHTML=`
 <label style="display:grid;gap:5px;font-size:12px;color:#53697b">Municipio<select id="ania-register-municipality" disabled style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit"><option value="">Selecciona primero un departamento</option></select></label>
 <label style="display:grid;gap:5px;font-size:12px;color:#53697b">Buscar colegio<input id="ania-register-school-search" type="search" maxlength="100" placeholder="Escribe el nombre del colegio" disabled style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit"></label>
 <label style="display:grid;gap:5px;font-size:12px;color:#53697b">Colegio / institución educativa<select id="ania-register-school" disabled style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit"><option value="">Selecciona primero un municipio</option></select></label>
-<p id="ania-register-role-help" style="grid-column:1/-1;margin:0;color:#68798a;font-size:12px">Todos los perfiles institucionales deben seleccionar su departamento, municipio y colegio.</p>\n<button id="ania-signup" type="button" style="grid-column:1/-1;padding:12px 16px;border:0;border-radius:9px;background:#176b78;color:white;font-weight:700;cursor:pointer">Crear cuenta</button>`;
+<p id="ania-register-role-help" style="grid-column:1/-1;margin:0;color:#68798a;font-size:12px">Todos los perfiles institucionales deben seleccionar su departamento, municipio y colegio.</p>\n<button id="ania-register-submit" type="button" style="grid-column:1/-1;padding:12px 16px;border:0;border-radius:9px;background:#176b78;color:white;font-weight:700;cursor:pointer">Crear cuenta</button>`;
 const accessColumns=panel.querySelector(".ania-access-columns");
 const loginCard=accessColumns.querySelector(".ania-access-card");
 const authMessage=accessColumns.querySelector("#ania-auth-message");
