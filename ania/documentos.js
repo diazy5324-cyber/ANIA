@@ -3,7 +3,7 @@
  "use strict";
  const host=document.getElementById("ania-workspace");if(!host)return;
  const state={institutionId:null,institution:null,students:[],enrollments:[],groups:[],years:[],documents:[],lastIssued:null,busy:false};
- const db=()=>window.ANIA_SUPABASE,auth=()=>window.ANIA_AUTH_CONTEXT,snap=()=>window.ANIA_CORE?.context.getSnapshot(),roles=()=>auth()?.roles||[];
+ const db=()=>window.ANIA_SUPABASE,auth=()=>window.ANIA_AUTH_CONTEXT,snap=()=>window.ANIA_CORE?.context.getSnapshot(),roles=()=>[...new Set([...(auth()?.roles||[]),...(auth()?.globalRoles||[])])];
  const canIssue=()=>roles().some(r=>["platform_admin","institution_admin","academic_coordinator","administrative_staff"].includes(r));
  const canRevoke=()=>roles().some(r=>["platform_admin","institution_admin","academic_coordinator"].includes(r));
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -52,7 +52,7 @@
   if(!d||d.document_status==="revoked"){if(showMessage)note("El documento está revocado y no se puede imprimir.",true);return;}
   const x=details(d),title=d.document_type==="enrollment_certificate"?"CONSTANCIA DE VINCULACIÓN ACADÉMICA":"CERTIFICADO DE ESTUDIO";
   const body=d.document_type==="enrollment_certificate"
-   ?"Hace constar que "+x.student_name+", identificado en los registros académicos con el código "+x.student_code+", tiene una vinculación académica activa con el grupo "+x.group_name+" durante el año lectivo "+x.year_name+"."
+   ?"Hace constar que "+x.student_name+", identificado en los registros académicos con el código "+x.student_code+", registra vinculación académica con el grupo "+x.group_name+" durante el año lectivo "+x.year_name+"."
    :"Certifica que "+x.student_name+", identificado en los registros académicos con el código "+x.student_code+", registra vinculación académica en el grupo "+x.group_name+" correspondiente al año lectivo "+x.year_name+".";
   const p=host.querySelector("#ania-document-preview");if(!p)return;
   p.innerHTML='<style>@media print{body *{visibility:hidden!important}.ania-print-certificate,.ania-print-certificate *{visibility:visible!important}.ania-print-certificate{position:absolute;left:0;top:0;width:100%;background:#fff!important;color:#111!important;padding:34px!important;box-shadow:none!important}.ania-print-certificate button{display:none!important}}</style><article class="ania-print-certificate" style="border:2px solid #153a5b;padding:34px;background:#fff;color:#1d2d3a;min-height:500px"><header style="text-align:center;border-bottom:1px solid #ccd5dd;padding-bottom:18px"><div style="font-size:11px;letter-spacing:2px">INSTITUCIÓN EDUCATIVA</div><h2 style="font-size:24px;margin:10px 0">'+esc(x.institution_legal_name)+'</h2><div style="font-size:11px;color:#68798a">'+esc(x.institution_display_name)+'</div></header><div style="text-align:center;margin:34px 0 24px"><h1 style="font-size:22px;letter-spacing:1px">'+title+'</h1><div style="font-size:12px;color:#53697b">Documento No. '+esc(d.document_number)+'</div></div><p style="font-size:15px;line-height:1.9;text-align:justify">'+esc(body)+'</p><p style="font-size:13px;line-height:1.8">Se expide a solicitud del interesado, en la fecha '+esc(new Date(d.issued_at).toLocaleDateString("es-CO",{day:"numeric",month:"long",year:"numeric"}))+'.</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:50px;margin-top:90px;text-align:center"><div style="border-top:1px solid #1d2d3a;padding-top:8px;font-size:12px">Rector(a)</div><div style="border-top:1px solid #1d2d3a;padding-top:8px;font-size:12px">Secretaría académica</div></div><div style="text-align:center;font-size:10px;color:#68798a;margin-top:35px">Emitido en ANIA · Requiere firma y sello institucional para validación oficial.</div><div style="text-align:right;margin-top:18px"><button id="ania-print-certificate" type="button" style="border:0;border-radius:8px;background:#153a5b;color:#fff;padding:9px 13px">Imprimir / Guardar como PDF</button></div></article>';
@@ -68,7 +68,7 @@
   const c=auth(),x=snap();if(!c?.ready){host.innerHTML='<div class="notice">Validando sesión…</div>';return;}
   if(!c.user){host.innerHTML='<div class="notice">Inicia sesión para consultar documentos.</div>';return;}
   if(c.error){host.innerHTML='<div class="notice">No se pudieron validar tus permisos.</div>';return;}
-  if(!roles().some(r=>["platform_admin","institution_admin","academic_coordinator","administrative_staff","student","guardian"].includes(r))){host.innerHTML='<div class="notice">Tu rol no tiene acceso a documentos.</div>';return;}
+  if(!roles().some(r=>["platform_admin","institution_admin","academic_coordinator","administrative_staff","student"].includes(r))){host.innerHTML='<div class="notice">Tu rol no tiene acceso a documentos.</div>';return;}
   if(!x?.activeInstitutionId){host.innerHTML='<div class="notice">Selecciona una institución.</div>';return;}
   try{await load();render();}catch(e){host.innerHTML='<div class="notice">'+esc(e.message||"No se pudieron cargar los documentos.")+'</div>';}
  }
