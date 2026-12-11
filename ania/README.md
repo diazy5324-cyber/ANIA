@@ -40,7 +40,7 @@ La «vinculación académica» se entiende únicamente como **vinculación acad�
 - `gestion-academica.js`: currículo y planes de área conectados a Supabase.
 - `planeacion-clases.js`: programación de sesiones por asignación docente, consulta desde caché cifrada y creación offline en cola con revalidación RLS al sincronizar.
 - `asistencia.js`: registro de asistencia por sesión y vinculación académica activa.
-- `horarios.js`: horario semanal por grupo y asignación docente, con detección de cruces de grupo/docente en PostgreSQL.
+- `horarios.js`: horario semanal por grupo y asignación docente, con detección de cruces de grupo/docente en PostgreSQL, generación inicial de propuestas e importación CSV/XLSX con vista previa, cotejo contra asignaciones existentes y bloqueo de importaciones con incidencias.
 - `clases-virtuales.js`: agenda sesiones y reuniones virtuales ligadas a asignaciones; enlaces HTTPS privados con RLS por institución/asignación y controles de integridad en PostgreSQL. La videollamada se realiza mediante un proveedor externo.
 - `cobertura-curricular.js`: informe de unidades de planes de área que ya tienen al menos una planeación de clase completada; indicador explícito de avance, no certificación de cobertura.
 - `planes-mejoramiento.js`: planes individuales vinculados a vinculación académica, grupo, asignatura y docente, con metas, necesidades, acciones y estados de seguimiento; autorización RLS por institución/asignación.
