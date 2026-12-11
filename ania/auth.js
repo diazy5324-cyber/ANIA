@@ -22,6 +22,9 @@ panel.innerHTML = `
     <label style="display:grid;gap:5px;font-size:12px;color:#53697b">Contraseña
       <input id="ania-password" type="password" autocomplete="current-password" required placeholder="Tu contraseña" style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit">
     </label>
+    <label style="display:grid;gap:5px;font-size:12px;color:#53697b">Entrar como
+      <select id="ania-login-role" required style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit"><option value="">Selecciona tu rol</option><option value="platform_admin">Administrador general</option><option value="rector">Rector</option><option value="academic_coordinator">Coordinador académico</option><option value="administrative_staff">Secretaría</option><option value="teacher">Docente</option><option value="student">Estudiante</option></select>
+    </label>
     <button id="ania-login" type="submit" style="padding:11px 16px;border:0;border-radius:9px;background:#153a5b;color:white;font-weight:700;cursor:pointer">Iniciar sesión</button>\n    <button id="ania-signup" type="button" style="padding:11px 16px;border:1px solid #cbd9e4;border-radius:9px;background:#fff;color:#245b88;font-weight:700;cursor:pointer">Crear cuenta</button>
     <button id="ania-resend-confirmation" type="button" hidden style="padding:11px 12px;border:1px solid #dce5ec;border-radius:9px;background:white;color:#245b88;cursor:pointer">Reenviar confirmación</button>
     <button id="ania-reset" type="button" style="padding:11px 12px;border:1px solid #dce5ec;border-radius:9px;background:white;color:#245b88;cursor:pointer">Recuperar contraseña</button>
@@ -38,6 +41,7 @@ const message = panel.querySelector("#ania-auth-message");
 const form = panel.querySelector("#ania-login-form");
 const email = panel.querySelector("#ania-email");
 const password = panel.querySelector("#ania-password");
+const loginRole = panel.querySelector("#ania-login-role");
 const login = panel.querySelector("#ania-login");
 const signup = panel.querySelector("#ania-signup");
 const resend = panel.querySelector("#ania-resend-confirmation");
@@ -99,7 +103,8 @@ function setSession(session) {
   help.textContent = signedIn
     ? "Cuenta autenticada. Los módulos se habilitan según tu autorización institucional; sin conexión se utilizan datos locales cifrados y los cambios se revalidan al sincronizar."
     : "Inicia sesión con tu cuenta institucional. Los permisos se validan en el servidor.";
-  login.hidden = signedIn;
+  login.hidden = false;
+  login.textContent = signedIn ? "Entrar a mi entorno" : "Iniciar sesión";
   signup.hidden = signedIn;
   reset.hidden = signedIn;
   resend.hidden = signedIn;
@@ -110,6 +115,7 @@ function setSession(session) {
   password.closest("label").hidden = signedIn;
   email.disabled = signedIn;
   password.disabled = signedIn;
+  loginRole.disabled = false;
   const userTitle = document.querySelector(".user strong");
   const userSub = document.querySelector(".user small");
   if (userTitle) userTitle.textContent = signedIn ? (session.user.email || "Usuario autenticado") : "Comunidad ANIA";
@@ -184,6 +190,22 @@ if (!configured) {
       if (navigator.onLine && generation === authGeneration) { try { await window.ANIA_OFFLINE?.flushLessonPlans(supabase, user.id); if (generation !== authGeneration) return; await window.ANIA_OFFLINE?.flushAttendance(supabase, user.id); if (generation !== authGeneration) return; await window.ANIA_OFFLINE?.flushActivitySubmissions(supabase, user.id); } catch (syncError) { console.warn("ANIA: sincronización pendiente", syncError); } }
     }
     window.dispatchEvent(new CustomEvent("ania:authorization", { detail: window.ANIA_AUTH_CONTEXT }));
+  }
+
+  function enterSelectedRole(){
+    const selected=loginRole.value;
+    const context=window.ANIA_AUTH_CONTEXT||{};
+    if(!selected){say("Selecciona el rol con el que deseas ingresar.",true);loginRole.focus();return false;}
+    if(!context.user||!context.ready||context.error){say(context.error||"Estamos validando tu cuenta. Espera un momento e inténtalo de nuevo.",true);return false;}
+    const roles=new Set([...(context.roles||[]),...(context.globalRoles||[])]);
+    const allowed=selected==="platform_admin"
+      ? roles.has("platform_admin")
+      : selected==="rector" ? (roles.has("rector")||roles.has("institution_admin")) : roles.has(selected);
+    if(!allowed){say("Tu cuenta no tiene autorizado el rol «"+loginRole.options[loginRole.selectedIndex].text+"». Selecciona uno de tus roles habilitados o solicita autorización al administrador general.",true);return false;}
+    window.dispatchEvent(new CustomEvent("ania:role-selected",{detail:{role:selected}}));
+    document.documentElement.classList.remove("ania-login-gate");
+    say("Acceso autorizado. Bienvenido a tu entorno de ANIA.");
+    return true;
   }
   let invitationInFlight = false;
   let processedInvitation = "";
@@ -274,19 +296,23 @@ if (!configured) {
   form.addEventListener("submit", async e => {
     e.preventDefault();
     login.disabled = true;
-    say("Validando credenciales…");
     try {
-      const { error } = await supabase.auth.signInWithPassword({
-        email: email.value.trim(),
-        password: password.value
-      });
-      if (error) throw error;
-      password.value = "";
-      say("Inicio de sesión correcto. La autorización de módulos se habilitará después de validar el perfil institucional.");
-    } catch (error) {
-      say(authMessage(error, "login"), true);
-      if (String(error?.code || "").includes("email_not_confirmed") || String(error?.message || "").toLowerCase().includes("email not confirmed")) resend.hidden = false;
-    } finally { login.disabled = false; }
+      const current=await supabase.auth.getSession();
+      if(current.data?.session?.user){
+        enterSelectedRole();
+        return;
+      }
+      if(!loginRole.value){say("Selecciona el rol con el que deseas ingresar.",true);loginRole.focus();return;}
+      say("Validando credenciales y permisos…");
+      const { error } = await supabase.auth.signInWithPassword({email:email.value.trim(),password:password.value});
+      if(error)throw error;
+      password.value="";
+      await new Promise(resolve=>setTimeout(resolve,350));
+      if(!enterSelectedRole())say("La cuenta inició sesión, pero el rol seleccionado aún no aparece autorizado. Verifica la vinculación o intenta nuevamente.",true);
+    } catch(error) {
+      say(authMessage(error,"login"),true);
+      if(String(error?.code||"").includes("email_not_confirmed")||String(error?.message||"").toLowerCase().includes("email not confirmed"))resend.hidden=false;
+    } finally {login.disabled=false;}
   });
   signup.addEventListener("click", async () => {
     const address = email.value.trim();
@@ -358,7 +384,7 @@ if (!configured) {
     logout.disabled = true;
     const { error } = await supabase.auth.signOut();
     if (error) say("No fue posible cerrar la sesión. Intenta nuevamente.", true);
-    else say("Sesión cerrada.");
+    else { document.documentElement.classList.add("ania-login-gate"); loginRole.value=""; say("Sesión cerrada."); }
     logout.disabled = false;
   });
 }
