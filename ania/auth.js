@@ -47,7 +47,6 @@ const bootstrapAdmin = panel.querySelector("#ania-bootstrap-admin");
 const BOOTSTRAP_ACCOUNT_ID = "a5fc6ac5-60a6-4434-a0e4-adf804f900a8";
 const registration = document.createElement("div");
 registration.id="ania-role-registration";
-registration.hidden=true;
 registration.style.cssText="grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;padding:16px;border:1px solid #d8e7ee;border-radius:13px;background:#f5fafc";
 registration.innerHTML=`
 <div style="grid-column:1/-1"><strong style="color:#173a59;font-size:16px">Crear cuenta en ANIA</strong><p style="margin:4px 0 8px;color:#68798a;font-size:12px">Selecciona tu rol y ubica tu institución. El código oficial se consulta automáticamente; no necesitas conocerlo. El administrador general revisará tu solicitud antes de habilitar el perfil.</p></div>
@@ -58,9 +57,8 @@ registration.innerHTML=`
 <label style="display:grid;gap:5px;font-size:12px;color:#53697b">Municipio<select id="ania-register-municipality" disabled style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit"><option value="">Selecciona primero un departamento</option></select></label>
 <label style="display:grid;gap:5px;font-size:12px;color:#53697b">Buscar colegio<input id="ania-register-school-search" type="search" maxlength="100" placeholder="Escribe el nombre del colegio" disabled style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit"></label>
 <label style="display:grid;gap:5px;font-size:12px;color:#53697b">Colegio / institución educativa<select id="ania-register-school" disabled style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit"><option value="">Selecciona primero un municipio</option></select></label>
-<p id="ania-register-role-help" style="grid-column:1/-1;margin:0;color:#68798a;font-size:12px">Todos los perfiles institucionales deben seleccionar su departamento, municipio y colegio.</p><button id="ania-register-submit" type="button">Enviar solicitud de registro</button>`;
+<p id="ania-register-role-help" style="grid-column:1/-1;margin:0;color:#68798a;font-size:12px">Todos los perfiles institucionales deben seleccionar su departamento, municipio y colegio.</p>`;
 form.prepend(registration);
-const registerSubmit=registration.querySelector("#ania-register-submit");
 const registerRole=registration.querySelector("#ania-register-role"),registerName=registration.querySelector("#ania-register-name"),registerPhone=registration.querySelector("#ania-register-phone"),registerDepartment=registration.querySelector("#ania-register-department"),registerMunicipality=registration.querySelector("#ania-register-municipality"),registerSchoolSearch=registration.querySelector("#ania-register-school-search"),registerSchool=registration.querySelector("#ania-register-school"),registerHelp=registration.querySelector("#ania-register-role-help");
 const registrationApi="https://www.datos.gov.co/resource/cfw5-qzt5.json",registrationYear="2025";
 let registrationDepartments=[],registrationMunicipalities=[],registrationSchools=[];
@@ -96,9 +94,7 @@ const AUTH_REDIRECT_URL = "https://ania-git-ania-foundation-yerson-morenomosquer
 let authGeneration = 0;
 function setSession(session) {
   const signedIn = Boolean(session?.user);
-  document.documentElement.classList.toggle("ania-auth-gate",!signedIn);
-  registration.hidden = true;
-  signup.textContent = "Crear cuenta";
+  registration.hidden = signedIn;
   state.textContent = signedIn ? "Sesión autenticada" : "Sin sesión";
   help.textContent = signedIn
     ? "Cuenta autenticada. Los módulos se habilitan según tu autorización institucional; sin conexión se utilizan datos locales cifrados y los cambios se revalidan al sincronizar."
@@ -292,8 +288,7 @@ if (!configured) {
       if (String(error?.code || "").includes("email_not_confirmed") || String(error?.message || "").toLowerCase().includes("email not confirmed")) resend.hidden = false;
     } finally { login.disabled = false; }
   });
-  signup.addEventListener("click", () => { registration.hidden=!registration.hidden; signup.textContent=registration.hidden?"Crear cuenta":"Volver al inicio de sesión"; if(!registration.hidden) registerRole.focus(); });
-  registerSubmit.addEventListener("click", async () => {
+  signup.addEventListener("click", async () => {
     const address = email.value.trim();
     const secret = password.value;
     const role = registerRole.value;
@@ -309,7 +304,7 @@ if (!configured) {
     if (!role) { say("Selecciona el rol con el que deseas registrarte.", true); registerRole.focus(); return; }
     if (!fullName) { say("Escribe tu nombre completo.", true); registerName.focus(); return; }
     if(!department||!municipality||!school){say("Selecciona el departamento, el municipio y el colegio del catálogo.",true);(!department?registerDepartment:!municipality?registerMunicipality:registerSchool).focus();return;}
-    registerSubmit.disabled = true;
+    signup.disabled = true;
     say("Creando cuenta y enviando verificación de correo…");
     try {
       const { data, error } = await supabase.auth.signUp({
@@ -331,7 +326,7 @@ if (!configured) {
       }
     } catch (error) {
       say(authMessage(error, "signup"), true);
-    } finally { registerSubmit.disabled = false; }
+    } finally { signup.disabled = false; }
   });
   resend.addEventListener("click", async () => {
     const address = email.value.trim();
