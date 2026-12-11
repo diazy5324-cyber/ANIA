@@ -121,7 +121,7 @@
   try{
    const fd=new FormData(form);
    const {data,error}=await window.ANIA_SUPABASE.functions.invoke("ania-invitations",{body:{action:"invite",institution_id:state.activeId,email:String(fd.get("email")||"").trim(),role_key:String(fd.get("role_key"))}});
-   if(error||!data?.ok)throw new Error(data?.error||error?.message||"No se pudo enviar la invitación.");
+   if(error){let detail="";try{const response=error.context;if(response){const payload=await response.clone().json();detail=payload.error||payload.message||"";}}catch(_){}throw new Error(detail||error.message||"No se pudo enviar la invitación.");}if(!data?.ok)throw new Error(data?.error||"No se pudo enviar la invitación.");
    msg.innerHTML='<p role="status" style="color:#24745b;font-size:12px">'+esc(data.message||"Invitación enviada.")+'</p>';
    form.reset();await load();render();
    host.querySelector("#ania-users-message").innerHTML='<p role="status" style="color:#24745b;font-size:12px">'+esc(data.message||"Invitación enviada.")+'</p>';
