@@ -207,6 +207,21 @@ if (!configured) {
     say("Acceso autorizado. Bienvenido a tu entorno de ANIA.");
     return true;
   }
+
+  async function waitForAuthorization(){
+    const sessionResult=await supabase.auth.getSession();
+    const userId=sessionResult.data?.session?.user?.id;
+    if(!userId)return;
+    const ready=()=>{const c=window.ANIA_AUTH_CONTEXT;return c?.user?.id===userId&&c.ready===true;};
+    if(ready())return;
+    await new Promise(resolve=>{
+      const finish=()=>{window.removeEventListener("ania:authorization",check);clearTimeout(timer);resolve();};
+      const check=()=>{if(ready())finish();};
+      const timer=setTimeout(finish,12000);
+      window.addEventListener("ania:authorization",check);
+      check();
+    });
+  }
   let invitationInFlight = false;
   let processedInvitation = "";
   async function acceptPendingInvitation(session) {
@@ -307,7 +322,7 @@ if (!configured) {
       const { error } = await supabase.auth.signInWithPassword({email:email.value.trim(),password:password.value});
       if(error)throw error;
       password.value="";
-      await new Promise(resolve=>setTimeout(resolve,350));
+      await waitForAuthorization();
       if(!enterSelectedRole())say("La cuenta inició sesión, pero el rol seleccionado aún no aparece autorizado. Verifica la vinculación o intenta nuevamente.",true);
     } catch(error) {
       say(authMessage(error,"login"),true);
