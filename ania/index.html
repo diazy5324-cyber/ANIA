@@ -408,23 +408,22 @@ main{min-width:0}
 /* Navegación por los seis roles oficiales de ANIA. */
 .role-nav-group{margin:3px 0 7px}.role-nav-heading{width:100%;min-height:46px;border:1px solid #ffffff17;border-radius:12px;background:#ffffff0b;color:#edf7fb;display:flex;align-items:center;gap:10px;padding:10px 11px;text-align:left;font-size:12px;font-weight:750;cursor:pointer;transition:background .18s,border-color .18s}.role-nav-heading:hover,.role-nav-group.expanded>.role-nav-heading{background:#ffffff18;border-color:#5ac6c255}.role-nav-icon{width:25px;height:25px;display:grid;place-items:center;border-radius:8px;background:#ffffff13;color:#7fe0d6;font-size:15px}.role-nav-heading.role-nav-locked{opacity:.42;cursor:not-allowed}.role-nav-chevron{margin-left:auto;color:#8fb6c7;transition:transform .18s}.role-nav-group.expanded .role-nav-chevron{transform:rotate(180deg)}.role-nav-links{padding:5px 0 7px 12px;display:grid;gap:3px}.role-nav-links[hidden]{display:none!important}.role-nav-link[hidden]{display:none!important}.role-nav-link{width:100%;min-height:38px;padding:8px 9px 8px 10px;font-size:11px;border-radius:9px;color:#bfd3df}.role-nav-link .navicon{font-size:13px;width:20px;height:20px}.role-nav-link.active{background:#ffffff1b;color:#fff;box-shadow:inset 3px 0 var(--cyan)}#ania-legacy-navigation{display:none!important}
 
-/* Acceso ANIA: mostrar solo el inicio de sesión hasta validar el rol elegido. */
-html.ania-login-gate,html.ania-login-gate body{min-height:100%;overflow:hidden}
-html.ania-login-gate .layout{display:none!important}
-html.ania-login-gate #ania-access{position:fixed!important;inset:0!important;z-index:99999!important;display:flex!important;flex-direction:column;justify-content:center;width:100%;height:100dvh;max-width:none;margin:0!important;padding:32px max(20px,calc((100vw - 560px)/2))!important;border:0!important;border-radius:0!important;background:radial-gradient(circle at 80% 15%,#23647a 0,transparent 32%),linear-gradient(145deg,#10283f,#173e59 65%,#17616b)!important;box-shadow:none!important;color:#fff}
-html.ania-login-gate #ania-access .sectionhead{margin:0 0 14px}
-html.ania-login-gate #ania-access .sectionhead h3{color:#fff;font-size:24px}
-html.ania-login-gate #ania-access .sectionhead span{color:#b9d9df}
-html.ania-login-gate #ania-access #ania-auth-help{color:#d1e4ec!important;font-size:14px!important;line-height:1.7}
-html.ania-login-gate #ania-access form{display:grid;grid-template-columns:minmax(0,1fr)!important;gap:13px!important;padding:26px!important;border:1px solid #ffffff2b;border-radius:20px;background:#ffffff12;backdrop-filter:blur(14px)}
+/* Acceso ANIA: dos paneles independientes para crear cuenta e iniciar sesión. */
+html.ania-login-gate,html.ania-login-gate body{min-height:100%;overflow:auto}
+html.ania-login-gate #ania-access{position:fixed!important;inset:0!important;z-index:99999!important;display:flex!important;flex-direction:column;justify-content:center;width:100%;height:100dvh;max-width:none;margin:0!important;padding:24px clamp(18px,4vw,64px)!important;overflow-y:auto;border:0!important;border-radius:0!important;background:radial-gradient(circle at 80% 15%,#23647a 0,transparent 32%),linear-gradient(145deg,#10283f,#173e59 65%,#17616b)!important;box-shadow:none!important;color:#fff}
+html.ania-login-gate #ania-access .ania-access-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:start}
+html.ania-login-gate #ania-access .ania-access-card{min-width:0;padding:22px;border:1px solid #ffffff35;border-radius:18px;background:#ffffff12;box-shadow:0 12px 32px #061b2a33;backdrop-filter:blur(14px)}
+html.ania-login-gate #ania-access .ania-access-card h3{margin:0 0 14px;color:#fff;font-size:21px}
+html.ania-login-gate #ania-access .ania-access-card p{color:#d1e4ec!important}
+html.ania-login-gate #ania-access #ania-role-registration{max-height:min(66vh,680px);overflow-y:auto;background:#ffffff18!important}
+html.ania-login-gate #ania-access #ania-auth-message{color:#fff!important;font-size:13px!important;line-height:1.6}
 html.ania-login-gate #ania-access label{color:#e1edf2!important;font-size:13px!important}
-html.ania-login-gate #ania-access input,html.ania-login-gate #ania-access select{width:100%;min-height:48px!important;padding:12px 14px!important;border:1px solid #cbdde5!important;border-radius:11px!important;background:#fff!important;color:#17364e!important;font:inherit}
-html.ania-login-gate #ania-access button{min-height:47px;padding:12px 16px!important;border-radius:11px!important;font-weight:750}
+html.ania-login-gate #ania-access input,html.ania-login-gate #ania-access select{width:100%;min-height:44px!important;padding:11px 13px!important;border:1px solid #cbdde5!important;border-radius:10px!important;background:#fff!important;color:#17364e!important;font:inherit}
+html.ania-login-gate #ania-access button{min-height:44px;padding:11px 15px!important;border-radius:10px!important;font-weight:750}
 html.ania-login-gate #ania-login{background:#42c4b7!important;color:#102f46!important;border:0!important}
-html.ania-login-gate #ania-signup,html.ania-login-gate #ania-reset,html.ania-login-gate #ania-logout{background:#ffffff!important;color:#245b73!important}
-html.ania-login-gate #ania-auth-message{color:#fff!important;font-size:13px!important;line-height:1.6}
-html.ania-login-gate #ania-role-registration{max-height:42vh;overflow:auto}
-@media(max-width:600px){html.ania-login-gate #ania-access{padding:18px!important}html.ania-login-gate #ania-access form{padding:18px!important}}
+html.ania-login-gate #ania-signup{background:#42c4b7!important;color:#102f46!important}
+html.ania-login-gate #ania-reset,html.ania-login-gate #ania-resend-confirmation{background:#ffffff!important;color:#245b73!important}
+@media(max-width:760px){html.ania-login-gate #ania-access{position:absolute!important;height:auto;min-height:100dvh;justify-content:flex-start;padding:18px!important}html.ania-login-gate #ania-access .ania-access-columns{grid-template-columns:minmax(0,1fr);gap:14px}html.ania-login-gate #ania-access .ania-access-card{padding:18px}html.ania-login-gate #ania-access #ania-role-registration{max-height:none}}
 </style>
 </head>
 <body>
