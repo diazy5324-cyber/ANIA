@@ -4,7 +4,7 @@
  const host=document.getElementById("ania-workspace");if(!host)return;
  const state={institutionId:null,students:[],memberships:[],profiles:[],links:[],busy:false};
  const db=()=>window.ANIA_SUPABASE,auth=()=>window.ANIA_AUTH_CONTEXT,snap=()=>window.ANIA_CORE?.context.getSnapshot();
- const roles=()=>auth()?.roles||[];
+ const roles=()=>[...new Set([...(auth()?.roles||[]),...(auth()?.globalRoles||[])])];
  const allowed=()=>roles().some(r=>["institution_admin","administrative_staff","platform_admin"].includes(r));
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const msg=(m,bad=false)=>{const n=host.querySelector("#ania-student-link-message");if(n)n.innerHTML='<p role="status" style="font-size:12px;color:'+(bad?"#a33b35":"#24745b")+'">'+esc(m)+'</p>';};
