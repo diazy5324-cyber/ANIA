@@ -97,7 +97,8 @@ let authGeneration = 0;
 function setSession(session) {
   const signedIn = Boolean(session?.user);
   document.documentElement.classList.toggle("ania-auth-gate",!signedIn);
-  registration.hidden = signedIn;
+  registration.hidden = true;
+  signup.textContent = "Crear cuenta";
   state.textContent = signedIn ? "Sesión autenticada" : "Sin sesión";
   help.textContent = signedIn
     ? "Cuenta autenticada. Los módulos se habilitan según tu autorización institucional; sin conexión se utilizan datos locales cifrados y los cambios se revalidan al sincronizar."
