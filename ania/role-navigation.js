@@ -14,7 +14,7 @@
    ["Calidad y seguimiento",[["Gestión académica y planes de área","academico"],["Cobertura curricular","cobertura"],["Acompañamiento docente","acompanamiento-docente"],["Informes académicos","informes"],["Alertas tempranas","alertas"],["Cierre y transición académica","cierre-academico"]]],
    ["Servicios académicos",[["Secretaría académica","secretaria"],["Documentos y constancias","documentos"],["Carnés estudiantiles","carnes"],["Comunicados institucionales","comunicados"],["Laboratorios y experiencias","laboratorios"],["Salas académicas especializadas","espacios-academicos"]]]
   ]},
-  {key:"academic_coordinator",title:"Coordinador",icon:"◈",sections:[
+  {key:"academic_coordinator",title:"Coordinador académico",icon:"◈",sections:[
    ["Organización académica",[["Panel de coordinación","inicio"],["Estructura académica","estructura"],["Docentes y asignaciones","docentes"],["Estudiantes y grupos","estudiantes"],["Horarios","horarios"],["Calendario académico","calendario"]]],
    ["Planeación y currículo",[["Gestión académica y planes de área","academico"],["Planeación de clases","planeacion"],["Cobertura curricular","cobertura"],["Acompañamiento docente","acompanamiento-docente"]]],
    ["Evaluación y resultados",[["Asistencia","asistencia"],["Centro integral de evaluación","evaluacion"],["Rúbricas y competencias","competencias"],["Banco de preguntas","preguntas"],["Simulacros","simulacros"],["Instrumentos imprimibles","instrumentos"],["Revisión de hojas","revision-hojas"],["Informes académicos","informes"],["Alertas tempranas","alertas"]]],
@@ -27,7 +27,7 @@
    ["Seguimiento del aprendizaje",[["Cobertura curricular","cobertura"],["Tutorías académicas","tutorias"],["Planes de mejoramiento","mejoramiento"],["Observador y seguimiento","seguimiento"],["Informes académicos","informes"]]],
    ["Laboratorios y comunicación",[["Laboratorios virtuales","laboratorios"],["Salas y experiencias académicas 3D","espacios-academicos"],["Mensajería académica","mensajeria"],["Comunicados","comunicados"]]]
   ]},
-  {key:"administrative_staff",title:"Secretaria",icon:"▧",sections:[
+  {key:"administrative_staff",title:"Secretaría",icon:"▧",sections:[
    ["Registro y matrícula",[["Panel de secretaría","inicio"],["Secretaría académica","secretaria"],["Registro de estudiantes","estudiantes"],["Docentes y grupos","docentes"],["Vinculación de cuentas estudiantiles","vinculos"]]],
    ["Trámites académicos",[["Documentos y constancias","documentos"],["Carnés estudiantiles","carnes"],["Boletines","boletines"],["Reconocimientos","reconocimientos"],["Cierre y transición académica","cierre-academico"]]],
    ["Comunicación institucional",[["Calendario académico","calendario"],["Comunicados","comunicados"],["Centro de novedades","novedades"],["Mensajería","mensajeria"]]]
