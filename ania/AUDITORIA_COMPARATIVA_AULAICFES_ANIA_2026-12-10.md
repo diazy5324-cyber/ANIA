@@ -81,3 +81,21 @@ El generador inicial de ANIA se integra en horarios.js, utiliza ania_teacher_ass
 - Los nombres de roles y tablas de AulaICFES (prof, est, profiles, courses, roster, attempts, attendance, etc.) no son el contrato de autorización de ANIA.
 - Se conserva el modelo de seis roles de ANIA y se adaptan las funciones a tablas ania_*, membresías, asignaciones y permisos existentes.
 - La segunda fuente acredita código y pantallas, no pruebas completas de autenticación, permisos ni operación en producción.
+
+
+## 8. Segunda etapa implementada en ANIA: importación de horarios
+Fecha: 10 de diciembre de 2026. Commit: `83281cb7b4188695410546e2c751733b06655ceb`.
+
+- Se añadió a `horarios.js` un importador de archivos CSV, XLSX y XLS, con lectura de la primera hoja del libro.
+- La plantilla debe incluir las columnas obligatorias `Grupo`, `Asignatura`, `Día`, `Inicio` y `Fin`. Son opcionales `Docente`, `Aula`, `Vigente desde` y `Vigente hasta`. Cuando existen asignaciones múltiples para grupo y asignatura, el docente exacto permite resolver la coincidencia.
+- La importación solo se ofrece a perfiles con permisos de gestión institucional de horarios. Se cotejan grupos, asignaturas y asignaciones activas con los datos de la institución ANIA seleccionada.
+- La vista previa identifica filas inválidas, días/horas no reconocidos, asignaciones inexistentes o ambiguas, fechas inconsistentes y cruces con horarios activos o con otras filas del archivo.
+- La escritura es una sola operación de inserción; no se guarda ninguna fila si el archivo presenta incidencias. PostgreSQL y RLS siguen siendo la autoridad final para permisos e integridad.
+- Se inspeccionó el esquema de `ania_class_schedules`: `created_by` tiene valor predeterminado `auth.uid()`; la política INSERT exige que corresponda al usuario autenticado y que tenga permiso `schedule.manage.institution`.
+- Se actualizó el caché de la PWA a `ania-shell-v118`.
+- Se validó la sintaxis JavaScript con `new Function`. Vercel Preview quedó `READY` en `https://ania-q8rz8u4t4-yerson-morenomosquera-ania.vercel.app`? No: el despliegue de esta etapa es `https://ania-q8rz8u4t4-yerson-morenomosquera-ania.vercel.app` y respondió HTTP 200 al consultar el HTML y el módulo `horarios.js`.
+
+### Límites pendientes
+- Esta etapa no interpreta DOCX ni PDF; se deja explícito en la interfaz para evitar afirmar compatibilidad inexistente. La importación de PDF/Word y las plantillas guiadas quedan para una siguiente etapa.
+- No se ha hecho una prueba de aceptación con un archivo de horarios real de la institución ni con una cuenta coordinadora/rectora. El Preview carga, pero la operación con datos reales todavía requiere esa validación.
+- El importador de ANIA no importa docentes, grupos ni asignaturas nuevos; exige que las asignaciones académicas ya existan en ANIA para evitar crear vínculos implícitos o cuentas.
