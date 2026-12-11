@@ -73,7 +73,8 @@
     if (!roleAccess[view]) return false;
     if (!auth.ready || !auth.user) return false;
     if (auth.error) return false;
-    const effectiveRoles = auth.roles.flatMap(role => role === "rector" ? ["rector", "institution_admin"] : [role]);
+    const allRoles = [...new Set([...(auth.roles || []), ...(auth.globalRoles || [])])];
+    const effectiveRoles = allRoles.flatMap(role => role === "rector" ? ["rector", "institution_admin"] : [role]);
     return effectiveRoles.some(role => roleAccess[view].includes(role));
   }
   document.addEventListener("click", event => {
