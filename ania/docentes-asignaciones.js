@@ -119,14 +119,11 @@
       if(!payload.teacher_membership_id||!payload.academic_group_id||!payload.subject_id)throw new Error("Selecciona docente, grupo y asignatura.");
       if(!Number.isFinite(payload.weekly_hours)||payload.weekly_hours<0.5||payload.weekly_hours>60)throw new Error("Las horas semanales deben estar entre 0,5 y 60.");
       if(payload.effective_from&&payload.effective_to&&payload.effective_to<payload.effective_from)throw new Error("La fecha final no puede ser anterior a la fecha inicial.");
-      const from=payload.effective_from||"0001-01-01",until=payload.effective_to||"9999-12-31";
       const duplicate=state.assignments.find(a=>a.assignment_status==="active"&&
         a.teacher_membership_id===payload.teacher_membership_id&&
         a.academic_group_id===payload.academic_group_id&&
-        a.subject_id===payload.subject_id&&
-        (a.effective_to||"9999-12-31")>=from&&
-        (a.effective_from||"0001-01-01")<=until);
-      if(duplicate)throw new Error("Ya existe una asignación activa de este docente para el mismo grupo y asignatura durante ese periodo. Revisa las fechas o finaliza la asignación anterior.");
+        a.subject_id===payload.subject_id);
+      if(duplicate)throw new Error("Este docente ya tiene una asignación activa para ese grupo y asignatura. Finaliza la asignación anterior antes de crear otra; las fechas por sí solas no permiten duplicar una asignación activa.");
       const {error}=await window.ANIA_SUPABASE.from("ania_teacher_assignments").insert(payload);
       if(error){
         if(error.code==="23505")throw new Error("La asignación ya existe. Actualiza la lista y revisa los registros.");
