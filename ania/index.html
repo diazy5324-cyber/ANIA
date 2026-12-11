@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es" class="ania-auth-gate">
+<html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10283f">
@@ -407,30 +407,6 @@ main{min-width:0}
 
 /* Navegación por los seis roles oficiales de ANIA. */
 .role-nav-group{margin:3px 0 7px}.role-nav-heading{width:100%;min-height:46px;border:1px solid #ffffff17;border-radius:12px;background:#ffffff0b;color:#edf7fb;display:flex;align-items:center;gap:10px;padding:10px 11px;text-align:left;font-size:12px;font-weight:750;cursor:pointer;transition:background .18s,border-color .18s}.role-nav-heading:hover,.role-nav-group.expanded>.role-nav-heading{background:#ffffff18;border-color:#5ac6c255}.role-nav-icon{width:25px;height:25px;display:grid;place-items:center;border-radius:8px;background:#ffffff13;color:#7fe0d6;font-size:15px}.role-nav-heading.role-nav-locked{opacity:.42;cursor:not-allowed}.role-nav-chevron{margin-left:auto;color:#8fb6c7;transition:transform .18s}.role-nav-group.expanded .role-nav-chevron{transform:rotate(180deg)}.role-nav-links{padding:5px 0 7px 12px;display:grid;gap:3px}.role-nav-links[hidden]{display:none!important}.role-nav-link[hidden]{display:none!important}.role-nav-link{width:100%;min-height:38px;padding:8px 9px 8px 10px;font-size:11px;border-radius:9px;color:#bfd3df}.role-nav-link .navicon{font-size:13px;width:20px;height:20px}.role-nav-link.active{background:#ffffff1b;color:#fff;box-shadow:inset 3px 0 var(--cyan)}#ania-legacy-navigation{display:none!important}
-
-/* ANIA · acceso inicial a pantalla completa */
-html.ania-auth-gate,html.ania-auth-gate body{min-height:100%;background:radial-gradient(circle at 15% 15%,#e0f4f2 0,transparent 32%),linear-gradient(135deg,#eef3f8,#f8fafc)}
-html.ania-auth-gate .layout{visibility:hidden}
-html.ania-auth-gate #ania-access{visibility:visible;position:fixed;z-index:9999;inset:0;margin:0;padding:clamp(20px,5vw,64px);width:100%;max-width:none;min-height:100vh;border:0;border-radius:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:auto}
-#ania-access .sectionhead{width:min(100%,470px);margin:0 auto 18px;display:block;text-align:center}
-#ania-access .sectionhead h3{font-size:0;line-height:1;margin:0 0 10px}
-#ania-access .sectionhead h3:before{content:"ANIA";display:block;font-size:34px;font-weight:900;letter-spacing:7px;color:#153a5b}
-#ania-access .sectionhead h3:after{content:"PLATAFORMA EDUCATIVA INTEGRAL";display:block;margin-top:5px;font-size:10px;letter-spacing:2px;color:#328c91}
-#ania-access .sectionhead span{display:none}
-#ania-access #ania-auth-help{width:min(100%,470px);text-align:center;margin:0 auto 20px!important;color:#65798b!important}
-#ania-access #ania-login-form{width:min(100%,470px);display:flex!important;flex-direction:column;gap:13px!important;padding:clamp(22px,4vw,36px);background:#fff;border:1px solid #e1e9ef;border-radius:22px;box-shadow:0 24px 70px #183c5b18}
-#ania-access #ania-login-form>label{width:100%;font-size:12px!important;font-weight:700;color:#425a70!important}
-#ania-access #ania-login-form input{width:100%;min-height:48px;margin-top:3px;background:#fbfdff;border:1px solid #d9e3eb!important;border-radius:10px!important;padding:12px 14px!important;font-size:14px!important;outline:none}
-#ania-access #ania-login-form input:focus{border-color:#329b9b!important;box-shadow:0 0 0 3px #329b9b20}
-#ania-access #ania-login-form button{min-height:46px;border-radius:10px!important;font-size:14px;font-weight:750}
-#ania-access #ania-login{background:#153a5b!important;box-shadow:0 8px 18px #153a5b25}
-#ania-access #ania-signup{background:#f3f8fa!important;border:1px solid #dce8ee!important;color:#245b88!important}
-#ania-access #ania-reset{border:0!important;background:transparent!important;color:#287c83!important;min-height:34px!important}
-#ania-access #ania-auth-message{width:min(100%,470px);text-align:center;line-height:1.5;font-size:13px!important}
-#ania-access #ania-role-registration{width:100%;margin-top:14px;padding:18px!important;background:#f7fafc!important;border-radius:14px!important}
-#ania-access #ania-role-registration[hidden]{display:none!important}
-#ania-access #ania-register-submit{grid-column:1/-1;background:#153a5b;color:white;border:0;border-radius:9px;padding:12px;cursor:pointer}
-@media(max-width:560px){html.ania-auth-gate #ania-access{padding:18px}#ania-access #ania-login-form{padding:22px 18px;border-radius:17px}}
 </style>
 </head>
 <body>
