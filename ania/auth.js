@@ -345,7 +345,7 @@ if (!configured) {
     const institutionName=school?.nombre_establecimiento||"";
     const institutionCode=school?.codigo_dane?String(school.codigo_dane):"";
     if (!address || !secret) { say("Escribe tu correo y una contraseña para crear la cuenta.", true); (!address ? registerEmail : registerPassword).focus(); return; }
-    if (secret.length < 8) { say("La contraseña debe tener al menos 8 caracteres.", true); password.focus(); return; }
+    if (secret.length < 8) { say("La contraseña debe tener al menos 8 caracteres.", true); registerPassword.focus(); return; }
     if (!role) { say("Selecciona el rol con el que deseas registrarte.", true); registerRole.focus(); return; }
     if (!fullName) { say("Escribe tu nombre completo.", true); registerName.focus(); return; }
     if(!department||!municipality||!school){say("Selecciona el departamento, el municipio y el colegio del catálogo.",true);(!department?registerDepartment:!municipality?registerMunicipality:registerSchool).focus();return;}
