@@ -80,20 +80,26 @@
   const authenticated=Boolean(user)&&auth.ready!==false&&!auth.error;
   const normalized=new Set(roles.map(role=>role==="institution_admin"?"rector":role));
   let visible=authenticated?definitions.filter(d=>normalized.has(d.key)):definitions;
-  // El administrador general opera en un entorno global separado del colegio.
+  // El administrador general tiene un espacio global independiente.
   if(authenticated&&normalized.has("platform_admin"))visible=definitions.filter(d=>d.key==="platform_admin");
   let firstAllowed=null;
   groups.forEach(g=>{
    const allowed=visible.some(d=>d.key===g.key);
-   g.section.hidden=authenticated&&!allowed;
-   g.head.disabled=!authenticated&&!allowed;
-   g.head.title=authenticated&&!allowed?"Este espacio corresponde a otro rol institucional.":"";
+   // El panel siempre muestra exactamente los seis roles.
+   g.section.hidden=false;
+   g.head.disabled=authenticated&&!allowed;
+   g.head.title=authenticated&&!allowed?"Este rol no está asignado a tu cuenta.":"";
    g.head.classList.toggle("role-nav-locked",authenticated&&!allowed);
-   if(authenticated&&!allowed){g.list.hidden=true;g.head.setAttribute("aria-expanded","false");g.section.classList.remove("expanded");}
+   g.section.classList.toggle("role-nav-unavailable",authenticated&&!allowed);
+   if(authenticated&&!allowed){
+    g.list.hidden=true;
+    g.head.setAttribute("aria-expanded","false");
+    g.section.classList.remove("expanded");
+   }
    if(authenticated&&allowed&&!firstAllowed)firstAllowed=g;
   });
-  // Abrir automáticamente el entorno autorizado al iniciar sesión.
-  if(authenticated&&firstAllowed){
+  // Al iniciar sesión abre el primer rol autorizado, pero respeta la selección manual.
+  if(authenticated&&firstAllowed&&!groups.some(g=>!g.list.hidden&&visible.some(d=>d.key===g.key))){
    firstAllowed.list.hidden=false;
    firstAllowed.head.setAttribute("aria-expanded","true");
    firstAllowed.section.classList.add("expanded");
