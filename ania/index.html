@@ -547,6 +547,34 @@ html.ania-login-gate #ania-access .ania-primary-action{min-height:36px;padding:7
  #ania-teacher-fields:not([hidden]){grid-template-columns:minmax(0,1fr)}
 }
 
+
+/* Secuencia definitiva de ubicación y registro académico docente. */
+.ania-institution-fields>.ania-form-section{order:0!important}
+.ania-institution-fields>label:has(#ania-register-department){order:1!important}
+.ania-institution-fields>label:has(#ania-register-municipality){order:2!important}
+.ania-institution-fields>label:has(#ania-register-school-search){order:3!important}
+.ania-institution-fields>label:has(#ania-register-school){order:4!important}
+.ania-institution-fields>#ania-register-role-help{order:5!important}
+.ania-institution-fields>#ania-teacher-fields{order:6!important}
+.ania-institution-fields>#ania-register-submit{order:7!important}
+#ania-teacher-fields:not([hidden]){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+#ania-teacher-fields>.ania-form-section{order:0!important}
+#ania-teacher-fields>.ania-teacher-grade-field{order:1!important}
+#ania-teacher-fields>label:has(#ania-register-area){order:2!important}
+#ania-teacher-fields>.ania-subject-field{order:3!important}
+#ania-teacher-fields>label:has(#ania-register-classrooms-manual){order:4!important}
+#ania-teacher-fields>#ania-teacher-structure-help{order:5!important}
+#ania-teacher-fields>.ania-subject-field,
+#ania-teacher-fields>.ania-form-section,
+#ania-teacher-fields>.ania-form-hint{grid-column:1/-1}
+#ania-teacher-fields>.ania-teacher-grade-field,
+#ania-teacher-fields>label:has(#ania-register-area){grid-column:auto}
+@media(max-width:680px){
+ #ania-teacher-fields:not([hidden]){grid-template-columns:minmax(0,1fr)}
+ #ania-teacher-fields>.ania-teacher-grade-field,
+ #ania-teacher-fields>label:has(#ania-register-area){grid-column:1}
+}
+
 </style>
 </head>
 <body>
