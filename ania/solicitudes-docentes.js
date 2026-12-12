@@ -36,6 +36,7 @@
     const {error}=await db.rpc("approve_ania_role_request",{p_request_id:button.dataset.approveTeacher});
     if(error)throw error;
     say(message,"Docente autorizado y vinculado correctamente.");
+    busy=false;
     await load();
     window.dispatchEvent(new CustomEvent("ania:authorization"));
    }catch(error){say(message,error.message||"No fue posible autorizar al docente.",true);button.disabled=false;button.textContent="Autorizar docente";}
