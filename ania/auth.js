@@ -22,6 +22,11 @@ const bootstrapAdmin = panel.querySelector("#ania-bootstrap-admin");
 const BOOTSTRAP_ACCOUNT_ID = "a5fc6ac5-60a6-4434-a0e4-adf804f900a8";
 const registration = panel.querySelector("#ania-role-registration");
 const signup = registration.querySelector("#ania-register-submit");
+const registerCodePanel=registration.querySelector("#ania-register-code-panel");
+const registerEmailCode=registration.querySelector("#ania-register-email-code");
+const registerVerifyCode=registration.querySelector("#ania-register-verify-code");
+const registerResendCode=registration.querySelector("#ania-register-resend-code");
+let pendingSignupEmail="";
 const registerContinue = registration.querySelector("#ania-register-continue");
 const registerBack = registration.querySelector("#ania-register-back");
 const registerAccountCard = registration.querySelector("#ania-register-account-card");
@@ -349,7 +354,7 @@ if (!configured) {
       teacherDetails={grade_ids:grades.map(x=>x.id),grades:grades.map(x=>x.name),group_ids:[],groups:[],classroom_ids:[],classrooms,subject_ids:subjects.map(x=>x.id),subjects:subjects.map(x=>({id:x.id,name:x.name,area:x.area}))};
     }
     signup.disabled = true;
-    say("Creando cuenta y enviando verificación de correo…");
+    say("Enviando tu código de registro al correo electrónico…");
     try {
       const { data, error } = await supabase.auth.signUp({
         email: address,
@@ -362,15 +367,48 @@ if (!configured) {
       if (error) throw error;
       registerPassword.value = "";
       if (data.session) {
+        registerCodePanel.hidden = true;
         resend.hidden = true;
-        say("Cuenta creada y correo confirmado. La autorización institucional sigue pendiente; ningún rol se asigna automáticamente.");
+        say("Tu cuenta ya está confirmada. La solicitud de vinculación queda sujeta a revisión y autorización institucional.");
       } else {
-        resend.hidden = false;
-        say("La cuenta y tu solicitud de vinculación quedaron registradas. Confirma el correo desde el enlace que te enviamos; después rectoría podrá revisar y autorizar tu acceso.");
+        pendingSignupEmail = address;
+        registerCodePanel.hidden = false;
+        registerEmailCode.value = "";
+        registerEmailCode.focus();
+        resend.hidden = true;
+        say("Tu código de registro fue enviado a tu correo electrónico. Revisa también la carpeta de Spam.");
       }
     } catch (error) {
       say(authMessage(error, "signup"), true);
     } finally { signup.disabled = false; }
+  });
+  registerVerifyCode.addEventListener("click",async()=>{
+    const token=registerEmailCode.value.trim();
+    const address=pendingSignupEmail||registerEmail.value.trim();
+    if(!address){say("No encuentro el correo del registro. Vuelve a iniciar el proceso.",true);return;}
+    if(!/^\d{6}$/.test(token)){say("Escribe el código de 6 dígitos que recibiste en tu correo.",true);registerEmailCode.focus();return;}
+    registerVerifyCode.disabled=true;
+    say("Verificando tu código de registro…");
+    try{
+      const {data,error}=await supabase.auth.verifyOtp({email:address,token,type:"signup"});
+      if(error)throw error;
+      if(!data.session)throw new Error("El código fue aceptado, pero no se pudo iniciar la sesión. Intenta iniciar sesión.");
+      registerCodePanel.hidden=true;
+      registerPassword.value="";
+      say("¡Correo verificado correctamente! Tu solicitud quedó registrada. Ahora será revisada por la institución antes de habilitar tu acceso.");
+    }catch(error){say(authMessage(error,"signup"),true);}
+    finally{registerVerifyCode.disabled=false;}
+  });
+  registerResendCode.addEventListener("click",async()=>{
+    const address=pendingSignupEmail||registerEmail.value.trim();
+    if(!address){say("Escribe el correo utilizado en el registro.",true);return;}
+    registerResendCode.disabled=true;say("Solicitando un nuevo código…");
+    try{
+      const {error}=await supabase.auth.resend({type:"signup",email:address});
+      if(error)throw error;
+      say("Tu nuevo código fue enviado a tu correo electrónico. Revisa Recibidos y Spam.");
+    }catch(error){say(authMessage(error,"signup"),true);}
+    finally{registerResendCode.disabled=false;}
   });
   resend.addEventListener("click", async () => {
     const address = registerEmail.value.trim() || email.value.trim();
