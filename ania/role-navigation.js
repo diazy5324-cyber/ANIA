@@ -6,7 +6,7 @@
   {key:"platform_admin",title:"Administrador general",icon:"✦",sections:[
    ["Gobierno de la plataforma",[["Resumen general","inicio"],["Instituciones educativas","instituciones"],["Solicitudes de registro","solicitudes-institucionales"],["Registro territorial de rectoría","registro-rector"]]],
    ["Seguridad y configuración",[["Configuración global","configuracion"],["Usuarios y permisos","usuarios"]]],
-   ["Supervisión académica",[["Informes generales","informes"],["Alertas tempranas","alertas"],["Cierre académico","cierre-academico"]]]
+   ["Supervisión académica",[["Solicitudes docentes","docentes"],["Informes generales","informes"],["Alertas tempranas","alertas"],["Cierre académico","cierre-academico"]]]
   ]},
   {key:"rector",title:"Rector",icon:"▣",sections:[
    ["Dirección institucional",[["Panel de rectoría","inicio"],["Mi institución","instituciones"],["Configuración institucional","configuracion"],["Usuarios y permisos","usuarios"]]],
