@@ -9,7 +9,8 @@
     ["grades","Grados","ania_grade_levels"],
     ["years","Años lectivos","ania_academic_years"],
     ["periods","Periodos","ania_grading_periods"],
-    ["subjects","Asignaturas","ania_subjects"]
+    ["subjects","Asignaturas","ania_subjects"],
+    ["classrooms","Salones","ania_classrooms"]
   ];
   const esc = v => String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   let tab = "campuses", institutionId = null, institutionName = "", memberships = [], isPlatformAdmin = false, busy = false;
@@ -22,7 +23,8 @@
     grades:{title:"Grados",desc:"Niveles y grados que ofrece la institución.",fields:[["name","Nombre del grado","text",true],["level_code","Código o nivel","text",false],["sort_order","Orden","number",false]],columns:["name","level_code","sort_order","status"]},
     years:{title:"Años lectivos",desc:"Vigencias académicas y año actual.",fields:[["name","Nombre (ej. 2027)","text",true],["starts_on","Fecha inicial","date",true],["ends_on","Fecha final","date",true]],columns:["name","starts_on","ends_on","status"]},
     periods:{title:"Periodos",desc:"Periodos de evaluación asociados a un año lectivo.",fields:[["academic_year_id","Año lectivo","select",true],["name","Nombre del periodo","text",true],["sequence_no","Número de orden","number",true],["starts_on","Fecha inicial","date",false],["ends_on","Fecha final","date",false]],columns:["name","sequence_no","starts_on","ends_on"]},
-    subjects:{title:"Asignaturas",desc:"Áreas, asignaturas e intensidad horaria semanal.",fields:[["name","Nombre de la asignatura","text",true],["area_name","Área","text",false],["weekly_hours","Horas semanales","number",false]],columns:["name","area_name","weekly_hours","status"]}
+    subjects:{title:"Asignaturas",desc:"Áreas, asignaturas e intensidad horaria semanal.",fields:[["name","Nombre de la asignatura","text",true],["area_name","Área","text",false],["weekly_hours","Horas semanales","number",false]],columns:["name","area_name","weekly_hours","status"]},
+    classrooms:{title:"Salones físicos",desc:"Registra los espacios físicos donde se desarrollan las clases. Los docentes podrán seleccionar estos salones al solicitar su vinculación.",fields:[["name","Nombre del salón","text",true],["room_code","Número o código del salón","text",false],["campus_id","Sede","select",false],["capacity","Capacidad de estudiantes","number",false]],columns:["name","room_code","capacity","status"]}
   };
   async function getInstitution(){
     const ctx=window.ANIA_AUTH_CONTEXT;
@@ -53,9 +55,9 @@
     if(error) throw error;
     return data||[];
   }
-  function fieldHtml(field, years){
+  function fieldHtml(field, choices){
     const [name,label,type,required]=field;
-    if(type==="select") return '<label class="ania-field">'+esc(label)+'<select name="'+name+'" '+(required?"required":"")+'><option value="">Selecciona…</option>'+years.map(y=>'<option value="'+y.id+'">'+esc(y.name)+'</option>').join("")+'</select></label>';
+    if(type==="select") return '<label class="ania-field">'+esc(label)+'<select name="'+name+'" '+(required?"required":"")+'><option value="">Selecciona…</option>'+choices.map(y=>'<option value="'+y.id+'">'+esc(y.name)+'</option>').join("")+'</select></label>';
     return '<label class="ania-field">'+esc(label)+'<input name="'+name+'" type="'+type+'" '+(required?"required":"")+(type==="number"?' min="0" max="100" step="1"':'')+'></label>';
   }
   async function draw(){
@@ -73,8 +75,9 @@
         return;
       }
       const rows=await loadRows();
-      let years=[];
+      let years=[],campuses=[];
       if(tab==="periods"){const res=await window.ANIA_SUPABASE.from("ania_academic_years").select("id,name").eq("institution_id",institutionId);years=res.data||[];}
+      if(tab==="classrooms"){const res=await window.ANIA_SUPABASE.from("ania_campuses").select("id,name").eq("institution_id",institutionId).eq("status","active").order("name");if(res.error)throw res.error;campuses=res.data||[];}
       const spec=config[tab], canWrite=roleCanWrite();
       host.innerHTML=`
         <div class="sectionhead" style="margin-top:25px"><h3>Estructura académica</h3><span>${esc(institutionName)}</span></div>
@@ -83,7 +86,7 @@
           <div class="ania-tabs">${tabs.map(t=>'<button type="button" data-tab="'+t[0]+'" aria-pressed="'+(tab===t[0])+'">'+t[1]+'</button>').join("")}</div>
           <div class="eyebrow">Datos institucionales · sincronizados</div>
           <h3 style="margin:6px 0">${spec.title}</h3><p style="color:#68798a;font-size:13px">${spec.desc}</p>
-          ${canWrite?'<form id="ania-live-form" class="ania-live-form">'+spec.fields.map(f=>fieldHtml(f,years)).join("")+'<button type="submit">Guardar en ANIA</button></form>':'<p class="notice">Tu rol tiene acceso de consulta. Para modificar estos datos solicita permisos al administrador institucional.</p>'}
+          ${canWrite?'<form id="ania-live-form" class="ania-live-form">'+spec.fields.map(f=>fieldHtml(f,tab==="classrooms"?campuses:years)).join("")+'<button type="submit">Guardar en ANIA</button></form>':'<p class="notice">Tu rol tiene acceso de consulta. Para modificar estos datos solicita permisos al administrador institucional.</p>'}
           <div style="display:flex;justify-content:space-between;margin:20px 0 8px"><strong>${spec.title} registrados</strong><span>${rows.length} registros</span></div>
           <div class="ania-live-list">${rows.length?rows.map(row=>'<article><strong>'+esc(row.name)+'</strong><small>'+spec.columns.filter(c=>c!=="name").map(c=>esc(row[c]??"")).filter(Boolean).join(" · ")+'</small></article>').join(""):'<p>Aún no hay registros para esta institución.</p>'}</div>
         </section>
@@ -98,6 +101,7 @@
           const fd=new FormData(form), payload={};
           spec.fields.forEach(([key,,type])=>{const v=String(fd.get(key)||"").trim();if(v!=="")payload[key]=type==="number"?Number(v):v;});
           if(tab!=="periods")payload.institution_id=institutionId;
+          if(tab==="classrooms" && payload.campus_id==="")delete payload.campus_id;
           if(tab==="years" && payload.starts_on>payload.ends_on)throw new Error("La fecha inicial debe ser anterior a la fecha final.");
           if(tab==="periods" && payload.starts_on && payload.ends_on && payload.starts_on>payload.ends_on)throw new Error("La fecha inicial debe ser anterior a la fecha final.");
           const {error}=await window.ANIA_SUPABASE.from(tabs.find(t=>t[0]===tab)[2]).insert(payload);
