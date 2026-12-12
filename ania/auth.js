@@ -5,38 +5,8 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.0";
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
 
-const root = document.querySelector(".content");
-if (!root) throw new Error("No se encontró el contenedor principal de ANIA.");
-
-const panel = document.createElement("section");
-panel.className = "panel";
-panel.id = "ania-access";
-panel.style.cssText = "padding:20px 22px;margin:22px 0;border-radius:15px";
-panel.innerHTML = `
-  <div class="sectionhead" style="margin:0 0 12px"><h3>ANIA · Plataforma educativa integral</h3><span id="ania-auth-state">Conexión pendiente</span></div>
-  <p id="ania-auth-help" style="margin:0 0 16px;color:#68798a;font-size:13px">Accede a tu entorno o crea una cuenta para solicitar ingreso a tu institución.</p>
-  <div class="ania-access-columns">
-  <section class="ania-access-card" aria-labelledby="ania-login-title"><h3 id="ania-login-title">Iniciar sesión</h3>
-  <form id="ania-login-form" style="display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:end">
-    <label style="display:grid;gap:5px;font-size:12px;color:#53697b">Correo institucional
-      <input id="ania-email" type="email" autocomplete="username" required placeholder="nombre@institucion.edu.co" style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit">
-    </label>
-    <label style="display:grid;gap:5px;font-size:12px;color:#53697b">Contraseña
-      <input id="ania-password" type="password" autocomplete="current-password" required placeholder="Tu contraseña" style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit">
-    </label>
-    <label style="display:grid;gap:5px;font-size:12px;color:#53697b">Entrar como
-      <select id="ania-login-role" required style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit"><option value="">Selecciona tu rol</option><option value="platform_admin">Administrador general</option><option value="rector">Rector</option><option value="academic_coordinator">Coordinador académico</option><option value="administrative_staff">Secretaría</option><option value="teacher">Docente</option><option value="student">Estudiante</option></select>
-    </label>
-    <button id="ania-login" type="submit" style="padding:11px 16px;border:0;border-radius:9px;background:#153a5b;color:white;font-weight:700;cursor:pointer">Iniciar sesión</button>\n    <button id="ania-resend-confirmation" type="button" hidden style="padding:11px 12px;border:1px solid #dce5ec;border-radius:9px;background:white;color:#245b88;cursor:pointer">Reenviar confirmación</button>
-    <button id="ania-reset" type="button" style="padding:11px 12px;border:1px solid #dce5ec;border-radius:9px;background:white;color:#245b88;cursor:pointer">Recuperar contraseña</button>
-    <button id="ania-bootstrap-admin" type="button" hidden style="padding:11px 12px;border:1px solid #b7d6c4;border-radius:9px;background:#f2faf5;color:#17643b;cursor:pointer">Activar administración inicial</button>
-    <button id="ania-logout" type="button" hidden style="padding:11px 12px;border:1px solid #dce5ec;border-radius:9px;background:white;color:#245b88;cursor:pointer">Cerrar sesión</button>
-  </form></section>
-  <p id="ania-auth-message" role="status" aria-live="polite" style="grid-column:1/-1;margin:13px 0 0;font-size:12px;color:#53697b"></p>
-  </div>
-`;
-root.insertAdjacentElement("afterbegin", panel);
-
+const panel = document.querySelector("#ania-access");
+if (!panel) throw new Error("No se encontró la pantalla estática de acceso ANIA.");
 const state = panel.querySelector("#ania-auth-state");
 const help = panel.querySelector("#ania-auth-help");
 const message = panel.querySelector("#ania-auth-message");
@@ -50,26 +20,9 @@ const reset = panel.querySelector("#ania-reset");
 const logout = panel.querySelector("#ania-logout");
 const bootstrapAdmin = panel.querySelector("#ania-bootstrap-admin");
 const BOOTSTRAP_ACCOUNT_ID = "a5fc6ac5-60a6-4434-a0e4-adf804f900a8";
-const registration = document.createElement("div");
-registration.id="ania-role-registration";
-registration.className="ania-access-card ania-registration-card";
-registration.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;padding:20px;border:1px solid #d8e7ee;border-radius:13px;background:#f5fafc";
-registration.innerHTML=`
-<div style="grid-column:1/-1"><h3 style="margin:0 0 6px;color:#173a59;font-size:19px">Crear cuenta</h3><p style="margin:4px 0 8px;color:#68798a;font-size:12px">Selecciona tu rol y ubica tu institución. El código oficial se consulta automáticamente; no necesitas conocerlo. El administrador general revisará tu solicitud antes de habilitar el perfil.</p></div>
-<label style="display:grid;gap:5px;font-size:12px;color:#53697b">Correo electrónico<input id="ania-register-email" type="email" autocomplete="email" required placeholder="tu correo electrónico" style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit"></label>\n<label style="display:grid;gap:5px;font-size:12px;color:#53697b">Contraseña<input id="ania-register-password" type="password" autocomplete="new-password" minlength="8" required placeholder="Mínimo 8 caracteres" style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit"></label>\n<label style="display:grid;gap:5px;font-size:12px;color:#53697b">Quiero registrarme como<select id="ania-register-role" style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit"><option value="">Selecciona tu rol</option><option value="rector">Rector / rectora</option><option value="academic_coordinator">Coordinador académico</option><option value="teacher">Docente</option><option value="administrative_staff">Secretaría</option><option value="student">Estudiante</option></select></label>
-<label style="display:grid;gap:5px;font-size:12px;color:#53697b">Nombre completo<input id="ania-register-name" maxlength="160" autocomplete="name" placeholder="Nombres y apellidos" required style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit"></label>
-<label style="display:grid;gap:5px;font-size:12px;color:#53697b">Teléfono<input id="ania-register-phone" maxlength="40" autocomplete="tel" placeholder="Teléfono de contacto" style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit"></label>
-<label style="display:grid;gap:5px;font-size:12px;color:#53697b">Departamento<select id="ania-register-department" style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit"><option value="">Cargando departamentos…</option></select></label>
-<label style="display:grid;gap:5px;font-size:12px;color:#53697b">Municipio<select id="ania-register-municipality" disabled style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit"><option value="">Selecciona primero un departamento</option></select></label>
-<label style="display:grid;gap:5px;font-size:12px;color:#53697b">Buscar colegio<input id="ania-register-school-search" type="search" maxlength="100" placeholder="Escribe el nombre del colegio" disabled style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit"></label>
-<label style="display:grid;gap:5px;font-size:12px;color:#53697b">Colegio / institución educativa<select id="ania-register-school" disabled style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit"><option value="">Selecciona primero un municipio</option></select></label>
-<p id="ania-register-role-help" style="grid-column:1/-1;margin:0;color:#68798a;font-size:12px">Todos los perfiles institucionales deben seleccionar su departamento, municipio y colegio.</p>\n<button id="ania-register-submit" type="button" style="grid-column:1/-1;padding:12px 16px;border:0;border-radius:9px;background:#176b78;color:white;font-weight:700;cursor:pointer">Crear cuenta</button>`;
-const accessColumns=panel.querySelector(".ania-access-columns");
-const loginCard=accessColumns.querySelector(".ania-access-card");
-const authMessage=accessColumns.querySelector("#ania-auth-message");
+const registration = panel.querySelector("#ania-role-registration");
 const signup = registration.querySelector("#ania-register-submit");
-accessColumns.insertBefore(registration,loginCard);
-accessColumns.appendChild(authMessage);
+const accessColumns = panel.querySelector(".ania-access-columns");
 const registerEmail=registration.querySelector("#ania-register-email"),registerPassword=registration.querySelector("#ania-register-password"),registerRole=registration.querySelector("#ania-register-role"),registerName=registration.querySelector("#ania-register-name"),registerPhone=registration.querySelector("#ania-register-phone"),registerDepartment=registration.querySelector("#ania-register-department"),registerMunicipality=registration.querySelector("#ania-register-municipality"),registerSchoolSearch=registration.querySelector("#ania-register-school-search"),registerSchool=registration.querySelector("#ania-register-school"),registerHelp=registration.querySelector("#ania-register-role-help");
 const registrationApi="https://www.datos.gov.co/resource/cfw5-qzt5.json",registrationYear="2025";
 let registrationDepartments=[],registrationMunicipalities=[],registrationSchools=[];
