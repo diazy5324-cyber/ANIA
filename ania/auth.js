@@ -104,7 +104,7 @@ if (!configured) {
     teacherStructureHelp.textContent="Consultando grados, grupos y asignaturas del colegio seleccionado…";
     const school=registrationSchools.find(row=>String(row.codigo_dane)===registerSchool.value);
     if(!school){teacherStructureHelp.textContent="Selecciona primero un colegio.";return;}
-    const {data,error}=await supabase.rpc("ania_registration_structure",{p_institution_name:school.nombre_establecimiento});
+    const {data,error}=await supabase.rpc("ania_registration_structure",{p_institution_name:school.nombre_establecimiento,p_institution_code:String(school.codigo_dane)});
     if(error)throw error;
     if(!data?.institution_id)throw new Error("El colegio seleccionado todavía no está registrado y activo en ANIA. La institución debe completar su registro antes de recibir solicitudes docentes.");
     teacherStructure=data;
