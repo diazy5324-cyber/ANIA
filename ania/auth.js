@@ -354,7 +354,7 @@ if (!configured) {
         say("Cuenta creada y correo confirmado. La autorización institucional sigue pendiente; ningún rol se asigna automáticamente.");
       } else {
         resend.hidden = false;
-        say("La cuenta fue registrada o ya existe pendiente de confirmación. Revisa Recibidos y Spam. El enlace debe abrir ANIA; después podrás iniciar sesión. La cuenta no recibe roles automáticamente.");
+        say("La cuenta y tu solicitud de vinculación quedaron registradas. Confirma el correo desde el enlace que te enviamos; después rectoría podrá revisar y autorizar tu acceso.");
       }
     } catch (error) {
       say(authMessage(error, "signup"), true);
