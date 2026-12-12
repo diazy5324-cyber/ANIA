@@ -360,7 +360,7 @@ if (!configured) {
         }
       });
       if (error) throw error;
-      password.value = "";
+      registerPassword.value = "";
       if (data.session) {
         resend.hidden = true;
         say("Cuenta creada y correo confirmado. La autorización institucional sigue pendiente; ningún rol se asigna automáticamente.");
@@ -373,8 +373,8 @@ if (!configured) {
     } finally { signup.disabled = false; }
   });
   resend.addEventListener("click", async () => {
-    const address = email.value.trim();
-    if (!address) { say("Escribe el correo usado al registrarte.", true); email.focus(); return; }
+    const address = registerEmail.value.trim() || email.value.trim();
+    if (!address) { say("Escribe el correo usado al registrarte.", true); registerEmail.focus(); return; }
     resend.disabled = true;
     say("Solicitando un nuevo correo de confirmación…");
     try {
