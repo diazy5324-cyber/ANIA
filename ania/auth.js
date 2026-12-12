@@ -344,7 +344,7 @@ if (!configured) {
         password: secret,
         options: {
           emailRedirectTo: AUTH_REDIRECT_URL,
-          data: { requested_role:role,full_name:fullName,phone,requested_institution_name:institutionName,requested_institution_code:institutionCode,requested_department_code:String(department.cod_dane_departamento),requested_department_name:department.departamento,requested_municipality_code:String(municipality.cod_dane_municipio),requested_municipality_name:municipality.municipio,teacher_details:teacherDetails }
+          data: { requested_role:role,full_name:fullName,phone,requested_institution_name:institutionName,requested_institution_code:institutionCode,requested_department_code:String(department.cod_dane_departamento),requested_department_name:department.departamento,requested_municipality_code:String(municipality.cod_dane_municipio),requested_municipality_name:municipality.municipio,requested_institution_id:teacherStructure?.institution_id||null,teacher_details:teacherDetails }
         }
       });
       if (error) throw error;
