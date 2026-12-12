@@ -25,6 +25,11 @@ const signup = registration.querySelector("#ania-register-submit");
 const accessColumns = panel.querySelector(".ania-access-columns");
 const registerEmail=registration.querySelector("#ania-register-email"),registerPassword=registration.querySelector("#ania-register-password"),registerRole=registration.querySelector("#ania-register-role"),registerName=registration.querySelector("#ania-register-name"),registerPhone=registration.querySelector("#ania-register-phone"),registerDepartment=registration.querySelector("#ania-register-department"),registerMunicipality=registration.querySelector("#ania-register-municipality"),registerSchoolSearch=registration.querySelector("#ania-register-school-search"),registerSchool=registration.querySelector("#ania-register-school"),registerHelp=registration.querySelector("#ania-register-role-help");
 const registrationApi="https://www.datos.gov.co/resource/cfw5-qzt5.json",registrationYear="2025";
+const teacherFields=registration.querySelector("#ania-teacher-fields"),teacherGrades=registration.querySelector("#ania-register-grades"),teacherGroups=registration.querySelector("#ania-register-groups"),teacherSubjects=registration.querySelector("#ania-register-subjects"),teacherStructureHelp=registration.querySelector("#ania-teacher-structure-help");
+let teacherStructure=null;
+function selectedOptions(select){return [...select.selectedOptions].map(option=>({id:option.value,name:option.textContent,area:option.dataset.area||null}));}
+function fillMultiSelect(select,items,placeholder){select.innerHTML="";if(!items.length){const option=document.createElement("option");option.value="";option.textContent=placeholder;select.append(option);select.disabled=true;return;}items.forEach(item=>{const option=document.createElement("option");option.value=item.id;option.textContent=item.area?item.area+" · "+item.name:item.name;if(item.area)option.dataset.area=item.area;select.append(option);});select.disabled=false;}
+
 let registrationDepartments=[],registrationMunicipalities=[],registrationSchools=[];
 async function registrationCatalog(params){const url=new URL(registrationApi);Object.entries(params).forEach(([key,value])=>url.searchParams.set(key,value));const response=await fetch(url.toString(),{headers:{Accept:"application/json"}});if(!response.ok)throw new Error("No fue posible consultar el catálogo de colegios ("+response.status+").");const rows=await response.json();if(!Array.isArray(rows))throw new Error("El catálogo de instituciones devolvió datos inválidos.");return rows;}
 async function loadRegistrationDepartments(){registerDepartment.disabled=true;registerDepartment.innerHTML='<option value="">Cargando departamentos…</option>';const rows=await registrationCatalog({"$select":"cod_dane_departamento,departamento","$where":"a_o="+registrationYear,"$group":"cod_dane_departamento,departamento","$order":"departamento","$limit":"100"});registrationDepartments=rows.filter(row=>row.cod_dane_departamento&&row.departamento);registerDepartment.innerHTML='<option value="">Selecciona un departamento</option>'+registrationDepartments.map(row=>'<option value="'+String(row.cod_dane_departamento)+'">'+row.departamento+'</option>').join("");registerDepartment.disabled=false;}
@@ -35,7 +40,7 @@ async function loadRegistrationSchools(depCode,munCode){registerSchool.disabled=
 registerDepartment.addEventListener("change",async()=>{try{await loadRegistrationMunicipalities(registerDepartment.value);}catch(error){say(error.message,true);resetRegistrationMunicipality();}});
 registerMunicipality.addEventListener("change",async()=>{try{await loadRegistrationSchools(registerDepartment.value,registerMunicipality.value);}catch(error){say(error.message,true);registerSchool.disabled=true;registerSchoolSearch.disabled=true;}});
 registerSchoolSearch.addEventListener("input",renderRegistrationSchools);
-registerRole.addEventListener("change",()=>{const labels={rector:"Tu solicitud de rectoría incluye el registro de la institución y será revisada por la administración general.",academic_coordinator:"La coordinación quedará pendiente de aprobación y validación por la administración general.",teacher:"Tu vinculación docente será revisada antes de habilitar el acceso académico.",administrative_staff:"Tu perfil de secretaría requiere aprobación institucional.",student:"Tu matrícula y perfil de estudiante deberán ser verificados."};registerHelp.textContent=labels[registerRole.value]||"Todos los perfiles institucionales deben seleccionar su departamento, municipio y colegio.";});
+registerRole.addEventListener("change",()=>{teacherFields.hidden=registerRole.value!=="teacher";const labels={rector:"Tu solicitud de rectoría incluye el registro de la institución y será revisada por la administración general.",academic_coordinator:"La coordinación quedará pendiente de aprobación y validación por la administración general.",teacher:"Tu vinculación docente será revisada antes de habilitar el acceso académico.",administrative_staff:"Tu perfil de secretaría requiere aprobación institucional.",student:"Tu matrícula y perfil de estudiante deberán ser verificados."};registerHelp.textContent=labels[registerRole.value]||"Todos los perfiles institucionales deben seleccionar su departamento, municipio y colegio.";});
 loadRegistrationDepartments().catch(error=>{registerDepartment.innerHTML='<option value="">No se pudo cargar el catálogo</option>';registerHelp.textContent=error.message+" Recarga la página para volver a intentarlo.";say(error.message,true);});
 
 function say(text, bad = false) {
@@ -93,6 +98,25 @@ if (!configured) {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
   window.ANIA_SUPABASE = supabase;
+  async function loadTeacherRegistrationStructure(){
+    teacherStructure=null;
+    [teacherGrades,teacherGroups,teacherSubjects].forEach(select=>{select.innerHTML='<option value="">Cargando estructura académica…</option>';select.disabled=true;});
+    teacherStructureHelp.textContent="Consultando grados, grupos y asignaturas del colegio seleccionado…";
+    const school=registrationSchools.find(row=>String(row.codigo_dane)===registerSchool.value);
+    if(!school){teacherStructureHelp.textContent="Selecciona primero un colegio.";return;}
+    const {data,error}=await supabase.rpc("ania_registration_structure",{p_institution_name:school.nombre_establecimiento});
+    if(error)throw error;
+    if(!data?.institution_id)throw new Error("El colegio seleccionado todavía no está registrado y activo en ANIA. La institución debe completar su registro antes de recibir solicitudes docentes.");
+    teacherStructure=data;
+    fillMultiSelect(teacherGrades,data.grades||[],"No hay grados activos registrados");
+    fillMultiSelect(teacherGroups,data.groups||[],"No hay grupos o salones activos registrados");
+    fillMultiSelect(teacherSubjects,data.subjects||[],"No hay asignaturas activas registradas");
+    teacherStructureHelp.textContent="Estructura académica cargada. Elige tus grados, grupos/salones y asignaturas.";
+  }
+  registerSchool.addEventListener("change",async()=>{
+    if(registerRole.value!=="teacher")return;
+    try{await loadTeacherRegistrationStructure();}catch(error){teacherStructure=null;teacherStructureHelp.textContent=error.message||"No se pudo cargar la estructura académica.";say(teacherStructureHelp.textContent,true);}
+  });
   const { data: initial, error: sessionError } = await supabase.auth.getSession();
   if (sessionError) say("No fue posible consultar la sesión. Intenta nuevamente.", true);
   async function refreshAuthorization(user, generation = ++authGeneration) {
@@ -305,6 +329,13 @@ if (!configured) {
     if (!role) { say("Selecciona el rol con el que deseas registrarte.", true); registerRole.focus(); return; }
     if (!fullName) { say("Escribe tu nombre completo.", true); registerName.focus(); return; }
     if(!department||!municipality||!school){say("Selecciona el departamento, el municipio y el colegio del catálogo.",true);(!department?registerDepartment:!municipality?registerMunicipality:registerSchool).focus();return;}
+    let teacherDetails=null;
+    if(role==="teacher"){
+      if(!teacherStructure||teacherStructure.institution_id==null){say("Selecciona un colegio activo en ANIA para cargar su estructura académica.",true);registerSchool.focus();return;}
+      const grades=selectedOptions(teacherGrades),groups=selectedOptions(teacherGroups),subjects=selectedOptions(teacherSubjects);
+      if(!grades.length||!groups.length||!subjects.length){say("Como docente debes seleccionar al menos un grado, un grupo/salón y una asignatura.",true);return;}
+      teacherDetails={grade_ids:grades.map(x=>x.id),grades:grades.map(x=>x.name),group_ids:groups.map(x=>x.id),groups:groups.map(x=>x.name),subject_ids:subjects.map(x=>x.id),subjects:subjects.map(x=>({id:x.id,name:x.name,area:x.area}))};
+    }
     signup.disabled = true;
     say("Creando cuenta y enviando verificación de correo…");
     try {
@@ -313,7 +344,7 @@ if (!configured) {
         password: secret,
         options: {
           emailRedirectTo: AUTH_REDIRECT_URL,
-          data: { requested_role:role,full_name:fullName,phone,requested_institution_name:institutionName,requested_institution_code:institutionCode,requested_department_code:String(department.cod_dane_departamento),requested_department_name:department.departamento,requested_municipality_code:String(municipality.cod_dane_municipio),requested_municipality_name:municipality.municipio }
+          data: { requested_role:role,full_name:fullName,phone,requested_institution_name:institutionName,requested_institution_code:institutionCode,requested_department_code:String(department.cod_dane_departamento),requested_department_name:department.departamento,requested_municipality_code:String(municipality.cod_dane_municipio),requested_municipality_name:municipality.municipio,teacher_details:teacherDetails }
         }
       });
       if (error) throw error;
