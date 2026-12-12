@@ -460,6 +460,20 @@ html.ania-login-gate #ania-access .ania-primary-action{grid-column:1/-1;width:10
  .ania-form-section,.ania-form-hint,.ania-registration-fields>.ania-primary-action{grid-column:1}
 }
 
+
+/* Ubicación institucional en secuencia: departamento > municipio > colegio. */
+.ania-registration-fields>label:has(#ania-register-department),
+.ania-registration-fields>label:has(#ania-register-municipality),
+.ania-registration-fields>label:has(#ania-register-school-search),
+.ania-registration-fields>label:has(#ania-register-school){grid-column:1/-1}
+.ania-registration-fields>label:has(#ania-register-department){order:1}
+.ania-registration-fields>label:has(#ania-register-municipality){order:2}
+.ania-registration-fields>label:has(#ania-register-school-search){order:3}
+.ania-registration-fields>label:has(#ania-register-school){order:4}
+#ania-register-department,#ania-register-municipality,#ania-register-school{width:100%;min-height:42px}
+#ania-register-municipality:disabled,#ania-register-school:disabled,#ania-register-school-search:disabled{opacity:.72;cursor:not-allowed;background:#e8edf1!important;color:#667786}
+#ania-register-municipality:not(:disabled),#ania-register-school:not(:disabled),#ania-register-school-search:not(:disabled){background:#fff!important;color:#18364d}
+
 </style>
 </head>
 <body>
