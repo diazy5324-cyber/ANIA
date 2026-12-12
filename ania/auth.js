@@ -25,7 +25,7 @@ const signup = registration.querySelector("#ania-register-submit");
 const accessColumns = panel.querySelector(".ania-access-columns");
 const registerEmail=registration.querySelector("#ania-register-email"),registerPassword=registration.querySelector("#ania-register-password"),registerRole=registration.querySelector("#ania-register-role"),registerName=registration.querySelector("#ania-register-name"),registerPhone=registration.querySelector("#ania-register-phone"),registerDepartment=registration.querySelector("#ania-register-department"),registerMunicipality=registration.querySelector("#ania-register-municipality"),registerSchoolSearch=registration.querySelector("#ania-register-school-search"),registerSchool=registration.querySelector("#ania-register-school"),registerHelp=registration.querySelector("#ania-register-role-help");
 const registrationApi="https://www.datos.gov.co/resource/cfw5-qzt5.json",registrationYear="2025";
-const teacherFields=registration.querySelector("#ania-teacher-fields"),teacherGrades=registration.querySelector("#ania-register-grades"),teacherGroups=registration.querySelector("#ania-register-groups"),teacherSubjects=registration.querySelector("#ania-register-subjects"),teacherStructureHelp=registration.querySelector("#ania-teacher-structure-help");
+const teacherFields=registration.querySelector("#ania-teacher-fields"),teacherGrades=registration.querySelector("#ania-register-grades"),teacherGroups=registration.querySelector("#ania-register-groups"),teacherClassrooms=registration.querySelector("#ania-register-classrooms"),teacherSubjects=registration.querySelector("#ania-register-subjects"),teacherStructureHelp=registration.querySelector("#ania-teacher-structure-help");
 let teacherStructure=null;
 function selectedOptions(select){return [...select.selectedOptions].map(option=>{const area=option.dataset.area||null,label=option.textContent;return {id:option.value,name:area&&label.startsWith(area+" · ")?label.slice(area.length+3):label,area};});}
 function fillMultiSelect(select,items,placeholder){select.innerHTML="";if(!items.length){const option=document.createElement("option");option.value="";option.textContent=placeholder;select.append(option);select.disabled=true;return;}items.forEach(item=>{const area=item.area||item.area_name||null;const option=document.createElement("option");option.value=item.id;option.textContent=area?area+" · "+item.name:item.name;if(area)option.dataset.area=area;select.append(option);});select.disabled=false;}
@@ -100,7 +100,7 @@ if (!configured) {
   window.ANIA_SUPABASE = supabase;
   async function loadTeacherRegistrationStructure(){
     teacherStructure=null;
-    [teacherGrades,teacherGroups,teacherSubjects].forEach(select=>{select.innerHTML='<option value="">Cargando estructura académica…</option>';select.disabled=true;});
+    [teacherGrades,teacherGroups,teacherClassrooms,teacherSubjects].forEach(select=>{select.innerHTML='<option value="">Cargando estructura académica…</option>';select.disabled=true;});
     teacherStructureHelp.textContent="Consultando grados, grupos y asignaturas del colegio seleccionado…";
     const school=registrationSchools.find(row=>String(row.codigo_dane)===registerSchool.value);
     if(!school){teacherStructureHelp.textContent="Selecciona primero un colegio.";return;}
@@ -109,7 +109,8 @@ if (!configured) {
     if(!data?.institution_id)throw new Error("El colegio seleccionado todavía no está registrado y activo en ANIA. La institución debe completar su registro antes de recibir solicitudes docentes.");
     teacherStructure=data;
     fillMultiSelect(teacherGrades,data.grades||[],"No hay grados activos registrados");
-    fillMultiSelect(teacherGroups,data.groups||[],"No hay grupos o salones activos registrados");
+    fillMultiSelect(teacherGroups,data.groups||[],"No hay grupos académicos activos registrados");
+    fillMultiSelect(teacherClassrooms,data.classrooms||[],"El colegio aún no registra salones físicos");
     fillMultiSelect(teacherSubjects,data.subjects||[],"No hay asignaturas activas registradas");
     teacherStructureHelp.textContent="Estructura académica cargada. Elige tus grados, grupos/salones y asignaturas.";
   }
@@ -333,9 +334,9 @@ if (!configured) {
     let teacherDetails=null;
     if(role==="teacher"){
       if(!teacherStructure||teacherStructure.institution_id==null){say("Selecciona un colegio activo en ANIA para cargar su estructura académica.",true);registerSchool.focus();return;}
-      const grades=selectedOptions(teacherGrades),groups=selectedOptions(teacherGroups),subjects=selectedOptions(teacherSubjects);
-      if(!grades.length||!groups.length||!subjects.length){say("Como docente debes seleccionar al menos un grado, un grupo/salón y una asignatura.",true);return;}
-      teacherDetails={grade_ids:grades.map(x=>x.id),grades:grades.map(x=>x.name),group_ids:groups.map(x=>x.id),groups:groups.map(x=>x.name),subject_ids:subjects.map(x=>x.id),subjects:subjects.map(x=>({id:x.id,name:x.name,area:x.area}))};
+      const grades=selectedOptions(teacherGrades),groups=selectedOptions(teacherGroups),classrooms=selectedOptions(teacherClassrooms),subjects=selectedOptions(teacherSubjects);
+      if(!grades.length||!groups.length||!classrooms.length||!subjects.length){say("Como docente debes seleccionar al menos un grado, un grupo académico, un salón físico y una asignatura.",true);return;}
+      teacherDetails={grade_ids:grades.map(x=>x.id),grades:grades.map(x=>x.name),group_ids:groups.map(x=>x.id),groups:groups.map(x=>x.name),classroom_ids:classrooms.map(x=>x.id),classrooms:classrooms.map(x=>x.name),subject_ids:subjects.map(x=>x.id),subjects:subjects.map(x=>({id:x.id,name:x.name,area:x.area}))};
     }
     signup.disabled = true;
     say("Creando cuenta y enviando verificación de correo…");
