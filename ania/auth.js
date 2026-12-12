@@ -22,6 +22,14 @@ const bootstrapAdmin = panel.querySelector("#ania-bootstrap-admin");
 const BOOTSTRAP_ACCOUNT_ID = "a5fc6ac5-60a6-4434-a0e4-adf804f900a8";
 const registration = panel.querySelector("#ania-role-registration");
 const signup = registration.querySelector("#ania-register-submit");
+const registerContinue = registration.querySelector("#ania-register-continue");
+const registerBack = registration.querySelector("#ania-register-back");
+const registerAccountCard = registration.querySelector("#ania-register-account-card");
+const registerInstitutionCard = registration.querySelector("#ania-register-institution-card");
+const loginCard = panel.querySelector("#ania-login-card");
+let userExplicitlyLoggedOut = false;
+registerContinue.addEventListener("click",()=>{const address=registerEmail.value.trim(),secret=registerPassword.value,role=registerRole.value,name=registerName.value.trim();if(!address||!secret||!role||!name){say("Completa correo, contraseña, rol y nombre para continuar.",true);(!address?registerEmail:!secret?registerPassword:!role?registerRole:registerName).focus();return;}if(secret.length<8){say("La contraseña debe tener al menos 8 caracteres.",true);registerPassword.focus();return;}registerAccountCard.hidden=true;registerInstitutionCard.hidden=false;registerInstitutionCard.scrollIntoView({behavior:"smooth",block:"start"});say("Completa los datos de tu institución y continúa con el registro.");});
+registerBack.addEventListener("click",()=>{registerInstitutionCard.hidden=true;registerAccountCard.hidden=false;registerAccountCard.scrollIntoView({behavior:"smooth",block:"start"});});
 const accessColumns = panel.querySelector(".ania-access-columns");
 const registerEmail=registration.querySelector("#ania-register-email"),registerPassword=registration.querySelector("#ania-register-password"),registerRole=registration.querySelector("#ania-register-role"),registerName=registration.querySelector("#ania-register-name"),registerPhone=registration.querySelector("#ania-register-phone"),registerDepartment=registration.querySelector("#ania-register-department"),registerMunicipality=registration.querySelector("#ania-register-municipality"),registerSchoolSearch=registration.querySelector("#ania-register-school-search"),registerSchool=registration.querySelector("#ania-register-school"),registerHelp=registration.querySelector("#ania-register-role-help");
 const registrationApi="https://www.datos.gov.co/resource/cfw5-qzt5.json",registrationYear="2025";
@@ -64,7 +72,9 @@ const AUTH_REDIRECT_URL = "https://ania-git-ania-foundation-yerson-morenomosquer
 let authGeneration = 0;
 function setSession(session) {
   const signedIn = Boolean(session?.user);
-  registration.hidden = signedIn;
+  registration.hidden = signedIn || userExplicitlyLoggedOut;
+  loginCard.hidden = signedIn || !userExplicitlyLoggedOut;
+  if(!signedIn && !userExplicitlyLoggedOut){registerAccountCard.hidden=false;registerInstitutionCard.hidden=true;}
   state.textContent = signedIn ? "Sesión autenticada" : "Sin sesión";
   help.textContent = signedIn
     ? "Cuenta autenticada. Los módulos se habilitan según tu autorización institucional; sin conexión se utilizan datos locales cifrados y los cambios se revalidan al sincronizar."
@@ -389,6 +399,7 @@ if (!configured) {
     } finally { reset.disabled = false; }
   });
   logout.addEventListener("click", async () => {
+    userExplicitlyLoggedOut = true;
     logout.disabled = true;
     const { error } = await supabase.auth.signOut();
     if (error) say("No fue posible cerrar la sesión. Intenta nuevamente.", true);
