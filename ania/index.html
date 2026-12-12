@@ -474,6 +474,15 @@ html.ania-login-gate #ania-access .ania-primary-action{grid-column:1/-1;width:10
 #ania-register-municipality:disabled,#ania-register-school:disabled,#ania-register-school-search:disabled{opacity:.72;cursor:not-allowed;background:#e8edf1!important;color:#667786}
 #ania-register-municipality:not(:disabled),#ania-register-school:not(:disabled),#ania-register-school-search:not(:disabled){background:#fff!important;color:#18364d}
 
+
+/* Orden visual estricto del formulario: no adelantar acción antes de la ubicación. */
+.ania-registration-fields>#ania-register-role-help{grid-column:1/-1;order:5}
+.ania-registration-fields>#ania-register-submit{grid-column:1/-1;order:6;margin-top:6px}
+.ania-registration-fields>label:has(#ania-register-department){order:1}
+.ania-registration-fields>label:has(#ania-register-municipality){order:2}
+.ania-registration-fields>label:has(#ania-register-school-search){order:3}
+.ania-registration-fields>label:has(#ania-register-school){order:4}
+
 </style>
 </head>
 <body>
