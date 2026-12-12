@@ -64,7 +64,7 @@
     const active=(m.ania_role_assignments||[]).filter(r=>r.active).map(r=>r.role_key);
     const labels=active.map(r=>roleNames[r]||r);
     const eligible=active.some(r=>["academic_coordinator","administrative_staff","teacher"].includes(r))&&!active.includes("institution_admin")&&m.membership_status==="active";
-    const available=state.catalog.filter(p=>state.rolePermissions.some(g=>active.includes(g.role_key)&&g.permission_key===p.permission_key));
+    const available=state.catalog.filter(p=>state.rolePermissions.some(g=>active.includes(g.role_key)&&g.permission_key===p.permission_key)||(p.permission_key==="teachers.manage"&&active.includes("administrative_staff")));
     const controls=available.map(p=>{
      const ov=state.overrides.find(o=>o.membership_id===m.id&&o.permission_key===p.permission_key&&(!o.expires_at||new Date(o.expires_at)>new Date()));
      const selected=ov?.effect||"inherit";
