@@ -502,6 +502,14 @@ html.ania-login-gate #ania-access .ania-primary-action{grid-column:1/-1;width:10
 <label style="display:grid;gap:5px;font-size:12px;color:#53697b">Municipio<select id="ania-register-municipality" disabled style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit"><option value="">Selecciona primero un departamento</option></select></label>
 <label style="display:grid;gap:5px;font-size:12px;color:#53697b">Buscar colegio<input id="ania-register-school-search" type="search" maxlength="100" placeholder="Escribe el nombre del colegio" disabled style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit"></label>
 <label style="display:grid;gap:5px;font-size:12px;color:#53697b">Colegio / institución educativa<select id="ania-register-school" disabled style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit"><option value="">Selecciona primero un municipio</option></select></label>
+<div id="ania-teacher-fields" hidden>
+<div class="ania-form-section">Información académica del docente</div>
+<p class="ania-form-hint">Selecciona los datos que correspondan a tu carga académica en el colegio.</p>
+<label style="display:grid;gap:5px;font-size:12px;color:#53697b">Grados en los que dicta clase (puedes elegir varios)<select id="ania-register-grades" multiple size="5" disabled style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit"></select></label>
+<label style="display:grid;gap:5px;font-size:12px;color:#53697b">Grupos / salones donde dicta clase (puedes elegir varios)<select id="ania-register-groups" multiple size="6" disabled style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit"></select></label>
+<label style="display:grid;gap:5px;font-size:12px;color:#53697b">Áreas y asignaturas que dicta (puedes elegir varias)<select id="ania-register-subjects" multiple size="7" disabled style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit"></select></label>
+<p id="ania-teacher-structure-help" class="ania-form-hint">Selecciona el colegio para cargar su estructura académica.</p>
+</div>
 <p id="ania-register-role-help" class="ania-form-hint">Selecciona el departamento, municipio y colegio donde estudias o trabajas. El código oficial se consulta automáticamente.</p>
 <button id="ania-register-submit" class="ania-primary-action" type="button">Enviar solicitud de registro</button></div></section>
 
