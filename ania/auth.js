@@ -117,6 +117,7 @@ if (!configured) {
     if(registerRole.value!=="teacher")return;
     try{await loadTeacherRegistrationStructure();}catch(error){teacherStructure=null;teacherStructureHelp.textContent=error.message||"No se pudo cargar la estructura académica.";say(teacherStructureHelp.textContent,true);}
   });
+  registerRole.addEventListener("change",async()=>{if(registerRole.value==="teacher"&&registerSchool.value){try{await loadTeacherRegistrationStructure();}catch(error){teacherStructure=null;teacherStructureHelp.textContent=error.message||"No se pudo cargar la estructura académica.";say(teacherStructureHelp.textContent,true);}}});
   const { data: initial, error: sessionError } = await supabase.auth.getSession();
   if (sessionError) say("No fue posible consultar la sesión. Intenta nuevamente.", true);
   async function refreshAuthorization(user, generation = ++authGeneration) {
