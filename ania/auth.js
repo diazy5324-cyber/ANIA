@@ -109,9 +109,9 @@ if (!configured) {
     if(!data?.institution_id)throw new Error("El colegio seleccionado todavía no está registrado y activo en ANIA. Primero debe registrarse en ANIA.");
     teacherStructure=data;
     teacherGradeSelect.innerHTML='<option value="">Selecciona un grado</option>'+(data.grades||[]).map(g=>'<option value="'+g.id+'">'+g.name+'</option>').join("");teacherGradeSelect.disabled=!(data.grades||[]).length;teacherGradeAdd.disabled=!(data.grades||[]).length;
-    const areaName=x=>String(x?.area_name||x?.area||x?.areas?.nombre||"").trim();const areas=[...new Set((data.subjects||[]).map(areaName).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));
+    const areaName=x=>String(x?.area_name||x?.area||x?.areas?.nombre||"").trim();const menAreaOrder=["Ciencias Naturales y Educación Ambiental","Ciencias Sociales, Historia, Geografía, Constitución Política y Democracia","Educación Artística","Educación Ética y en Valores Humanos","Educación Física, Recreación y Deportes","Educación Religiosa","Humanidades, Lengua Castellana e Idiomas Extranjeros","Matemáticas","Tecnología e Informática"];const availableAreas=new Set((data.subjects||[]).map(areaName).filter(Boolean));const areas=menAreaOrder.filter(area=>availableAreas.has(area));
     teacherArea.innerHTML='<option value="">Selecciona el área</option>'+areas.map(x=>'<option value="'+x.replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'">'+x+'</option>').join("");
-    teacherArea.disabled=!areas.length;teacherStructureHelp.textContent="Elige tus grados, después el área y las asignaturas. Escribe el nombre de tu salón.";
+    teacherArea.disabled=!areas.length;teacherStructureHelp.textContent="Selecciona tus grados, el área y una o varias asignaturas. Las opciones siguen la estructura académica registrada para tu colegio. Escribe tu salón.";
   }
   registerSchool.addEventListener("change",async()=>{
     if(registerRole.value!=="teacher")return;
