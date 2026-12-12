@@ -27,7 +27,7 @@ const registerEmail=registration.querySelector("#ania-register-email"),registerP
 const registrationApi="https://www.datos.gov.co/resource/cfw5-qzt5.json",registrationYear="2025";
 const teacherFields=registration.querySelector("#ania-teacher-fields"),teacherGrades=registration.querySelector("#ania-register-grades"),teacherGroups=registration.querySelector("#ania-register-groups"),teacherSubjects=registration.querySelector("#ania-register-subjects"),teacherStructureHelp=registration.querySelector("#ania-teacher-structure-help");
 let teacherStructure=null;
-function selectedOptions(select){return [...select.selectedOptions].map(option=>({id:option.value,name:option.textContent,area:option.dataset.area||null}));}
+function selectedOptions(select){return [...select.selectedOptions].map(option=>{const area=option.dataset.area||null,label=option.textContent;return {id:option.value,name:area&&label.startsWith(area+" · ")?label.slice(area.length+3):label,area};});}
 function fillMultiSelect(select,items,placeholder){select.innerHTML="";if(!items.length){const option=document.createElement("option");option.value="";option.textContent=placeholder;select.append(option);select.disabled=true;return;}items.forEach(item=>{const option=document.createElement("option");option.value=item.id;option.textContent=item.area?item.area+" · "+item.name:item.name;if(item.area)option.dataset.area=item.area;select.append(option);});select.disabled=false;}
 
 let registrationDepartments=[],registrationMunicipalities=[],registrationSchools=[];
