@@ -483,6 +483,69 @@ html.ania-login-gate #ania-access .ania-primary-action{grid-column:1/-1;width:10
 .ania-registration-fields>label:has(#ania-register-school-search){order:3}
 .ania-registration-fields>label:has(#ania-register-school){order:4}
 
+
+/* Registro horizontal en tres paneles: datos, institución y acceso. */
+html.ania-login-gate #ania-access{padding:12px clamp(12px,2vw,30px)!important;gap:8px;overflow-x:hidden}
+.ania-access-brand,.ania-access-intro,#ania-auth-message{max-width:1500px!important}
+.ania-access-brand{padding:0 2px}
+.ania-access-mark{width:36px;height:36px;border-radius:11px;font-size:21px}
+.ania-access-brand h1{font-size:21px}
+.ania-access-brand p{font-size:10px}
+.ania-access-intro{font-size:11px;line-height:1.35;margin:0 auto 2px!important}
+html.ania-login-gate #ania-access .ania-access-columns{width:100%;max-width:1500px;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr) minmax(0,.95fr);gap:10px;align-items:stretch}
+#ania-role-registration{display:contents}
+html.ania-login-gate #ania-access .ania-access-card{min-width:0;padding:13px 14px;border-radius:13px}
+.ania-card-heading{gap:8px;margin-bottom:9px}
+.ania-card-heading h3{font-size:15px!important;margin-bottom:2px!important}
+.ania-card-heading p{font-size:10px;line-height:1.35}
+.ania-step{flex-basis:27px;width:27px;height:27px;border-radius:8px;font-size:10px}
+.ania-registration-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.ania-registration-fields>label{gap:3px!important;font-size:10px!important;min-width:0}
+html.ania-login-gate #ania-access input,html.ania-login-gate #ania-access select{min-height:34px!important;padding:7px 9px!important;border-radius:8px!important;font-size:11px!important}
+.ania-form-section{margin-top:1px;padding:5px 0 3px;font-size:9px;letter-spacing:.8px}
+.ania-registration-fields>label:has(#ania-register-department),
+.ania-registration-fields>label:has(#ania-register-municipality),
+.ania-registration-fields>label:has(#ania-register-school-search),
+.ania-registration-fields>label:has(#ania-register-school){grid-column:1/-1}
+.ania-institution-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.ania-institution-fields>.ania-form-section,
+.ania-institution-fields>#ania-teacher-fields,
+.ania-institution-fields>#ania-register-role-help,
+.ania-institution-fields>#ania-register-submit{grid-column:1/-1}
+#ania-teacher-fields[hidden]{display:none!important}
+#ania-teacher-fields:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;min-width:0}
+#ania-teacher-fields>.ania-form-section,
+#ania-teacher-fields>.ania-form-hint,
+#ania-teacher-fields>.ania-subject-field{grid-column:1/-1}
+#ania-teacher-fields>label,#ania-teacher-fields>.ania-teacher-grade-field{min-width:0;display:grid;gap:4px;font-size:10px;color:#e1edf2}
+#ania-teacher-fields input,#ania-teacher-fields select{width:100%;min-width:0}
+.ania-grade-picker{display:flex;gap:5px;align-items:center}
+.ania-grade-picker select{flex:1}
+.ania-grade-picker button{min-height:34px!important;padding:6px 9px!important;background:#e8f4f5;color:#126b73;font-size:10px}
+.ania-selected-grades,.ania-subject-options{display:flex;flex-wrap:wrap;gap:4px}
+.ania-subject-field{display:grid;gap:4px;font-size:10px;color:#e1edf2}
+.ania-subject-options label{font-size:10px!important;padding:3px 5px!important}
+.ania-subject-options input[type=checkbox]{width:auto!important;min-height:auto!important}
+.ania-form-hint{font-size:9px;line-height:1.35}
+html.ania-login-gate #ania-access .ania-primary-action{min-height:36px;padding:7px 10px!important;font-size:11px}
+#ania-login-form{gap:8px!important}
+#ania-login-form label{gap:3px;font-size:10px!important}
+#ania-login-form button{min-height:35px;padding:7px 10px!important;font-size:11px}
+#ania-login-card{height:fit-content}
+@media(max-width:1050px){
+ html.ania-login-gate #ania-access .ania-access-columns{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #ania-login-card{grid-column:1/-1}
+}
+@media(max-width:680px){
+ html.ania-login-gate #ania-access{padding:12px!important}
+ html.ania-login-gate #ania-access .ania-access-columns{grid-template-columns:minmax(0,1fr);gap:9px}
+ #ania-login-card{grid-column:auto}
+ html.ania-login-gate #ania-access .ania-access-card{padding:13px}
+ .ania-registration-fields,.ania-institution-fields{grid-template-columns:minmax(0,1fr)}
+ .ania-form-section,.ania-institution-fields>#ania-teacher-fields,.ania-institution-fields>#ania-register-role-help,.ania-institution-fields>#ania-register-submit{grid-column:1}
+ #ania-teacher-fields:not([hidden]){grid-template-columns:minmax(0,1fr)}
+}
+
 </style>
 </head>
 <body>
@@ -491,27 +554,40 @@ html.ania-login-gate #ania-access .ania-primary-action{grid-column:1/-1;width:10
   <div class="ania-access-brand"><span class="ania-access-mark">A</span><div><h1>ANIA</h1><p>Plataforma educativa integral</p></div><span class="ania-access-state" id="ania-auth-state">Sin sesión</span></div>
   <p id="ania-auth-help" class="ania-access-intro" style="margin:0 0 18px">Inicia sesión con tu cuenta institucional. Los permisos se validan de forma segura antes de permitir el acceso.</p>
   <div class="ania-access-columns">
-<section id="ania-role-registration" class="ania-access-card ania-registration-card" aria-labelledby="ania-register-title"><div class="ania-card-heading"><span class="ania-step">01</span><div><h3 id="ania-register-title">Crear cuenta</h3><p>Registra tus datos y solicita vinculación a tu institución. La administración general revisará y aprobará el perfil.</p></div></div><div class="ania-registration-fields"><div class="ania-form-section">Datos de acceso</div>
-
-<label style="display:grid;gap:5px;font-size:12px;color:#53697b">Correo electrónico<input id="ania-register-email" type="email" autocomplete="email" required placeholder="tu correo electrónico" style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit"></label>
-<label style="display:grid;gap:5px;font-size:12px;color:#53697b">Contraseña<input id="ania-register-password" type="password" autocomplete="new-password" minlength="8" required placeholder="Mínimo 8 caracteres" style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit"></label>
-<label style="display:grid;gap:5px;font-size:12px;color:#53697b">Quiero registrarme como<select id="ania-register-role" required style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit"><option value="">Selecciona tu rol</option><option value="rector">Rector / rectora</option><option value="academic_coordinator">Coordinador académico</option><option value="teacher">Docente</option><option value="administrative_staff">Secretaría</option><option value="student">Estudiante</option></select></label>
-<div class="ania-form-section">Datos personales</div><label style="display:grid;gap:5px;font-size:12px;color:#53697b">Nombre completo<input id="ania-register-name" maxlength="160" autocomplete="name" placeholder="Nombres y apellidos" required style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit"></label>
-<label style="display:grid;gap:5px;font-size:12px;color:#53697b">Teléfono<input id="ania-register-phone" maxlength="40" autocomplete="tel" placeholder="Teléfono de contacto" style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit"></label>
-<div class="ania-form-section">Ubicación de la institución</div><label style="display:grid;gap:5px;font-size:12px;color:#53697b">Departamento<select id="ania-register-department" style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit"><option value="">Cargando departamentos…</option></select></label>
-<label style="display:grid;gap:5px;font-size:12px;color:#53697b">Municipio<select id="ania-register-municipality" disabled style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit"><option value="">Selecciona primero un departamento</option></select></label>
-<label style="display:grid;gap:5px;font-size:12px;color:#53697b">Buscar colegio<input id="ania-register-school-search" type="search" maxlength="100" placeholder="Escribe el nombre del colegio" disabled style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit"></label>
-<label style="display:grid;gap:5px;font-size:12px;color:#53697b">Colegio / institución educativa<select id="ania-register-school" disabled style="padding:11px;border:1px solid #dce5ec;border-radius:9px;font:inherit"><option value="">Selecciona primero un municipio</option></select></label>
-<div id="ania-teacher-fields" hidden style="max-width:100%">
-<div class="ania-form-section">Información académica</div>
-<div style="display:grid;gap:5px"><label for="ania-register-grade-select" style="font-size:12px;color:#53697b">Grados en los que dictas clase</label><div style="display:flex;gap:6px;align-items:center"><select id="ania-register-grade-select" disabled style="flex:1;min-width:0;padding:9px;border:1px solid #dce5ec;border-radius:9px;font:inherit"><option value="">Selecciona un grado</option></select><button id="ania-register-grade-add" type="button" disabled style="padding:9px 12px;border-radius:9px;background:#e8f4f5;color:#126b73;font-size:12px;font-weight:700">Agregar</button></div><div id="ania-register-grades" style="display:flex;flex-wrap:wrap;gap:5px"></div></div>
-<label style="display:grid;gap:4px;font-size:12px;color:#53697b">Área<select id="ania-register-area" disabled style="padding:9px;border:1px solid #dce5ec;border-radius:9px;font:inherit"><option value="">Selecciona el área</option></select></label>
-<div style="display:grid;gap:5px"><strong style="font-size:12px;color:#53697b">Asignaturas que dictas</strong><div id="ania-register-subjects" style="display:flex;flex-wrap:wrap;gap:5px"></div></div>
-<label style="display:grid;gap:4px;font-size:12px;color:#53697b">Salón o salones<input id="ania-register-classrooms-manual" type="text" maxlength="300" placeholder="Ej.:  salón 1, laboratorio" style="padding:9px;border:1px solid #dce5ec;border-radius:9px;font:inherit"></label>
-<p id="ania-teacher-structure-help" class="ania-form-hint">Selecciona tu colegio para cargar los grados y asignaturas.</p>
-</div>
-<p id="ania-register-role-help" class="ania-form-hint">Selecciona el departamento, municipio y colegio donde estudias o trabajas. El código oficial se consulta automáticamente.</p>
-<button id="ania-register-submit" class="ania-primary-action" type="button">Enviar solicitud de registro</button></div></section>
+<section id="ania-role-registration" aria-label="Crear cuenta">
+  <div class="ania-access-card ania-registration-card" id="ania-register-account-card">
+    <div class="ania-card-heading"><span class="ania-step">01</span><div><h3 id="ania-register-title">Crear cuenta</h3><p>Completa tus datos personales y selecciona el rol que deseas solicitar.</p></div></div>
+    <div class="ania-registration-fields">
+      <div class="ania-form-section">Datos de acceso</div>
+      <label>Correo electrónico<input id="ania-register-email" type="email" autocomplete="email" required placeholder="tu correo electrónico"></label>
+      <label>Contraseña<input id="ania-register-password" type="password" autocomplete="new-password" minlength="8" required placeholder="Mínimo 8 caracteres"></label>
+      <label class="ania-register-role-field">Quiero registrarme como<select id="ania-register-role" required><option value="">Selecciona tu rol</option><option value="rector">Rector / rectora</option><option value="academic_coordinator">Coordinador académico</option><option value="teacher">Docente</option><option value="administrative_staff">Secretaría</option><option value="student">Estudiante</option></select></label>
+      <div class="ania-form-section">Datos personales</div>
+      <label>Nombre completo<input id="ania-register-name" maxlength="160" autocomplete="name" placeholder="Nombres y apellidos" required></label>
+      <label>Teléfono<input id="ania-register-phone" maxlength="40" autocomplete="tel" placeholder="Teléfono de contacto"></label>
+    </div>
+  </div>
+  <div class="ania-access-card ania-institution-card" id="ania-register-institution-card">
+    <div class="ania-card-heading"><span class="ania-step">02</span><div><h3>Institución y asignación académica</h3><p>Indica dónde estudias o trabajas. Si eres docente, completa también tu información académica.</p></div></div>
+    <div class="ania-registration-fields ania-institution-fields">
+      <div class="ania-form-section">Ubicación de la institución</div>
+      <label>Departamento<select id="ania-register-department"><option value="">Cargando departamentos…</option></select></label>
+      <label>Municipio<select id="ania-register-municipality" disabled><option value="">Selecciona primero un departamento</option></select></label>
+      <label>Buscar colegio<input id="ania-register-school-search" type="search" maxlength="100" placeholder="Escribe el nombre del colegio" disabled></label>
+      <label>Colegio / institución educativa<select id="ania-register-school" disabled><option value="">Selecciona primero un municipio</option></select></label>
+      <div id="ania-teacher-fields" hidden>
+        <div class="ania-form-section">Información académica del docente</div>
+        <div class="ania-teacher-grade-field"><label for="ania-register-grade-select">Grados en los que dictas clase</label><div class="ania-grade-picker"><select id="ania-register-grade-select" disabled><option value="">Selecciona un grado</option></select><button id="ania-register-grade-add" type="button" disabled>Agregar</button></div><div id="ania-register-grades" class="ania-selected-grades"></div></div>
+        <label>Área<select id="ania-register-area" disabled><option value="">Selecciona el área</option></select></label>
+        <div class="ania-subject-field"><strong>Asignaturas que dictas</strong><div id="ania-register-subjects" class="ania-subject-options"></div></div>
+        <label>Salón o salones<input id="ania-register-classrooms-manual" type="text" maxlength="300" placeholder="Ej.: salón 1, laboratorio"></label>
+        <p id="ania-teacher-structure-help" class="ania-form-hint">Selecciona tu colegio para cargar los grados y asignaturas.</p>
+      </div>
+      <p id="ania-register-role-help" class="ania-form-hint">Selecciona el departamento, municipio y colegio donde estudias o trabajas. El código oficial se consulta automáticamente.</p>
+      <button id="ania-register-submit" class="ania-primary-action" type="button">Enviar solicitud de registro</button>
+    </div>
+  </div>
+</section>
 
   <section id="ania-login-card" class="ania-access-card" aria-labelledby="ania-login-title"><div class="ania-card-heading"><span class="ania-step">02</span><div><h3 id="ania-login-title">Iniciar sesión</h3><p>Entra al espacio correspondiente a uno de tus roles autorizados.</p></div></div>
   <form id="ania-login-form" style="display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:end">
