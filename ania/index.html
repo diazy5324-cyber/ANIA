@@ -576,6 +576,91 @@ html.ania-login-gate #ania-access .ania-primary-action{min-height:36px;padding:7
  #ania-teacher-fields>label:has(#ania-register-area){grid-column:1}
 }
 
+
+/* Ajuste final de presentación del registro: una etapa visible, legible y adaptable. */
+html.ania-login-gate #ania-access{
+  width:min(100% - 28px,1120px)!important;
+  min-height:0!important;height:auto!important;
+  margin:clamp(18px,5vh,54px) auto!important;
+  padding:clamp(20px,3vw,34px)!important;
+  border:1px solid #ffffff26!important;border-radius:24px!important;
+  background:linear-gradient(145deg,#102f49 0%,#164c65 58%,#176b72 100%)!important;
+  box-shadow:0 24px 70px #071d3155!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;
+  gap:15px!important;overflow:visible!important;
+}
+html.ania-login-gate #ania-access .ania-access-columns{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  width:100%!important;max-width:960px!important;gap:14px!important;
+  align-items:start!important;
+}
+#ania-role-registration{display:block!important;width:100%;min-width:0}
+html.ania-login-gate #ania-access .ania-access-card{
+  width:100%;max-width:960px;min-width:0;padding:clamp(18px,2.5vw,28px)!important;
+  border:1px solid #ffffff35!important;border-radius:18px!important;
+  background:#ffffff12!important;box-shadow:0 12px 30px #071d3122!important;
+}
+.ania-card-heading{align-items:center!important;gap:13px!important;margin-bottom:19px!important}
+.ania-card-heading h3{font-size:clamp(18px,2vw,22px)!important;line-height:1.2!important}
+.ania-card-heading p{font-size:12px!important;line-height:1.55!important}
+.ania-step{width:38px!important;height:38px!important;flex-basis:38px!important;font-size:12px!important}
+.ania-registration-fields{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px 16px!important}
+.ania-registration-fields>label,#ania-teacher-fields>label,#ania-teacher-fields>.ania-teacher-grade-field{
+  display:grid!important;gap:6px!important;min-width:0;color:#f0f6f8!important;font-size:12px!important;
+}
+html.ania-login-gate #ania-access input:not([type=checkbox]),html.ania-login-gate #ania-access select{
+  width:100%;min-width:0;min-height:44px!important;padding:10px 12px!important;
+  border:1px solid #d7e5eb!important;border-radius:10px!important;
+  background:#fff!important;color:#17384e!important;font-size:13px!important;
+}
+.ania-form-section{margin:5px 0 0!important;padding:9px 0 7px!important;font-size:10px!important}
+.ania-registration-fields>label:has(#ania-register-department),
+.ania-registration-fields>label:has(#ania-register-municipality),
+.ania-registration-fields>label:has(#ania-register-school-search),
+.ania-registration-fields>label:has(#ania-register-school){grid-column:span 1!important}
+.ania-registration-fields>.ania-form-section,
+.ania-registration-fields>#ania-register-role-help,
+.ania-registration-fields>#ania-teacher-fields,
+.ania-registration-fields>#ania-register-submit{grid-column:1/-1!important}
+.ania-registration-fields>#ania-register-continue{grid-column:1/-1!important}
+.ania-form-hint{font-size:11px!important;line-height:1.5!important}
+.ania-institution-fields{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:13px 16px!important}
+.ania-institution-fields>.ania-form-section{grid-column:1/-1!important}
+#ania-teacher-fields:not([hidden]){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:13px 16px!important}
+#ania-teacher-fields>.ania-form-section,#ania-teacher-fields>.ania-subject-field,#ania-teacher-fields>#ania-teacher-structure-help{grid-column:1/-1!important}
+#ania-teacher-fields>.ania-teacher-grade-field,#ania-teacher-fields>label:has(#ania-register-area){grid-column:auto!important}
+.ania-grade-picker{display:flex;gap:8px;min-width:0}
+.ania-grade-picker select{flex:1;min-width:0}
+.ania-grade-picker button{min-height:42px!important;padding:8px 14px!important}
+.ania-selected-grades,.ania-subject-options{display:flex;flex-wrap:wrap;gap:7px!important}
+.ania-subject-options label{font-size:11px!important;padding:7px 9px!important;background:#ffffff12!important;border-color:#ffffff35!important;border-radius:9px!important}
+html.ania-login-gate #ania-access .ania-primary-action{
+  min-height:46px!important;padding:11px 18px!important;border-radius:11px!important;
+  font-size:13px!important;font-weight:800!important;letter-spacing:.1px;
+}
+#ania-register-back{margin:0 0 15px!important;min-height:38px;padding:8px 12px!important;border:1px solid #ffffff45;background:#ffffff12;color:#fff}
+#ania-login-card{width:100%;max-width:560px;grid-column:1!important}
+#ania-login-form{grid-template-columns:minmax(0,1fr)!important}
+#ania-auth-message{max-width:960px!important;min-height:20px;font-size:12px!important;line-height:1.5}
+@media(max-width:680px){
+ html.ania-login-gate #ania-access{width:calc(100% - 20px)!important;margin:10px auto!important;padding:17px 13px!important;border-radius:18px!important;gap:12px!important}
+ .ania-access-brand,.ania-access-intro{width:100%!important}
+ .ania-access-state{font-size:10px;padding:5px 8px}
+ .ania-registration-fields,.ania-institution-fields{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+ .ania-registration-fields>label:has(#ania-register-department),
+ .ania-registration-fields>label:has(#ania-register-municipality),
+ .ania-registration-fields>label:has(#ania-register-school-search),
+ .ania-registration-fields>label:has(#ania-register-school){grid-column:1!important}
+ #ania-teacher-fields:not([hidden]){grid-template-columns:minmax(0,1fr)!important}
+ #ania-teacher-fields>.ania-teacher-grade-field,
+ #ania-teacher-fields>label:has(#ania-register-area){grid-column:1!important}
+ html.ania-login-gate #ania-access .ania-access-card{padding:16px!important}
+ .ania-card-heading{align-items:flex-start!important}
+}
+@media(min-width:681px) and (max-width:980px){
+ html.ania-login-gate #ania-access{width:calc(100% - 32px)!important}
+}
+
 </style>
 </head>
 <body>
