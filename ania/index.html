@@ -804,7 +804,18 @@ html.ania-login-gate #ania-access #ania-register-back{
         <p id="ania-teacher-structure-help" class="ania-form-hint">Selecciona tu colegio para cargar los grados y asignaturas.</p>
       </div>
       <p id="ania-register-role-help" class="ania-form-hint">Selecciona el departamento, municipio y colegio donde estudias o trabajas. El código oficial se consulta automáticamente.</p>
-      <button id="ania-register-submit" class="ania-primary-action" type="button">Enviar solicitud de registro</button>
+      <button id="ania-register-submit" class="ania-primary-action" type="button">Enviar código de registro</button>
+      <div id="ania-register-code-panel" hidden style="grid-column:1/-1;margin-top:12px;padding:16px;border:1px solid #8dd9cf;border-radius:12px;background:#ffffff12">
+        <strong style="display:block;margin-bottom:6px">Verifica tu correo electrónico</strong>
+        <p style="margin:0 0 10px;font-size:13px;color:inherit">Te enviamos un código de 6 dígitos. Abre tu correo, copia el código y escríbelo aquí para confirmar tu cuenta y completar el registro.</p>
+        <label style="display:grid;gap:6px;max-width:320px">Código de verificación
+          <input id="ania-register-email-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="Ej.: 123456">
+        </label>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+          <button id="ania-register-verify-code" class="ania-primary-action" type="button" style="flex:1">Verificar código</button>
+          <button id="ania-register-resend-code" class="ania-secondary-action" type="button">Reenviar código</button>
+        </div>
+      </div>
     </div>
   </div>
 </section>
