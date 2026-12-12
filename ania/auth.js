@@ -258,24 +258,25 @@ if (!configured) {
   window.addEventListener("ania:authorization", async event => {
     const context=event.detail||{};if(!context.user)return;
     const metadata=context.user.user_metadata||{},requestedRole=metadata.requested_role;
-    const validRoles=["rector","academic_coordinator","teacher","administrative_staff","student"];
-    if(validRoles.includes(requestedRole)&&roleRequestSubmittedFor!==context.user.id){
+    if(requestedRole==="rector"&&roleRequestSubmittedFor!==context.user.id){
       roleRequestSubmittedFor=context.user.id;
-      const common={user_id:context.user.id,applicant_name:String(metadata.full_name||context.user.email||"").slice(0,160),applicant_phone:String(metadata.phone||"").slice(0,40)||null,applicant_email:context.user.email,institution_name:String(metadata.requested_institution_name||"").slice(0,200),institution_code:String(metadata.requested_institution_code||"").slice(0,20),department_code:String(metadata.requested_department_code||"").slice(0,20),department_name:String(metadata.requested_department_name||"").slice(0,120),municipality_code:String(metadata.requested_municipality_code||"").slice(0,20),municipality_name:String(metadata.requested_municipality_name||"").slice(0,120),status:"pending"};
-      const table=requestedRole==="rector"?"ania_institution_requests":"ania_role_requests",payload=requestedRole==="rector"?common:{...common,requested_role:requestedRole};
-      const {data:existingRequest,error:lookupError}=await supabase.from(table).select("id").eq("user_id",context.user.id).eq("status","pending").maybeSingle();
-      if(lookupError){roleRequestSubmittedFor="";say("Tu cuenta está creada, pero no se pudo verificar tu solicitud. "+lookupError.message,true);}
-      else if(!existingRequest){const {error:requestError}=await supabase.from(table).insert(payload);if(requestError){roleRequestSubmittedFor="";say("Tu cuenta está creada, pero no se pudo enviar la solicitud institucional. "+requestError.message,true);}else say(requestedRole==="rector"?"Solicitud de registro institucional enviada. La administración general revisará el colegio y tu perfil de rector.":"Solicitud enviada. La administración general revisará el colegio y autorizará tu perfil antes de habilitar los módulos.");}
-      else say("Ya tienes una solicitud institucional pendiente de revisión.");
+      const request={user_id:context.user.id,applicant_name:String(metadata.full_name||context.user.email||"").slice(0,160),applicant_phone:String(metadata.phone||"").slice(0,40)||null,applicant_email:context.user.email,institution_name:String(metadata.requested_institution_name||"").slice(0,200),institution_code:String(metadata.requested_institution_code||"").slice(0,20),department_code:String(metadata.requested_department_code||"").slice(0,20),department_name:String(metadata.requested_department_name||"").slice(0,120),municipality_code:String(metadata.requested_municipality_code||"").slice(0,20),municipality_name:String(metadata.requested_municipality_name||"").slice(0,120),status:"pending"};
+      const {data:existingRequest,error:lookupError}=await supabase.from("ania_institution_requests").select("id").eq("user_id",context.user.id).eq("status","pending").maybeSingle();
+      if(lookupError){roleRequestSubmittedFor="";say("Tu cuenta está creada, pero no se pudo verificar tu solicitud institucional. "+lookupError.message,true);}
+      else if(!existingRequest){const {error:requestError}=await supabase.from("ania_institution_requests").insert(request);if(requestError){roleRequestSubmittedFor="";say("Tu cuenta está creada, pero no se pudo enviar la solicitud institucional. "+requestError.message,true);}else say("Solicitud de rectoría enviada para revisión de administración general.");}
+      else say("Ya tienes una solicitud de rectoría pendiente.");
+    }else if(["teacher","academic_coordinator","administrative_staff","student"].includes(requestedRole)&&roleRequestSubmittedFor!==context.user.id){
+      roleRequestSubmittedFor=context.user.id;
+      say("Tu solicitud institucional fue creada de forma segura y está pendiente de aprobación. No se activan permisos automáticamente.");
     }
-  if (context.error) {
+    if (context.error) {
       say(context.error, true);
       return;
     }
     if (context.ready && !context.roles?.length && !context.globalRoles?.includes("platform_admin")) {
-      say("Tu cuenta está autenticada, pero aún no tiene una vinculación ni un rol institucional activo. Un administrador de ANIA debe invitarte y asignarte el perfil correspondiente. Por seguridad, crear una cuenta no concede permisos automáticamente.", true);
+      say("Tu cuenta está autenticada, pero aún no tiene una vinculación ni un rol institucional activo. Tu solicitud debe ser aprobada antes de acceder a los módulos.", true);
     }
-  });
+  });;
   const currentAuthorization = window.ANIA_AUTH_CONTEXT;
   if (currentAuthorization?.user) window.dispatchEvent(new CustomEvent("ania:authorization", { detail: currentAuthorization }));
   if (currentAuthorization?.user && currentAuthorization.ready && !currentAuthorization.error && !currentAuthorization.roles?.length && !currentAuthorization.globalRoles?.includes("platform_admin")) {
