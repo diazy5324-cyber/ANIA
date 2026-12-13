@@ -12,11 +12,11 @@
   return '<div style="margin-top:9px;font-size:12px;color:#53697b;line-height:1.7"><strong>Grados:</strong> '+esc((d.grades||[]).join(", ")||"No indicados")+'<br><strong>Grupos:</strong> '+esc((d.groups||[]).join(", ")||"No indicados")+'<br><strong>Salones:</strong> '+esc((d.classrooms||[]).join(", ")||"No indicados")+'<br><strong>Áreas y asignaturas:</strong> '+esc(subjects.join(", ")||"No indicadas")+'</div>';
  }
  function cardInstitution(r){
-  return '<article style="border:1px solid #e1e9ef;border-radius:12px;padding:14px;background:#fff"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><strong>'+esc(r.institution_name)+'</strong>'+statusPill(r.status)+'</div><p style="margin:7px 0;color:#53697b;font-size:12px">'+esc(r.applicant_name)+' · '+esc(r.applicant_email)+' · '+esc(r.applicant_phone||"Sin teléfono")+'</p><p style="margin:0;color:#68798a;font-size:12px">'+esc(r.department_name)+' · '+esc(r.municipality_name)+(r.institution_code?" · Código: "+esc(r.institution_code):"")+'</p>'+(r.status==="pending"?'<button type="button" data-approve-institution="'+esc(r.id)+'" style="margin-top:12px;border:0;border-radius:9px;background:#17643b;color:white;padding:9px 13px;font-weight:700">Aprobar registro y activar rectoría</button>':'<small style="display:block;margin-top:8px;color:#68798a">Revisada: '+esc(r.reviewed_at?new Date(r.reviewed_at).toLocaleString("es-CO"):"—")+'</small>')+'</article>';
+  return '<article style="border:1px solid #e1e9ef;border-radius:12px;padding:14px;background:#fff"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><strong>'+esc(r.institution_name)+'</strong>'+statusPill(r.status)+'</div><p style="margin:7px 0;color:#53697b;font-size:12px">'+esc(r.applicant_name)+' · '+esc(r.applicant_email)+' · '+esc(r.applicant_phone||"Sin teléfono")+'</p><p style="margin:0;color:#68798a;font-size:12px">'+esc(r.department_name)+' · '+esc(r.municipality_name)+(r.institution_code?" · Código: "+esc(r.institution_code):"")+'</p>'+(r.status==="pending"?'<button type="button" data-approve-institution="'+esc(r.id)+'" style="margin-top:12px;border:0;border-radius:9px;background:#17643b;color:white;padding:9px 13px;font-weight:700">Aprobar registro y activar rectoría</button><button type="button" data-reject-institution="'+esc(r.id)+'"" style="margin:12px 0 0 7px;border:1px solid #e2c6c4;border-radius:9px;background:#fff;color:#a33b35;padding:9px 13px;font-weight:700">Rechazar</button>':'<small style="display:block;margin-top:8px;color:#68798a">Revisada: '+esc(r.reviewed_at?new Date(r.reviewed_at).toLocaleString("es-CO"):"—")+'</small>')+'</article>';
  }
  function cardRole(r){
   const name=roleNames[r.requested_role]||r.requested_role;
-  return '<article style="border:1px solid #e1e9ef;border-radius:12px;padding:14px;background:#fff"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><strong>'+esc(name)+' · '+esc(r.applicant_name)+'</strong>'+statusPill(r.status)+'</div><p style="margin:7px 0;color:#53697b;font-size:12px">'+esc(r.applicant_email)+' · '+esc(r.applicant_phone||"Sin teléfono")+'</p><p style="margin:0;color:#68798a;font-size:12px">'+esc(r.institution_name)+(r.institution_code?" · Código: "+esc(r.institution_code):"")+(r.department_name?" · "+esc(r.department_name):"")+(r.municipality_name?" · "+esc(r.municipality_name):"")+'</p>'+(r.requested_role==="teacher"?teacherSummary(r.teacher_details):"")+(r.status==="pending"?'<button type="button" data-approve-role="'+esc(r.id)+'" style="margin-top:12px;border:0;border-radius:9px;background:#17643b;color:white;padding:9px 13px;font-weight:700">Aprobar vinculación</button>':'<small style="display:block;margin-top:8px;color:#68798a">Revisada: '+esc(r.reviewed_at?new Date(r.reviewed_at).toLocaleString("es-CO"):"—")+'</small>')+'</article>';
+  return '<article style="border:1px solid #e1e9ef;border-radius:12px;padding:14px;background:#fff"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><strong>'+esc(name)+' · '+esc(r.applicant_name)+'</strong>'+statusPill(r.status)+'</div><p style="margin:7px 0;color:#53697b;font-size:12px">'+esc(r.applicant_email)+' · '+esc(r.applicant_phone||"Sin teléfono")+'</p><p style="margin:0;color:#68798a;font-size:12px">'+esc(r.institution_name)+(r.institution_code?" · Código: "+esc(r.institution_code):"")+(r.department_name?" · "+esc(r.department_name):"")+(r.municipality_name?" · "+esc(r.municipality_name):"")+'</p>'+(r.requested_role==="teacher"?teacherSummary(r.teacher_details):"")+(r.status==="pending"?'<button type="button" data-approve-role="'+esc(r.id)+'" style="margin-top:12px;border:0;border-radius:9px;background:#17643b;color:white;padding:9px 13px;font-weight:700">Aprobar vinculación</button><button type="button" data-reject-role="'+esc(r.id)+'"" style="margin:12px 0 0 7px;border:1px solid #e2c6c4;border-radius:9px;background:#fff;color:#a33b35;padding:9px 13px;font-weight:700">Rechazar</button>':'<small style="display:block;margin-top:8px;color:#68798a">Revisada: '+esc(r.reviewed_at?new Date(r.reviewed_at).toLocaleString("es-CO"):"—")+'</small>')+'</article>';
  }
  function render(){
   const pendingI=state.institutions.filter(x=>x.status==="pending"),historyI=state.institutions.filter(x=>x.status!=="pending");
@@ -30,8 +30,10 @@
    (historyR.length?'<details style="margin-top:14px"><summary style="cursor:pointer;color:#245b88;font-weight:700;font-size:12px">Historial de vinculaciones ('+historyR.length+')</summary><div style="display:grid;gap:9px;margin-top:10px">'+historyR.map(cardRole).join("")+'</div></details>':'')+
    '<p class="notice" style="margin-top:16px">La aprobación de una solicitud de rectoría registra o activa la institución y vincula al rector. La aprobación de una solicitud por rol requiere que la institución esté activa. Esta bandeja no modifica los datos enviados por el solicitante.</p></section>';
   host.querySelector("#ania-requests-refresh")?.addEventListener("click",load);
-  host.querySelectorAll("[data-approve-institution]").forEach(b=>b.addEventListener("click",()=>approve(b,"approve_ania_institution_request","p_request_id","Aprobar el registro de esta institución y activar la cuenta de rectoría?")));
-  host.querySelectorAll("[data-approve-role]").forEach(b=>b.addEventListener("click",()=>approve(b,"approve_ania_role_request","p_request_id","Aprobar esta vinculación y activar el rol solicitado?")));
+  host.querySelectorAll("[data-approve-institution]").forEach(b=>b.addEventListener("click",()=>approve(b,"approve_ania_institution_request",b.dataset.approveInstitution,"Aprobar el registro de esta institución y activar la cuenta de rectoría?")));
+  host.querySelectorAll("[data-approve-role]").forEach(b=>b.addEventListener("click",()=>approve(b,"approve_ania_role_request",b.dataset.approveRole,"Aprobar esta vinculación y activar el rol solicitado?")));
+  host.querySelectorAll("[data-reject-institution]").forEach(b=>b.addEventListener("click",()=>reject(b,"reject_ania_institution_request",b.dataset.rejectInstitution,"Rechazar esta solicitud institucional?")));
+  host.querySelectorAll("[data-reject-role]").forEach(b=>b.addEventListener("click",()=>reject(b,"reject_ania_role_request",b.dataset.rejectRole,"Rechazar esta solicitud de vinculación?")));
  }
  async function load(){
   if(state.loading)return;state.loading=true;
@@ -48,16 +50,18 @@
   }catch(e){host.innerHTML='<div class="notice" style="color:#a33b35">No fue posible cargar las solicitudes: '+esc(e.message||"Error de consulta")+'</div>';}
   finally{state.loading=false;}
  }
- async function approve(button,rpc,arg,message){
-  if(state.busy)return;
-  if(!confirm(message))return;
+ async function approve(button,rpc,id,message){
+  if(state.busy)return;if(!confirm(message))return;
   state.busy=true;button.disabled=true;button.textContent="Procesando…";
-  try{
-   const {error}=await window.ANIA_SUPABASE.rpc(rpc,{[arg]:button.dataset.approveInstitution||button.dataset.approveRole});
-   if(error)throw error;
-   await load();
-   window.dispatchEvent(new CustomEvent("ania:authorization"));
-  }catch(e){alert(e.message||"No fue posible aprobar la solicitud.");button.disabled=false;button.textContent=rpc==="approve_ania_institution_request"?"Aprobar registro y activar rectoría":"Aprobar vinculación";}
+  try{const {error}=await window.ANIA_SUPABASE.rpc(rpc,{p_request_id:id});if(error)throw error;await load();window.dispatchEvent(new CustomEvent("ania:authorization"));}
+  catch(e){alert(e.message||"No fue posible aprobar la solicitud.");button.disabled=false;button.textContent=rpc==="approve_ania_institution_request"?"Aprobar registro y activar rectoría":"Aprobar vinculación";}
+  finally{state.busy=false;}
+ }
+ async function reject(button,rpc,id,message){
+  if(state.busy)return;if(!confirm(message))return;
+  state.busy=true;button.disabled=true;button.textContent="Rechazando…";
+  try{const {error}=await window.ANIA_SUPABASE.rpc(rpc,{p_request_id:id});if(error)throw error;await load();window.dispatchEvent(new CustomEvent("ania:authorization"));}
+  catch(e){alert(e.message||"No fue posible rechazar la solicitud.");button.disabled=false;button.textContent="Rechazar";}
   finally{state.busy=false;}
  }
  window.addEventListener("ania:view",e=>{if(e.detail?.view==="solicitudes-institucionales")load();});
