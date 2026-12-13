@@ -97,6 +97,11 @@ const AUTH_REDIRECT_URL = "https://ania-git-ania-foundation-yerson-morenomosquer
 let authGeneration = 0;
 function setSession(session) {
   const signedIn = Boolean(session?.user);
+  // Si se cierra sesión, la pantalla de acceso vuelve a estar disponible.
+  if (!signedIn) {
+    panel.hidden = false;
+    panel.style.removeProperty("display");
+  }
   // Mostrar ambos accesos cuando no hay sesión: Crear cuenta arriba e Iniciar sesión debajo.
   // El selector de rol y el formulario de ingreso no deben quedar ocultos tras una visita inicial.
   // La pantalla pública conserva las dos rutas incluso si Supabase restaura una sesión previa.
@@ -228,6 +233,9 @@ if (!configured) {
     if(!allowed){say("Tu cuenta no tiene autorizado el rol «"+loginRole.options[loginRole.selectedIndex].text+"». Selecciona uno de tus roles habilitados o solicita autorización al administrador general.",true);return false;}
     window.dispatchEvent(new CustomEvent("ania:role-selected",{detail:{role:selected}}));
     document.documentElement.classList.remove("ania-login-gate");
+    // El acceso es una pantalla independiente: nunca debe quedar encima o debajo del entorno.
+    panel.hidden = true;
+    panel.style.display = "none";
     say("Acceso autorizado. Bienvenido a tu entorno de ANIA.");
     return true;
   }
