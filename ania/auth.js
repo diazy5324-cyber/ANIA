@@ -99,6 +99,8 @@ function setSession(session) {
   const signedIn = Boolean(session?.user);
   // Si se cierra sesión, la pantalla de acceso vuelve a estar disponible.
   if (!signedIn) {
+    // Mantener el acceso como única pantalla cuando no hay una sesión activa.
+    document.documentElement.classList.add("ania-login-gate");
     panel.hidden = false;
     panel.style.removeProperty("display");
   }
