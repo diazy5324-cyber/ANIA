@@ -27,6 +27,7 @@ const registerEmailCode=registration.querySelector("#ania-register-email-code");
 const registerVerifyCode=registration.querySelector("#ania-register-verify-code");
 const registerResendCode=registration.querySelector("#ania-register-resend-code");
 let pendingSignupEmail="";
+registerCodePanel.hidden=true;
 const registerContinue = registration.querySelector("#ania-register-continue");
 const registerBack = registration.querySelector("#ania-register-back");
 const registerAccountCard = registration.querySelector("#ania-register-account-card");
@@ -362,7 +363,7 @@ if (!configured) {
       teacherDetails={grade_ids:grades.map(x=>x.id),grades:grades.map(x=>x.name),group_ids:[],groups:[],classroom_ids:[],classrooms,subject_ids:subjects.map(x=>x.id),subjects:subjects.map(x=>({id:x.id,name:x.name,area:x.area}))};
     }
     signup.disabled = true;
-    say("Enviando tu código de registro al correo electrónico…");
+    say("Creando tu cuenta y preparando el correo de confirmación…");
     try {
       const { data, error } = await supabase.auth.signUp({
         email: address,
@@ -380,11 +381,9 @@ if (!configured) {
         say("Tu cuenta ya está confirmada. La solicitud de vinculación queda sujeta a revisión y autorización institucional.");
       } else {
         pendingSignupEmail = address;
-        registerCodePanel.hidden = false;
-        registerEmailCode.value = "";
-        registerEmailCode.focus();
+        registerCodePanel.hidden = true;
         resend.hidden = true;
-        say("Supabase aceptó tu solicitud de registro. Revisa tu correo y Spam; si recibes un enlace en lugar de un código, la plantilla de confirmación aún debe configurarse para usar {{ .Token }}.");
+        say("Tu cuenta fue creada. Te enviamos un correo de confirmación a " + address + ". Abre ese correo y pulsa «Confirmar correo electrónico» para activar tu cuenta. Revisa también Spam o Correo no deseado. Después podrás iniciar sesión en ANIA; la autorización institucional se realizará por separado.");
       }
     } catch (error) {
       say(authMessage(error, "signup"), true);
@@ -414,7 +413,7 @@ if (!configured) {
     try{
       const {error}=await supabase.auth.resend({type:"signup",email:address});
       if(error)throw error;
-      say("Supabase aceptó la solicitud de reenvío. Revisa Recibidos y Spam; si recibes un enlace, la plantilla aún no está configurada para enviar el código de seis dígitos.");
+      say("Solicitamos nuevamente el correo de confirmación para " + address + ". Abre el enlace que recibirás para confirmar tu cuenta y revisa también Spam o Correo no deseado.");
     }catch(error){say(authMessage(error,"signup"),true);}
     finally{registerResendCode.disabled=false;}
   });
@@ -426,7 +425,7 @@ if (!configured) {
     try {
       const { error } = await supabase.auth.resend({ type: "signup", email: address, options: { emailRedirectTo: AUTH_REDIRECT_URL } });
       if (error) throw error;
-      say("Solicitud procesada. Revisa Recibidos y Spam. Si no llega en unos minutos, espera antes de volver a solicitarlo.");
+      say("Correo de confirmación solicitado para " + address + ". Abre el enlace que recibirás para confirmar tu cuenta. Revisa también Spam o Correo no deseado.");
     } catch (error) { say(authMessage(error, "signup"), true); }
     finally { resend.disabled = false; }
   });
