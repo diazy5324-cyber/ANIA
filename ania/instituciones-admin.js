@@ -76,8 +76,9 @@
       list.innerHTML = '<div class="notice">Inicia sesión con una cuenta que tenga el rol de administrador de plataforma.</div>';
       return;
     }
-    form.hidden = false;
-    state.textContent = "Administrador de plataforma";
+    form.hidden = true;
+    state.textContent = "Consulta y auditoría";
+    say("El Administrador general consulta el directorio y supervisa los estados. El registro y la edición de instituciones se habilitarán en una etapa posterior.");
     await load();
   }
   form.addEventListener("submit", async event => {
