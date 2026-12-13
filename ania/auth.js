@@ -42,7 +42,15 @@ let userExplicitlyLoggedOut = false;
 let accessMode = "register";
 const showRegister = panel.querySelector("#ania-show-register");
 const showLogin = panel.querySelector("#ania-show-login");
-function setAccessMode(mode){accessMode=mode;setSession(window.ANIA_AUTH_CONTEXT?.user?{user:window.ANIA_AUTH_CONTEXT.user}:null);say(mode==="login"?"Ingresa con el mismo correo y contraseña que utilizaste al crear tu cuenta.":"Crea tu cuenta para solicitar acceso a ANIA.");}
+async function setAccessMode(mode){
+  if(mode==="login" && window.ANIA_AUTH_CONTEXT?.user){
+    const {error}=await supabase.auth.signOut();
+    if(error){say("No se pudo cambiar de cuenta: "+error.message,true);return;}
+  }
+  accessMode=mode;
+  setSession(null);
+  say(mode==="login"?"Selecciona tu rol e ingresa con el correo y la contraseña de tu cuenta.":"Completa el registro para crear tu cuenta en ANIA.");
+}
 showLogin?.addEventListener("click",()=>setAccessMode("login"));
 showRegister?.addEventListener("click",()=>setAccessMode("register"));
 registerContinue.addEventListener("click",()=>{const address=registerEmail.value.trim(),secret=registerPassword.value,role=registerRole.value,name=registerName.value.trim();if(!address||!secret||!role||!name){say("Completa correo, contraseña, rol y nombre para continuar.",true);(!address?registerEmail:!secret?registerPassword:!role?registerRole:registerName).focus();return;}if(secret.length<8){say("La contraseña debe tener al menos 8 caracteres.",true);registerPassword.focus();return;}registerAccountCard.hidden=true;registerInstitutionCard.hidden=false;registerInstitutionCard.scrollIntoView({behavior:"smooth",block:"start"});say("Completa los datos de tu institución y continúa con el registro.");});
@@ -91,13 +99,16 @@ function setSession(session) {
   const signedIn = Boolean(session?.user);
   // Mostrar ambos accesos cuando no hay sesión: Crear cuenta arriba e Iniciar sesión debajo.
   // El selector de rol y el formulario de ingreso no deben quedar ocultos tras una visita inicial.
-  registration.hidden = signedIn;
-  loginCard.hidden = signedIn;
-  if(!signedIn){registerAccountCard.hidden=false;registerInstitutionCard.hidden=true;}
-  state.textContent = signedIn ? "Sesión autenticada" : "Sin sesión";
+  // La pantalla pública conserva las dos rutas incluso si Supabase restaura una sesión previa.
+  registration.hidden = signedIn ? false : accessMode !== "register";
+  loginCard.hidden = signedIn ? true : accessMode !== "login";
+  if(!signedIn && accessMode === "register"){registerAccountCard.hidden=false;registerInstitutionCard.hidden=true;}
+  state.textContent = signedIn ? "Sesión autenticada · puedes cambiar de cuenta" : "Sin sesión";
   help.textContent = signedIn
-    ? "Cuenta autenticada. Los módulos se habilitan según tu autorización institucional; sin conexión se utilizan datos locales cifrados y los cambios se revalidan al sincronizar."
-    : "Inicia sesión con tu cuenta institucional. Los permisos se validan en el servidor.";
+    ? "Hay una sesión anterior activa. Si deseas ingresar con otra cuenta, pulsa «¿Ya tengo cuenta? Ingresar»."
+    : accessMode === "login"
+      ? "Selecciona tu rol e ingresa con el correo y la contraseña con que te registraste."
+      : "Crea tu cuenta o selecciona «¿Ya tengo cuenta? Ingresar» si ya estás registrado.";
   login.hidden = false;
   login.textContent = signedIn ? "Entrar a mi entorno" : "Iniciar sesión";
   signup.hidden = signedIn;
@@ -105,11 +116,10 @@ function setSession(session) {
   resend.hidden = signedIn;
   logout.hidden = !signedIn;
   bootstrapAdmin.hidden = !signedIn || session.user.id !== BOOTSTRAP_ACCOUNT_ID;
-  // La sesión persiste entre módulos: ocultar credenciales mientras esté autenticada.
-  email.closest("label").hidden = signedIn;
-  password.closest("label").hidden = signedIn;
-  email.disabled = signedIn;
-  password.disabled = signedIn;
+  email.closest("label").hidden = false;
+  password.closest("label").hidden = false;
+  email.disabled = false;
+  password.disabled = false;
   loginRole.disabled = false;
   const userTitle = document.querySelector(".user strong");
   const userSub = document.querySelector(".user small");
