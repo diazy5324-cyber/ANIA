@@ -1,88 +1,29 @@
-/* ANIA · consola de administración de instituciones.
- * Alta restringida por RLS a platform_admin. Sin creación pública de administradores.
+/* ANIA · configuración global en modo de supervisión del Administrador general.
+ * Esta vista es de consulta: no crea instituciones, no invita usuarios y no cambia estados.
  */
 (() => {
- const host=document.getElementById("ania-workspace");
- if(!host)return;
+ const host=document.getElementById("ania-workspace");if(!host)return;
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- const roles=()=>window.ANIA_AUTH_CONTEXT?.roles||[];
+ const isAdmin=()=>Boolean(window.ANIA_AUTH_CONTEXT?.ready&&window.ANIA_AUTH_CONTEXT?.user&&(window.ANIA_AUTH_CONTEXT?.globalRoles||[]).includes("platform_admin"));
  async function render(){
-  const ctx=window.ANIA_AUTH_CONTEXT, client=window.ANIA_SUPABASE;
-  if(!ctx?.ready){host.innerHTML='<section class="panel" style="padding:22px">Verificando sesión y permisos…</section>';return;}
-  if(!ctx.user){host.innerHTML='<section class="panel" style="padding:22px">Inicia sesión para acceder a la administración institucional.</section>';return;}
-  if(ctx.error){host.innerHTML='<div class="notice">No fue posible validar los permisos. La administración permanece bloqueada.</div>';return;}
-  if(!roles().includes("platform_admin")){
-   host.innerHTML='<section class="panel" style="padding:22px"><h3>Acceso restringido</h3><p>La creación y administración de instituciones está reservada al administrador autorizado de la plataforma ANIA.</p></section>';return;
-  }
-  const {data,error}=await client.from("ania_institutions").select("id,legal_name,display_name,institution_code,status,country_code,timezone,created_at").order("created_at",{ascending:false});
-  if(error){host.innerHTML='<div class="notice">No fue posible cargar las instituciones: '+esc(error.message)+'</div>';return;}
-  host.innerHTML=`
-   <div class="sectionhead" style="margin-top:25px"><h3>Administración de instituciones</h3><span>Consola de plataforma · acceso restringido</span></div>
-   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px">
-    <section class="panel" style="padding:22px">
-     <div class="eyebrow">Registro institucional</div><h3 style="margin:7px 0 5px">Crear una institución</h3>
-     <p style="font-size:13px;color:#68798a">Registra la identidad oficial. La institución queda en estado pendiente hasta completar su configuración y asignar de forma segura a su administrador.</p>
-     <form id="ania-institution-create" style="display:grid;gap:11px">
-      <label style="display:grid;gap:5px;font-size:12px">Razón social / nombre oficial<input name="legal_name" required maxlength="180" autocomplete="organization" placeholder="Nombre oficial de la institución" style="padding:11px;border:1px solid #dce5ec;border-radius:9px"></label>
-      <label style="display:grid;gap:5px;font-size:12px">Nombre visible<input name="display_name" required maxlength="140" placeholder="Nombre corto o de uso público" style="padding:11px;border:1px solid #dce5ec;border-radius:9px"></label>
-      <label style="display:grid;gap:5px;font-size:12px">Código institucional / DANE<input name="institution_code" maxlength="40" placeholder="Opcional" style="padding:11px;border:1px solid #dce5ec;border-radius:9px"></label>
-      <button type="submit" style="padding:11px 16px;border:0;border-radius:9px;background:#153a5b;color:#fff;font-weight:700;cursor:pointer">Registrar institución</button>
-      <p id="ania-institution-msg" role="status" aria-live="polite" style="font-size:12px;margin:0"></p>
-     </form>
-    </section>
-    <section class="panel" style="padding:22px">
-     <div class="eyebrow">Control de plataforma</div><h3 style="margin:7px 0">Resumen</h3>
-     <strong style="font-size:34px">${data.length}</strong><p style="font-size:12px;color:#68798a">Instituciones registradas en ANIA</p>
-     <p style="font-size:12px;color:#68798a">Los nuevos registros quedan pendientes. No se crean usuarios, membresías ni roles automáticamente.</p>
-    </section>
-   </div>
-   <div class="sectionhead"><h3>Instituciones registradas</h3><span>${data.length} en total</span></div>
-   <section class="panel" style="padding:10px 18px">
-    ${data.length?data.map(x=>'<article style="padding:13px 4px;border-bottom:1px solid #edf1f4;display:flex;justify-content:space-between;gap:14px;align-items:center"><div><strong>'+esc(x.display_name)+'</strong><div style="font-size:12px;color:#68798a">'+esc(x.legal_name)+(x.institution_code?' · Código: '+esc(x.institution_code):'')+'</div></div><div style="display:flex;gap:8px;align-items:center"><span class="status">'+esc(x.status)+'</span>'+(x.status==="pending"?'<button type="button" data-activate="'+esc(x.id)+'" style="padding:7px 10px;border:1px solid #dce5ec;border-radius:8px;background:#fff;color:#245b88;cursor:pointer">Activar</button>':'')+'</div></article>').join(""):'<p style="color:#68798a;font-size:13px">Todavía no hay instituciones registradas.</p>'}
-   </section>
-   <section class="panel" style="padding:22px;margin-top:16px">
-    <div class="eyebrow">Acceso a la comunidad</div><h3 style="margin:7px 0">Invitar usuario institucional</h3>
-    <p style="font-size:13px;color:#68798a">Envía una invitación al correo del docente, directivo o miembro de la comunidad. El rol se activa únicamente cuando la persona acepta el enlace desde su correo verificado.</p>
-    <form id="ania-send-invitation" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;align-items:end">
-     <label style="display:grid;gap:5px;font-size:12px">Institución<select name="institution_id" required style="padding:11px;border:1px solid #dce5ec;border-radius:9px;background:white">${data.filter(x=>x.status==="active").map(x=>'<option value="'+esc(x.id)+'">'+esc(x.display_name)+'</option>').join("")}</select></label>
-     <label style="display:grid;gap:5px;font-size:12px">Correo<input name="email" type="email" required maxlength="254" placeholder="docente@correo.com" style="padding:11px;border:1px solid #dce5ec;border-radius:9px"></label>
-     <label style="display:grid;gap:5px;font-size:12px">Rol<select name="role_key" required style="padding:11px;border:1px solid #dce5ec;border-radius:9px;background:white"><option value="institution_admin">Rector</option><option value="academic_coordinator">Coordinador académico</option><option value="administrative_staff">Secretaría</option><option value="teacher">Docente</option><option value="student">Estudiante</option></select></label>
-     <button type="submit" ${data.some(x=>x.status==="active")?"":"disabled"} style="padding:11px 16px;border:0;border-radius:9px;background:#153a5b;color:#fff;font-weight:700;cursor:pointer">Enviar invitación</button>
-    </form>
-    <p id="ania-invitation-msg" role="status" aria-live="polite" style="font-size:12px;color:#68798a;margin:10px 0 0">${data.some(x=>x.status==="active")?"Las invitaciones vencen en 7 días.":"Primero registra y activa una institución para poder invitar usuarios."}</p>
-   </section>
-   <div class="notice"><strong>Seguridad:</strong> el navegador no puede asignar administradores de plataforma. La autorización de esta operación la aplica PostgreSQL mediante RLS; las invitaciones se implementarán mediante un flujo servidor verificado.</div>`;
-  host.querySelectorAll("[data-activate]").forEach(button=>button.addEventListener("click",async()=>{
-   button.disabled=true;button.textContent="Activando…";
-   const {error}=await client.from("ania_institutions").update({status:"active"}).eq("id",button.dataset.activate);
-   if(error){button.disabled=false;button.textContent="Reintentar";const msg=host.querySelector("#ania-invitation-msg");if(msg)msg.textContent="No se pudo activar: "+error.message;}
-   else await render();
-  }));
-  const inviteForm=host.querySelector("#ania-send-invitation");
-  inviteForm?.addEventListener("submit",async e=>{
-   e.preventDefault();const button=inviteForm.querySelector('button[type="submit"]');const msg=host.querySelector("#ania-invitation-msg");
-   button.disabled=true;button.textContent="Enviando…";
-   const fd=new FormData(inviteForm);
-   try{
-    const {data:result,error}=await client.functions.invoke("ania-invitations",{body:{action:"invite",institution_id:fd.get("institution_id"),email:String(fd.get("email")||"").trim(),role_key:fd.get("role_key")}});
-    if(error||!result?.ok)throw new Error(result?.error||error?.message||"No se pudo enviar la invitación.");
-    msg.textContent=result.message||"Invitación enviada.";msg.style.color="#24745b";inviteForm.reset();
-   }catch(err){msg.textContent=err.message||"No se pudo enviar la invitación.";msg.style.color="#a33b35";}
-   finally{button.disabled=false;button.textContent="Enviar invitación";}
-  });
-  const form=host.querySelector("#ania-institution-create");
-  form.addEventListener("submit",async e=>{
-   e.preventDefault();const btn=form.querySelector("button");const msg=host.querySelector("#ania-institution-msg");
-   btn.disabled=true;btn.textContent="Registrando…";msg.textContent="";
-   const fd=new FormData(form);
-   const payload={legal_name:String(fd.get("legal_name")||"").trim(),display_name:String(fd.get("display_name")||"").trim(),institution_code:String(fd.get("institution_code")||"").trim()||null,country_code:"CO",timezone:"America/Bogota",status:"pending"};
-   try{
-    const {error}=await client.from("ania_institutions").insert(payload);
-    if(error)throw error;
-    await render();
-   }catch(err){msg.textContent=err?.message||"No se pudo registrar la institución.";msg.style.color="#a33b35";btn.disabled=false;btn.textContent="Registrar institución";}
-  });
+  const ctx=window.ANIA_AUTH_CONTEXT,db=window.ANIA_SUPABASE;
+  if(!ctx?.ready){host.innerHTML='<div class="notice">Verificando sesión y permisos…</div>';return;}
+  if(!ctx.user){host.innerHTML='<div class="notice">Inicia sesión para consultar la configuración global.</div>';return;}
+  if(!isAdmin()){host.innerHTML='<section class="panel" style="padding:22px"><h3>Acceso restringido</h3><p>Este espacio está reservado al Administrador general de ANIA.</p></section>';return;}
+  if(!db){host.innerHTML='<div class="notice">No hay conexión con Supabase.</div>';return;}
+  host.innerHTML='<div class="sectionhead" style="margin-top:25px"><h3>Configuración global</h3><span>Supervisión de plataforma · solo consulta</span></div><section class="panel" style="padding:20px"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><strong style="font-size:15px;color:#173b56">Estado general de las instituciones</strong><p style="margin:5px 0 0;color:#68798a;font-size:12px">Consulta centralizada. La creación, edición y activación de instituciones no se habilitan en esta etapa.</p></div><button id="ania-global-refresh" type="button" style="border:1px solid #dce5ec;border-radius:9px;background:#fff;padding:9px 13px;color:#245b88;font-weight:700">Actualizar</button></div><div id="ania-global-summary" class="dashboard-stats" style="margin:18px 0"></div><div class="sectionhead"><h3>Directorio de instituciones</h3><span id="ania-global-count"></span></div><div id="ania-global-list" style="display:grid;gap:9px"><p class="notice">Consultando instituciones…</p></div></section>';
+  host.querySelector("#ania-global-refresh")?.addEventListener("click",render);
+  try{
+   const {data,error}=await db.from("ania_institutions").select("id,legal_name,display_name,institution_code,status,created_at").order("created_at",{ascending:false}).limit(200);
+   if(error)throw error;
+   const rows=data||[],count=s=>rows.filter(x=>x.status===s).length;
+   host.querySelector("#ania-global-summary").innerHTML=[
+    ["Total",rows.length,"Registros institucionales"],["Activas",count("active"),"Con acceso habilitado"],["Pendientes",count("pending"),"En revisión"],["Suspendidas",count("suspended"),"Sin acceso operativo"]
+   ].map(([label,value,detail])=>'<article class="stat" style="padding:16px"><div class="stathead">'+label+'</div><strong style="display:block;font-size:28px;margin:8px 0">'+Number(value).toLocaleString("es-CO")+'</strong><small>'+detail+'</small></article>').join("");
+   host.querySelector("#ania-global-count").textContent=rows.length+" registros";
+   host.querySelector("#ania-global-list").innerHTML=rows.length?rows.map(x=>'<article style="padding:13px 14px;border:1px solid #e1e9ef;border-radius:11px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><strong style="color:#193b59">'+esc(x.display_name)+'</strong><div style="font-size:12px;color:#68798a;margin-top:4px">'+esc(x.legal_name)+(x.institution_code?" · Código: "+esc(x.institution_code):"")+'</div><small style="color:#8795a2">Registro: '+esc(new Date(x.created_at).toLocaleDateString("es-CO"))+'</small></div><span class="status">'+esc(x.status)+'</span></article>').join(""):'<p class="notice">Todavía no hay instituciones registradas.</p>';
+  }catch(e){host.querySelector("#ania-global-list").innerHTML='<p class="notice" style="color:#a33b35">No fue posible consultar el directorio: '+esc(e.message||"Error")+'</p>';}
  }
  window.addEventListener("ania:view",e=>{if(e.detail?.view==="configuracion")render();});
- window.addEventListener("ania:authorization",()=>{if(document.querySelector('[data-view="configuracion"].active'))render();});
+ window.addEventListener("ania:authorization",()=>{if(document.querySelector('.navitem.active[data-view="configuracion"]'))render();});
 })();
