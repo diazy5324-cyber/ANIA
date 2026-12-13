@@ -304,8 +304,37 @@ if (!configured) {
       else if(!existingRequest){const {error:requestError}=await supabase.from("ania_institution_requests").insert(request);if(requestError){roleRequestSubmittedFor="";say("Tu cuenta está creada, pero no se pudo enviar la solicitud institucional. "+requestError.message,true);}else say("Solicitud de rectoría enviada para revisión de administración general.");}
       else say("Ya tienes una solicitud de rectoría pendiente.");
     }else if(["teacher","academic_coordinator","administrative_staff","student"].includes(requestedRole)&&roleRequestSubmittedFor!==context.user.id){
-      roleRequestSubmittedFor=context.user.id;
-      say("Tu solicitud institucional fue creada de forma segura y está pendiente de aprobación. No se activan permisos automáticamente.");
+      const request={
+        user_id:context.user.id,
+        requested_role:requestedRole,
+        applicant_name:String(metadata.full_name||context.user.email||"").slice(0,160),
+        applicant_phone:String(metadata.phone||"").slice(0,40)||null,
+        applicant_email:context.user.email,
+        institution_name:String(metadata.requested_institution_name||"").slice(0,200),
+        institution_code:String(metadata.requested_institution_code||"").slice(0,20)||null,
+        status:"pending",
+        institution_id:null,
+        teacher_details:requestedRole==="teacher"&&metadata.teacher_details&&typeof metadata.teacher_details==="object"?metadata.teacher_details:null
+      };
+      if(!request.institution_name){
+        say("Tu cuenta está creada, pero falta asociar la institución en la solicitud. Contacta a la institución para completar la vinculación.",true);
+      }else{
+        const {data:existingRequest,error:lookupError}=await supabase.from("ania_role_requests").select("id").eq("user_id",context.user.id).eq("requested_role",requestedRole).eq("status","pending").maybeSingle();
+        if(lookupError){
+          say("Tu cuenta está creada, pero no se pudo verificar la solicitud institucional. "+lookupError.message,true);
+        }else if(existingRequest){
+          roleRequestSubmittedFor=context.user.id;
+          say("Ya tienes una solicitud institucional pendiente de aprobación.");
+        }else{
+          const {error:requestError}=await supabase.from("ania_role_requests").insert(request);
+          if(requestError){
+            say("Tu cuenta está creada, pero no se pudo guardar la solicitud institucional. "+requestError.message,true);
+          }else{
+            roleRequestSubmittedFor=context.user.id;
+            say("Tu solicitud institucional quedó registrada y está pendiente de aprobación. No se activan permisos automáticamente.");
+          }
+        }
+      }
     }
     if (context.error) {
       say(context.error, true);
