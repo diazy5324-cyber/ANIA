@@ -105,8 +105,10 @@ function setSession(session) {
   // Mostrar ambos accesos cuando no hay sesión: Crear cuenta arriba e Iniciar sesión debajo.
   // El selector de rol y el formulario de ingreso no deben quedar ocultos tras una visita inicial.
   // La pantalla pública conserva las dos rutas incluso si Supabase restaura una sesión previa.
-  registration.hidden = signedIn ? false : accessMode !== "register";
-  loginCard.hidden = signedIn ? true : accessMode !== "login";
+  // Sin sesión se muestra el registro o el inicio de sesión según la vista elegida.
+  // Con sesión autenticada se oculta el registro y se muestra únicamente el acceso al entorno.
+  registration.hidden = signedIn ? true : accessMode !== "register";
+  loginCard.hidden = signedIn ? false : accessMode !== "login";
   if(!signedIn && accessMode === "register"){registerAccountCard.hidden=false;registerInstitutionCard.hidden=true;}
   state.textContent = signedIn ? "Sesión autenticada · puedes cambiar de cuenta" : "Sin sesión";
   help.textContent = signedIn
