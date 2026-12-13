@@ -39,6 +39,12 @@ const registerAccountCard = registration.querySelector("#ania-register-account-c
 const registerInstitutionCard = registration.querySelector("#ania-register-institution-card");
 const loginCard = panel.querySelector("#ania-login-card");
 let userExplicitlyLoggedOut = false;
+let accessMode = "register";
+const showRegister = panel.querySelector("#ania-show-register");
+const showLogin = panel.querySelector("#ania-show-login");
+function setAccessMode(mode){accessMode=mode;setSession(window.ANIA_AUTH_CONTEXT?.user?{user:window.ANIA_AUTH_CONTEXT.user}:null);say(mode==="login"?"Ingresa con el mismo correo y contraseña que utilizaste al crear tu cuenta.":"Crea tu cuenta para solicitar acceso a ANIA.");}
+showLogin?.addEventListener("click",()=>setAccessMode("login"));
+showRegister?.addEventListener("click",()=>setAccessMode("register"));
 registerContinue.addEventListener("click",()=>{const address=registerEmail.value.trim(),secret=registerPassword.value,role=registerRole.value,name=registerName.value.trim();if(!address||!secret||!role||!name){say("Completa correo, contraseña, rol y nombre para continuar.",true);(!address?registerEmail:!secret?registerPassword:!role?registerRole:registerName).focus();return;}if(secret.length<8){say("La contraseña debe tener al menos 8 caracteres.",true);registerPassword.focus();return;}registerAccountCard.hidden=true;registerInstitutionCard.hidden=false;registerInstitutionCard.scrollIntoView({behavior:"smooth",block:"start"});say("Completa los datos de tu institución y continúa con el registro.");});
 registerBack.addEventListener("click",()=>{registerInstitutionCard.hidden=true;registerAccountCard.hidden=false;registerAccountCard.scrollIntoView({behavior:"smooth",block:"start"});});
 const accessColumns = panel.querySelector(".ania-access-columns");
