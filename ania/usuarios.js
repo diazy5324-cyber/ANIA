@@ -24,7 +24,11 @@
   }
   if(!state.activeId||!state.institutions.some(x=>x.id===state.activeId))state.activeId=state.institutions.length===1?state.institutions[0].id:snap?.activeInstitutionId;
   if(!state.institutions.some(x=>x.id===state.activeId))state.activeId=state.institutions[0]?.id||null;
-  if(!state.activeId){state.members=[];state.invitations=[];return;}
+  if(!state.activeId){
+   state.members=[];state.invitations=[];state.catalog=[];state.rolePermissions=[];state.overrides=[];
+   const audit=await db.from("ania_audit_log").select("id,institution_id,actor_user_id,action,resource_type,resource_id,metadata,created_at").order("created_at",{ascending:false}).limit(50);
+   if(audit.error)throw audit.error;state.audit=audit.data||[];return;
+  }
   const m=await db.from("ania_memberships").select("id,user_id,membership_status,ania_role_assignments(role_key,active)").eq("institution_id",state.activeId).order("created_at",{ascending:false});
   if(m.error)throw m.error;state.members=m.data||[];
   const inv=await db.from("ania_invitations")
