@@ -410,6 +410,8 @@ main{min-width:0}
 
 /* Acceso ANIA: dos paneles independientes para crear cuenta e iniciar sesión. */
 html.ania-login-gate,html.ania-login-gate body{min-height:100%;overflow:auto}
+html.ania-login-gate body>aside,
+html.ania-login-gate body>main{display:none!important;visibility:hidden!important;pointer-events:none!important}
 html.ania-login-gate #ania-access{position:fixed!important;inset:0!important;z-index:99999!important;display:flex!important;flex-direction:column;justify-content:flex-start;width:100%;min-height:100dvh;height:auto;max-width:none;margin:0!important;padding:24px clamp(18px,4vw,64px)!important;overflow-y:auto;overscroll-behavior:contain;border:0!important;border-radius:0!important;background:radial-gradient(circle at 80% 15%,#23647a 0,transparent 32%),linear-gradient(145deg,#10283f,#173e59 65%,#17616b)!important;box-shadow:none!important;color:#fff}
 html.ania-login-gate #ania-access .ania-access-columns{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:stretch;max-width:860px;width:100%;margin:0 auto}
 html.ania-login-gate #ania-access .ania-access-card{min-width:0;padding:22px;border:1px solid #ffffff35;border-radius:18px;background:#ffffff12;box-shadow:0 12px 32px #061b2a33;backdrop-filter:blur(14px)}
