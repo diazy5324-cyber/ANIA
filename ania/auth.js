@@ -380,6 +380,16 @@ if (!configured) {
       });
       if (error) throw error;
       registerPassword.value = "";
+      const existingUnconfirmedAccount = !data.session && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0;
+      if (existingUnconfirmedAccount) {
+        const { error: resendError } = await supabase.auth.resend({ type: "signup", email: address, options: { emailRedirectTo: AUTH_REDIRECT_URL } });
+        if (resendError) throw resendError;
+        pendingSignupEmail = address;
+        registerCodePanel.hidden = true;
+        resend.hidden = true;
+        say("Esta cuenta ya estaba registrada y aún no aparece confirmada. Solicitamos un nuevo correo de confirmación para " + address + ". Revisa Recibidos, Spam y Correo no deseado; abre el enlace más reciente.");
+        return;
+      }
       if (data.session) {
         registerCodePanel.hidden = true;
         resend.hidden = true;
