@@ -83,9 +83,11 @@ const AUTH_REDIRECT_URL = "https://ania-git-ania-foundation-yerson-morenomosquer
 let authGeneration = 0;
 function setSession(session) {
   const signedIn = Boolean(session?.user);
-  registration.hidden = signedIn || userExplicitlyLoggedOut;
-  loginCard.hidden = signedIn || !userExplicitlyLoggedOut;
-  if(!signedIn && !userExplicitlyLoggedOut){registerAccountCard.hidden=false;registerInstitutionCard.hidden=true;}
+  // Mostrar ambos accesos cuando no hay sesión: Crear cuenta arriba e Iniciar sesión debajo.
+  // El selector de rol y el formulario de ingreso no deben quedar ocultos tras una visita inicial.
+  registration.hidden = signedIn;
+  loginCard.hidden = signedIn;
+  if(!signedIn){registerAccountCard.hidden=false;registerInstitutionCard.hidden=true;}
   state.textContent = signedIn ? "Sesión autenticada" : "Sin sesión";
   help.textContent = signedIn
     ? "Cuenta autenticada. Los módulos se habilitan según tu autorización institucional; sin conexión se utilizan datos locales cifrados y los cambios se revalidan al sincronizar."
