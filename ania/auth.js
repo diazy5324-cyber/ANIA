@@ -376,7 +376,7 @@ if (!configured) {
         registerEmailCode.value = "";
         registerEmailCode.focus();
         resend.hidden = true;
-        say("Tu código de registro fue enviado a tu correo electrónico. Revisa también la carpeta de Spam.");
+        say("Supabase aceptó tu solicitud de registro. Revisa tu correo y Spam; si recibes un enlace en lugar de un código, la plantilla de confirmación aún debe configurarse para usar {{ .Token }}.");
       }
     } catch (error) {
       say(authMessage(error, "signup"), true);
@@ -406,7 +406,7 @@ if (!configured) {
     try{
       const {error}=await supabase.auth.resend({type:"signup",email:address});
       if(error)throw error;
-      say("Tu nuevo código fue enviado a tu correo electrónico. Revisa Recibidos y Spam.");
+      say("Supabase aceptó la solicitud de reenvío. Revisa Recibidos y Spam; si recibes un enlace, la plantilla aún no está configurada para enviar el código de seis dígitos.");
     }catch(error){say(authMessage(error,"signup"),true);}
     finally{registerResendCode.disabled=false;}
   });
