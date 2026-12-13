@@ -40,9 +40,17 @@
   adminPanel.hidden = true;
   adminPanel.style.cssText = "padding:22px;margin:18px 0;border-radius:18px";
   adminPanel.innerHTML = `
-    <div class="sectionhead" style="margin:0 0 12px"><div><div class="eyebrow">Control institucional</div><h3>Solicitudes de rectoría</h3></div><button id="ania-rector-admin-refresh" type="button" style="padding:9px 13px;border:1px solid #dce5ec;background:#fff;color:#245b88">Actualizar</button></div>
-    <p id="ania-rector-admin-message" role="status" aria-live="polite" style="font-size:12px;color:#68798a"></p>
-    <div id="ania-rector-admin-list" style="display:grid;gap:10px"></div>
+    <div class="sectionhead" style="margin:0 0 8px"><div><div class="eyebrow">Control territorial · Colombia</div><h3>Registro territorial de rectoría</h3></div><span>Consulta del catálogo oficial</span></div>
+    <p style="margin:0 0 15px;color:#68798a;font-size:13px">Consulta instituciones educativas por departamento, municipio y nombre. ANIA contrasta cada código DANE con su directorio y las solicitudes recibidas. Este espacio es de supervisión: no crea instituciones ni concede roles.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;align-items:end">
+      <label style="display:grid;gap:6px;font-size:12px;color:#53697b">Departamento<select id="ania-admin-department"><option value="">Cargando departamentos…</option></select></label>
+      <label style="display:grid;gap:6px;font-size:12px;color:#53697b">Municipio<select id="ania-admin-municipality" disabled><option value="">Selecciona departamento</option></select></label>
+      <label style="display:grid;gap:6px;font-size:12px;color:#53697b">Buscar institución<input id="ania-admin-school-search" type="search" placeholder="Nombre o código DANE" disabled></label>
+    </div>
+    <div id="ania-admin-territory-summary" class="dashboard-stats" style="margin:16px 0"></div>
+    <div class="sectionhead"><h3>Instituciones del territorio</h3><span id="ania-admin-territory-count"></span></div>
+    <div id="ania-admin-territory-list" style="display:grid;gap:9px"><p class="notice">Selecciona un departamento y municipio para consultar el catálogo.</p></div>
+    <p id="ania-rector-admin-message" role="status" aria-live="polite" style="font-size:12px;color:#68798a;margin-top:12px"></p>
   `;
   host.append(panel, adminPanel);
 
@@ -51,7 +59,10 @@
   const municipality = $("#ania-rector-municipality"), school = $("#ania-rector-school");
   const search = $("#ania-rector-search"), message = $("#ania-rector-message");
   const submit = $("#ania-rector-submit"), myRequest = $("#ania-rector-my-request");
-  const adminMessage = $("#ania-rector-admin-message"), adminList = $("#ania-rector-admin-list");
+  const adminMessage = $("#ania-rector-admin-message");
+  const adminDepartment=$("#ania-admin-department",adminPanel),adminMunicipality=$("#ania-admin-municipality",adminPanel),adminSearch=$("#ania-admin-school-search",adminPanel);
+  const adminTerritoryList=$("#ania-admin-territory-list",adminPanel),adminTerritorySummary=$("#ania-admin-territory-summary",adminPanel),adminTerritoryCount=$("#ania-admin-territory-count",adminPanel);
+  let adminSchools=[],adminInstitutions=[],adminRequests=[];
   const api = "https://www.datos.gov.co/resource/cfw5-qzt5.json";
   const year = "2025";
   let departments = [], municipalities = [], schools = [], visible = false, adminVisible = false, loading = false;
@@ -181,12 +192,44 @@
     else{say(message,"Solicitud enviada correctamente. La administración general revisará la institución y tu identidad antes de activar el rol de rector.");form.reset();resetMunicipality();await loadMyRequest();}
     submit.disabled=false;
   });
-  $("#ania-rector-admin-refresh",adminPanel).addEventListener("click",loadAdminRequests);
+  async function loadAdminTerritoryDepartments(){
+    adminDepartment.disabled=true;adminDepartment.innerHTML='<option value="">Consultando catálogo…</option>';
+    const rows=await catalog({"$select":"cod_dane_departamento,departamento","$where":"a_o="+year,"$group":"cod_dane_departamento,departamento","$order":"departamento","$limit":"100"});
+    const list=rows.filter(x=>x.cod_dane_departamento&&x.departamento);
+    adminDepartment.innerHTML='<option value="">Selecciona un departamento</option>'+list.map(x=>'<option value="'+esc(x.cod_dane_departamento)+'">'+esc(x.departamento)+'</option>').join("");adminDepartment.disabled=false;
+  }
+  async function loadAdminTerritoryMunicipalities(code){
+    adminMunicipality.disabled=true;adminMunicipality.innerHTML='<option value="">Cargando municipios…</option>';adminSearch.disabled=true;adminSearch.value="";adminSchools=[];
+    const rows=await catalog({"$select":"cod_dane_municipio,municipio","$where":"a_o="+year+" AND cod_dane_departamento="+Number(code),"$group":"cod_dane_municipio,municipio","$order":"municipio","$limit":"2000"});
+    const list=rows.filter(x=>x.cod_dane_municipio&&x.municipio);
+    adminMunicipality.innerHTML='<option value="">Selecciona un municipio</option>'+list.map(x=>'<option value="'+esc(x.cod_dane_municipio)+'">'+esc(x.municipio)+'</option>').join("");adminMunicipality.disabled=false;
+  }
+  async function loadAdminTerritorySchools(){
+    const dep=adminDepartment.value,mun=adminMunicipality.value;if(!dep||!mun)return;
+    adminTerritoryList.innerHTML='<p class="notice">Consultando establecimientos del municipio…</p>';
+    const rows=await catalog({"$select":"codigo_dane,nombre_establecimiento","$where":"a_o="+year+" AND cod_dane_departamento="+Number(dep)+" AND cod_dane_municipio="+Number(mun),"$group":"codigo_dane,nombre_establecimiento","$order":"nombre_establecimiento","$limit":"5000"});
+    adminSchools=rows.filter(x=>x.codigo_dane&&x.nombre_establecimiento);
+    const db=client();if(!db)throw new Error("No hay conexión con Supabase.");
+    const [ins,req]=await Promise.all([db.from("ania_institutions").select("institution_code,display_name,status").limit(1000),db.from("ania_institution_requests").select("institution_code,institution_name,status,applicant_name").limit(2000)]);
+    if(ins.error)throw ins.error;if(req.error)throw req.error;adminInstitutions=ins.data||[];adminRequests=req.data||[];
+    adminSearch.disabled=false;renderAdminTerritorySchools();
+  }
+  function renderAdminTerritorySchools(){
+    const term=adminSearch.value.trim().toLocaleLowerCase("es"),rows=adminSchools.filter(x=>!term||x.nombre_establecimiento.toLocaleLowerCase("es").includes(term)||String(x.codigo_dane).includes(term));
+    const registered=new Map(adminInstitutions.map(x=>[String(x.institution_code),x])),pending=new Map(adminRequests.filter(x=>x.status==="pending").map(x=>[String(x.institution_code),x]));
+    const active=rows.filter(x=>registered.get(String(x.codigo_dane))?.status==="active").length,linked=rows.filter(x=>registered.has(String(x.codigo_dane))).length,waiting=rows.filter(x=>pending.has(String(x.codigo_dane))).length;
+    adminTerritorySummary.innerHTML=[["En catálogo",rows.length],["Registradas en ANIA",linked],["Activas en ANIA",active],["Solicitudes pendientes",waiting]].map(([label,n])=>'<article class="stat" style="padding:13px"><div class="stathead">'+label+'</div><strong style="font-size:24px;display:block;margin-top:6px">'+n+'</strong></article>').join("");
+    adminTerritoryCount.textContent=rows.length+" resultados";
+    adminTerritoryList.innerHTML=rows.length?rows.slice(0,100).map(x=>{const key=String(x.codigo_dane),inst=registered.get(key),req=pending.get(key),state=inst?(inst.status==="active"?"Activa en ANIA":"Registrada · "+inst.status):req?"Solicitud pendiente":"Sin vinculación en ANIA",color=inst?.status==="active"?"#17643b":req?"#8a6513":"#68798a";return '<article style="padding:12px 14px;border:1px solid #e1e9ef;border-radius:11px;background:#fff;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><strong>'+esc(x.nombre_establecimiento)+'</strong><div style="font-size:12px;color:#68798a;margin-top:4px">Código DANE: '+esc(key)+(inst?.display_name?" · ANIA: "+esc(inst.display_name):"")+(req?.applicant_name?" · Solicitante: "+esc(req.applicant_name):"")+'</div></div><span style="font-size:11px;font-weight:700;color:'+color+'">'+esc(state)+'</span></article>';}).join("")+(rows.length>100?'<p class="notice">Se muestran los primeros 100 resultados. Usa el buscador para precisar.</p>':""):'<p class="notice">No se encontraron instituciones con ese criterio.</p>';
+  }
+  adminDepartment.addEventListener("change",async()=>{try{await loadAdminTerritoryMunicipalities(adminDepartment.value);}catch(e){say(adminMessage,e.message,true);}});
+  adminMunicipality.addEventListener("change",async()=>{try{await loadAdminTerritorySchools();}catch(e){say(adminMessage,e.message,true);}});
+  adminSearch.addEventListener("input",renderAdminTerritorySchools);
   window.addEventListener("ania:view",async e=>{
-    visible=e.detail?.view==="registro-rector";adminVisible=e.detail?.view==="solicitudes-institucionales";
-    panel.hidden=!visible;adminPanel.hidden=!adminVisible;
-    if(visible){const a=auth();$("#ania-rector-state").textContent=a.user?"Cuenta autenticada":"Requiere sesión";if(a.user){$("#ania-rector-form").querySelector('[name="applicant_name"]').value=$("#ania-rector-form").querySelector('[name="applicant_name"]').value||a.user.user_metadata?.full_name||"";}try{if(!departments.length)await loadDepartments();await loadMyRequest();}catch(err){say(message,err.message+" Puedes volver a abrir este módulo para reintentar.",true);}}
-    if(adminVisible)await loadAdminRequests();
+    visible=e.detail?.view==="registro-rector";adminVisible=visible&&auth().ready&&auth().user&&(auth().globalRoles||[]).includes("platform_admin");
+    panel.hidden=!visible||adminVisible;adminPanel.hidden=!adminVisible;
+    if(visible&&!adminVisible){const a=auth();$("#ania-rector-state").textContent=a.user?"Cuenta autenticada":"Requiere sesión";if(a.user){$("#ania-rector-form").querySelector('[name="applicant_name"]').value=$("#ania-rector-form").querySelector('[name="applicant_name"]').value||a.user.user_metadata?.full_name||"";}try{if(!departments.length)await loadDepartments();await loadMyRequest();}catch(err){say(message,err.message+" Puedes volver a abrir este módulo para reintentar.",true);}}
+    if(adminVisible){try{if(adminDepartment.options.length<=1)await loadAdminTerritoryDepartments();say(adminMessage,"Catálogo territorial listo para consulta.");}catch(err){say(adminMessage,err.message,true);}}
   });
-  window.addEventListener("ania:authorization",()=>{if(visible)loadMyRequest();if(adminVisible)loadAdminRequests();});
+  window.addEventListener("ania:authorization",()=>{if(visible&&!adminVisible)loadMyRequest();if(adminVisible)loadAdminTerritoryDepartments().catch(e=>say(adminMessage,e.message,true));});
 })();
