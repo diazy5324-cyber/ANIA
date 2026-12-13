@@ -764,6 +764,32 @@ html.ania-login-gate #ania-access #ania-register-back{
  html.ania-login-gate #ania-access #ania-teacher-fields>label:has(#ania-register-area){grid-column:1!important}
 }
 
+
+/* Visibilidad de acceso: el atributo hidden debe prevalecer sobre reglas de layout antiguas. */
+html.ania-login-gate #ania-access #ania-role-registration[hidden],
+html.ania-login-gate #ania-access #ania-login-card[hidden],
+html.ania-login-gate #ania-access #ania-register-account-card[hidden],
+html.ania-login-gate #ania-access #ania-register-institution-card[hidden]{
+  display:none!important;
+}
+html.ania-login-gate #ania-access .ania-access-columns{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  justify-items:stretch!important;
+  align-items:start!important;
+  gap:14px!important;
+}
+html.ania-login-gate #ania-access #ania-role-registration{
+  display:block!important;
+  width:100%!important;
+}
+html.ania-login-gate #ania-access #ania-login-card{
+  display:block!important;
+  width:100%!important;
+  max-width:820px!important;
+  margin:0 auto!important;
+}
+
 </style>
 </head>
 <body>
