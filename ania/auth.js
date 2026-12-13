@@ -350,7 +350,15 @@ if (!configured) {
     if(role==="teacher"){
       if(!teacherStructure||teacherStructure.institution_id==null){say("Selecciona un colegio activo en ANIA para cargar su estructura académica.",true);registerSchool.focus();return;}
       const grades=checkedItems(teacherGrades),subjects=checkedItems(teacherSubjects),classrooms=teacherClassroomsManual.value.split(",").map(x=>x.trim()).filter(Boolean);
-      if(!grades.length||!teacherArea.value||!subjects.length||!classrooms.length){say("Selecciona al menos un grado, un área, una asignatura y escribe el salón donde dictas clase.",true);return;}
+      const missingTeacherField=!grades.length?teacherGradeSelect:!teacherArea.value?teacherArea:!subjects.length?teacherSubjects:!classrooms.length?teacherClassroomsManual:null;
+      if(missingTeacherField){
+        const missingMessage=!grades.length?"Agrega al menos un grado en el que dictas clase.":!teacherArea.value?"Selecciona el área académica.":!subjects.length?"Marca al menos una asignatura del área seleccionada.":"Escribe el salón o los salones donde dictas clase.";
+        say(missingMessage,true);
+        missingTeacherField.scrollIntoView({behavior:"smooth",block:"center"});
+        if(missingTeacherField===teacherSubjects){teacherSubjects.querySelector('input[type="checkbox"]')?.focus();}
+        else missingTeacherField.focus();
+        return;
+      }
       teacherDetails={grade_ids:grades.map(x=>x.id),grades:grades.map(x=>x.name),group_ids:[],groups:[],classroom_ids:[],classrooms,subject_ids:subjects.map(x=>x.id),subjects:subjects.map(x=>({id:x.id,name:x.name,area:x.area}))};
     }
     signup.disabled = true;
