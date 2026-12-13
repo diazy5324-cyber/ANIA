@@ -790,12 +790,111 @@ html.ania-login-gate #ania-access #ania-login-card{
   margin:0 auto!important;
 }
 
+
+/* Rediseño de acceso ANIA inspirado en la composición de AulaICFES */
+html.ania-login-gate,html.ania-login-gate body{min-height:100%;overflow:auto;background:#eef4fb!important}
+html.ania-login-gate #ania-access{
+ position:fixed!important;inset:0!important;z-index:99999!important;
+ width:min(1280px,calc(100vw - 48px))!important;height:min(840px,calc(100dvh - 48px))!important;
+ min-height:600px!important;max-width:none!important;margin:auto!important;padding:0!important;
+ display:grid!important;grid-template-columns:1fr 1fr!important;gap:0!important;
+ overflow:hidden!important;border:0!important;border-radius:0!important;
+ background:#edf3fb!important;box-shadow:0 18px 55px #173b5b20!important;color:#18364f!important;
+}
+html.ania-login-gate #ania-access>.ania-access-brand,
+html.ania-login-gate #ania-access>#ania-auth-help{display:none!important}
+html.ania-login-gate #ania-access .ania-auth-hero{
+ min-width:0;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;
+ padding:42px;background:radial-gradient(circle at 75% 18%,#244b7e 0,transparent 33%),linear-gradient(145deg,#10294f 0%,#123e78 68%,#0876a8 100%);color:#fff;
+}
+html.ania-login-gate #ania-access .ania-auth-hero:before,
+html.ania-login-gate #ania-access .ania-auth-hero:after{content:"";position:absolute;border:1px solid #ffffff12;border-radius:50%;width:420px;height:420px;right:-120px;top:-100px}
+html.ania-login-gate #ania-access .ania-auth-hero:after{width:570px;height:570px;right:auto;left:-300px;top:auto;bottom:-390px}
+html.ania-login-gate #ania-access .ania-auth-hero-content{position:relative;z-index:1;width:100%;max-width:470px;text-align:center}
+html.ania-login-gate #ania-access .ania-auth-logo{width:210px;height:210px;margin:0 auto 20px;border-radius:24px;background:#fff;display:grid;place-items:center;box-shadow:0 18px 42px #061c3a55}
+html.ania-login-gate #ania-access .ania-auth-logo svg{width:118px;height:105px}
+html.ania-login-gate #ania-access .ania-auth-wordmark{display:flex;flex-direction:column;gap:2px;align-items:center}
+html.ania-login-gate #ania-access .ania-auth-wordmark strong{font-size:43px;letter-spacing:-1.8px;color:#fff;line-height:1}
+html.ania-login-gate #ania-access .ania-auth-wordmark span{font-size:10px;letter-spacing:2px;font-weight:800;color:#d9e9f8}
+html.ania-login-gate #ania-access .ania-auth-tagline{font-weight:750;font-size:17px;margin:22px 0 12px;color:#fff}
+html.ania-login-gate #ania-access .ania-auth-description{font-size:14px;line-height:1.7;color:#d7e8f8;margin:0 auto;max-width:390px}
+html.ania-login-gate #ania-access .ania-auth-benefits{display:flex;gap:12px;justify-content:center;margin:42px auto 22px}
+html.ania-login-gate #ania-access .ania-auth-benefits>div{width:112px;min-height:82px;border:1px solid #ffffff35;border-radius:13px;background:#ffffff16;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px}
+html.ania-login-gate #ania-access .ania-auth-benefits span{font-size:25px;color:#f1c65e}
+html.ania-login-gate #ania-access .ania-auth-benefits b{font-size:11px;color:#fff}
+html.ania-login-gate #ania-access .ania-auth-dots{display:flex;justify-content:center;gap:9px}
+html.ania-login-gate #ania-access .ania-auth-dots i{width:8px;height:8px;border-radius:50%;background:#ffffff55}
+html.ania-login-gate #ania-access .ania-auth-dots i:first-child{background:#f0c34e}
+html.ania-login-gate #ania-access .ania-access-columns{
+ min-width:0;min-height:0;overflow-y:auto;display:flex!important;flex-direction:column!important;
+ align-items:center!important;justify-content:center!important;gap:0!important;padding:34px clamp(22px,4vw,62px)!important;
+ margin:0!important;width:100%!important;max-width:none!important;background:#edf3fb!important;
+}
+html.ania-login-gate #ania-access #ania-role-registration,
+html.ania-login-gate #ania-access #ania-login-card{width:100%!important;max-width:500px!important;margin:0 auto!important;background:transparent!important}
+html.ania-login-gate #ania-access .ania-access-card{
+ width:100%!important;max-width:500px!important;padding:30px 28px!important;border:1px solid #e5ebf2!important;
+ border-radius:18px!important;background:#fff!important;box-shadow:0 10px 32px #173b5b12!important;backdrop-filter:none!important;
+}
+html.ania-login-gate #ania-access .ania-access-card h3{color:#173c61!important;font-size:23px!important;margin:0 0 5px!important}
+html.ania-login-gate #ania-access .ania-access-card p{color:#75869a!important}
+html.ania-login-gate #ania-access .ania-card-heading{margin-bottom:22px!important}
+html.ania-login-gate #ania-access .ania-step{background:#e9f2ff!important;color:#2366ad!important}
+html.ania-login-gate #ania-access label{color:#52677d!important;font-size:12px!important}
+html.ania-login-gate #ania-access input,html.ania-login-gate #ania-access select{
+ width:100%!important;min-height:44px!important;padding:11px 13px!important;border:1px solid #dce5ee!important;
+ border-radius:10px!important;background:#fff!important;color:#18364f!important;font:inherit!important;
+}
+html.ania-login-gate #ania-access .ania-form-section{color:#2466a4!important;border-bottom-color:#e6edf4!important}
+html.ania-login-gate #ania-access .ania-primary-action,
+html.ania-login-gate #ania-access #ania-login{
+ background:linear-gradient(180deg,#347ff0,#1455c3)!important;color:#fff!important;border:0!important;
+ box-shadow:0 5px 12px #1455c333!important;font-weight:750!important;
+}
+html.ania-login-gate #ania-access .ania-secondary-action,
+html.ania-login-gate #ania-access #ania-reset{
+ background:#f7faff!important;color:#214b79!important;border:1px solid #d7e2ef!important;
+}
+html.ania-login-gate #ania-access #ania-show-login{width:100%!important;max-width:500px!important;margin:14px auto 0!important;background:transparent!important;border:0!important;color:#245f9e!important;font-weight:700!important;box-shadow:none!important}
+html.ania-login-gate #ania-access #ania-auth-message{color:#37536d!important}
+html.ania-login-gate #ania-access #ania-role-registration[hidden],
+html.ania-login-gate #ania-access #ania-login-card[hidden],
+html.ania-login-gate #ania-access #ania-register-account-card[hidden],
+html.ania-login-gate #ania-access #ania-register-institution-card[hidden]{display:none!important}
+@media(max-width:760px){
+ html.ania-login-gate #ania-access{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;min-height:0!important;display:flex!important;flex-direction:column!important;overflow:auto!important}
+ html.ania-login-gate #ania-access .ania-auth-hero{min-height:190px;padding:20px 16px!important}
+ html.ania-login-gate #ania-access .ania-auth-logo{width:76px;height:76px;border-radius:16px;margin:0 auto 8px}
+ html.ania-login-gate #ania-access .ania-auth-logo svg{width:54px;height:48px}
+ html.ania-login-gate #ania-access .ania-auth-wordmark strong{font-size:26px}
+ html.ania-login-gate #ania-access .ania-auth-wordmark span{font-size:7px}
+ html.ania-login-gate #ania-access .ania-auth-tagline{font-size:13px;margin:8px 0 3px}
+ html.ania-login-gate #ania-access .ania-auth-description{font-size:11px}
+ html.ania-login-gate #ania-access .ania-auth-benefits,html.ania-login-gate #ania-access .ania-auth-dots{display:none}
+ html.ania-login-gate #ania-access .ania-access-columns{flex:1;justify-content:flex-start!important;padding:18px 14px 28px!important;overflow:visible!important}
+ html.ania-login-gate #ania-access .ania-access-card{padding:22px 18px!important}
+ html.ania-login-gate #ania-access .ania-institution-fields{grid-template-columns:minmax(0,1fr)!important}
+ html.ania-login-gate #ania-access #ania-teacher-fields:not([hidden]){grid-template-columns:minmax(0,1fr)!important}
+}
+
 </style>
 </head>
 <body>
 <section class="panel" id="ania-access" aria-label="Acceso a ANIA">
 
   <div class="ania-access-brand"><span class="ania-access-mark">A</span><div><h1>ANIA</h1><p>Plataforma educativa integral</p></div><span class="ania-access-state" id="ania-auth-state">Sin sesión</span></div>
+  <section class="ania-auth-hero" aria-label="Presentación de ANIA">
+    <div class="ania-auth-hero-content">
+      <div class="ania-auth-logo"><svg viewBox="0 0 120 100" role="img" aria-label="Símbolo académico ANIA"><path d="M16 30 59 7l44 23-44 24z" fill="#163f67"/><path d="M59 7v47L16 30z" fill="#0d2e50"/><path d="M59 7 103 30 59 54z" fill="#2789bd"/><path d="M32 53 59 66l29-13" fill="none" stroke="#2789bd" stroke-width="5" stroke-linecap="round"/><path d="M59 66v19" stroke="#d9a83c" stroke-width="4" stroke-linecap="round"/><path d="M51 84h16l-8 9z" fill="#d9a83c"/><circle cx="13" cy="32" r="4" fill="#23b89b"/><circle cx="108" cy="23" r="4" fill="#e5b64b"/></svg></div>
+      <div class="ania-auth-wordmark"><strong>ANIA</strong><span>PLATAFORMA ACADÉMICA</span></div>
+      <p class="ania-auth-tagline">Aprende · Enseña · Transforma</p>
+      <p class="ania-auth-description">Un espacio académico integral para fortalecer la enseñanza y el aprendizaje.</p>
+      <div class="ania-auth-benefits">
+        <div><span>◎</span><b>Aprendizaje</b></div><div><span>▥</span><b>Evaluación</b></div><div><span>⌑</span><b>Planeación</b></div>
+      </div>
+      <div class="ania-auth-dots"><i></i><i></i><i></i></div>
+    </div>
+  </section>
   <p id="ania-auth-help" class="ania-access-intro" style="margin:0 0 18px">Inicia sesión con tu cuenta institucional. Los permisos se validan de forma segura antes de permitir el acceso.</p>
   <div class="ania-access-columns">
 <section id="ania-role-registration" aria-label="Crear cuenta">
