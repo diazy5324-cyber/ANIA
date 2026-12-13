@@ -75,7 +75,7 @@
  let auth={user:null,roles:[],ready:false,error:null};
  function apply(){
   const ctx=window.ANIA_AUTH_CONTEXT||{};
-  const roles=Array.isArray(ctx.roles)?ctx.roles:auth.roles;
+  const roles=[...new Set([...(Array.isArray(ctx.roles)?ctx.roles:auth.roles||[]),...(Array.isArray(ctx.globalRoles)?ctx.globalRoles:[])])];
   const user=ctx.user||auth.user;
   const authenticated=Boolean(user)&&auth.ready!==false&&!auth.error;
   const normalized=new Set(roles.map(role=>role==="institution_admin"?"rector":role));
