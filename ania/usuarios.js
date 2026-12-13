@@ -2,9 +2,10 @@
 (() => {
  const host=document.getElementById("ania-workspace");if(!host)return;
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- const state={institutions:[],members:[],invitations:[],catalog:[],rolePermissions:[],overrides:[],activeId:null,busy:false};
+ const state={institutions:[],members:[],invitations:[],catalog:[],rolePermissions:[],overrides:[],audit:[],activeId:null,busy:false};
  const roles=()=>[...new Set([...(window.ANIA_AUTH_CONTEXT?.roles||[]),...(window.ANIA_AUTH_CONTEXT?.globalRoles||[])])];
  const allowed=()=>roles().some(r=>["institution_admin","platform_admin"].includes(r));
+ const platformAdmin=()=>Boolean(window.ANIA_CORE?.context.getSnapshot()?.isPlatformAdmin||(window.ANIA_AUTH_CONTEXT?.globalRoles||[]).includes("platform_admin"));
  function picker(){
   return '<label style="display:grid;gap:6px;max-width:500px;font-size:12px;color:#53697b">Institución activa<select id="ania-users-institution" style="padding:10px;border:1px solid #dce5ec;border-radius:8px">'+state.institutions.map(i=>'<option value="'+esc(i.id)+'" '+(i.id===state.activeId?"selected":"")+'>'+esc(i.display_name||i.legal_name)+'</option>').join("")+'</select></label>';
  }
@@ -38,18 +39,21 @@
   for(const q of [catalog,rolePermissions,overrides])if(q.error)throw q.error;
   state.catalog=(catalog.data||[]).filter(p=>!p.permission_key.startsWith("platform.")&&!["permissions.delegate","users.invite","users.roles.manage","institution.manage"].includes(p.permission_key));
   state.rolePermissions=rolePermissions.data||[];state.overrides=overrides.data||[];
+  let auditQuery=db.from("ania_audit_log").select("id,institution_id,actor_user_id,action,resource_type,resource_id,metadata,created_at").order("created_at",{ascending:false}).limit(50);
+  if(!snap?.isPlatformAdmin)auditQuery=auditQuery.eq("institution_id",state.activeId);
+  const audit=await auditQuery;if(audit.error)throw audit.error;state.audit=audit.data||[];
  }
  function render(){
   const roleNames={institution_admin:"Rector",academic_coordinator:"Coordinador académico",administrative_staff:"Secretaría",teacher:"Docente",student:"Estudiante"};
   host.innerHTML='<div class="sectionhead" style="margin-top:25px"><h3>Usuarios y permisos</h3><span>Administración institucional segura</span></div>'+
    '<section class="panel" style="padding:20px">'+picker()+
    '<div id="ania-users-message"></div>'+
-   '<h3 style="margin:20px 0 8px">Invitar a la comunidad educativa</h3>'+
+   (platformAdmin()?'<div class="notice" style="margin-top:18px">Modo de supervisión: el Administrador general consulta usuarios, revisa la trazabilidad y administra únicamente permisos delegables. La creación de cuentas e invitaciones queda fuera de esta etapa.</div>':'<h3 style="margin:20px 0 8px">Invitar a la comunidad educativa</h3>'+
    '<p style="font-size:13px;color:#68798a">La invitación se envía al correo indicado. El usuario solo recibe acceso después de aceptar el enlace y verificar esa misma dirección.</p>'+
    '<form id="ania-users-invite" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;align-items:end">'+
    '<label class="ania-field">Correo electrónico<input name="email" type="email" maxlength="254" required placeholder="persona@correo.com"></label>'+
    '<label class="ania-field">Perfil institucional<select name="role_key" required><option value="academic_coordinator">Coordinador académico</option><option value="administrative_staff">Secretaría</option><option value="teacher">Docente</option><option value="student">Estudiante</option></select></label>'+
-   '<button type="submit" style="border:0;border-radius:8px;background:#153a5b;color:#fff;padding:11px 14px;font-weight:700">Enviar invitación</button></form>'+
+   '<button type="submit" style="border:0;border-radius:8px;background:#153a5b;color:#fff;padding:11px 14px;font-weight:700">Enviar invitación</button></form>'+)+
    '<h3 style="margin:24px 0 10px">Invitaciones recientes</h3>'+
    '<div style="display:grid;gap:8px">'+(state.invitations.length?state.invitations.map(inv=>{
     const status=inv.accepted_at?"Aceptada":inv.revoked_at?"Revocada":new Date(inv.expires_at)<=new Date()?"Vencida":"Pendiente";
@@ -74,7 +78,7 @@
     (eligible&&available.length?'<details style="margin-top:10px"><summary style="cursor:pointer;color:#245b88;font-size:12px;font-weight:700">Delegar permisos individuales ('+available.length+')</summary><form data-permission-form="'+esc(m.id)+'" style="margin-top:10px">'+controls+'<button type="submit" style="margin-top:10px;border:0;border-radius:8px;background:#153a5b;color:#fff;padding:9px 12px;font-size:12px;font-weight:700">Guardar permisos</button></form></details>':'')+
     '</article>';
    }).join(""):'<p style="font-size:13px;color:#68798a">No hay membresías registradas.</p>')+'</div></section>'+
-   '<p class="notice">La delegación solo modifica permisos que ya pertenecen al rol base de coordinadores, secretaría o docentes. No permite elevar roles ni conceder funciones globales, invitaciones o administración de usuarios. Cada cambio queda auditado.</p>';
+   '(platformAdmin()?'<section class="panel" style="padding:18px;margin-top:14px"><div class="sectionhead" style="margin:0 0 12px"><h3>Registro de auditoría de ANIA</h3><span>Últimos 50 eventos</span></div><div style="display:grid;gap:8px">'+(state.audit.length?state.audit.map(a=>'<article style="border:1px solid #e4eaf0;border-radius:9px;padding:10px 12px"><strong style="font-size:12px">'+esc(a.action)+' · '+esc(a.resource_type)+'</strong><div style="font-size:11px;color:#68798a;margin-top:4px">'+esc(new Date(a.created_at).toLocaleString("es-CO"))+' · '+esc(a.resource_id||"Sin identificador")+'</div></article>').join(""):'<p style="font-size:12px;color:#68798a">No hay eventos de auditoría disponibles.</p>')+'</div></section>':'')+<p class="notice">La delegación solo modifica permisos que ya pertenecen al rol base de coordinadores, secretaría o docentes. No permite elevar roles ni conceder funciones globales, invitaciones o administración de usuarios. Cada cambio queda auditado.</p>';
   host.querySelector("#ania-users-institution")?.addEventListener("change",async e=>{state.activeId=e.target.value;try{await load();render();}catch(err){host.innerHTML='<div class="notice">'+esc(err.message)+'</div>';}});
   host.querySelector("#ania-users-invite")?.addEventListener("submit",invite);
   host.querySelectorAll("[data-revoke-invitation]").forEach(button=>button.addEventListener("click",async()=>{
