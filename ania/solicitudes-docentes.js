@@ -95,4 +95,19 @@
  window.addEventListener("ania:view",e=>{visible=e.detail?.view==="solicitudes-docentes";if(visible)load();});
  window.addEventListener("ania:authorization",()=>{if(visible)load();});
  window.addEventListener("ania:core:institution-context",()=>{if(visible)load();});
+ /* Respaldo de navegación: observa la vista activa aunque el evento de navegación se pierda. */
+ const workspace=document.getElementById("ania-workspace");
+ const syncActiveView=()=>{
+  const active=workspace?.dataset?.activeView==="solicitudes-docentes";
+  visible=Boolean(active);
+  if(visible){
+   const panel=ensurePanel();
+   if(!panel.querySelector("#ania-teacher-requests-message"))renderShell(panel);
+   load();
+  }
+ };
+ if(workspace&&"MutationObserver" in window){
+  new MutationObserver(syncActiveView).observe(workspace,{attributes:true,attributeFilter:["data-active-view"]});
+ }
+ syncActiveView();
 })();
