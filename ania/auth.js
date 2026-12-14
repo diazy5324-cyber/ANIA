@@ -202,9 +202,12 @@ if (!configured) {
         window.ANIA_CORE?.context.clear();
         window.ANIA_AUTH_CONTEXT = { user, roles: [], globalRoles: [], memberships: [], ready: true, error: "No existe una autorización local vigente. Conéctate a internet para validar tu acceso.", offline: true };
       }
+    } else if (platformAdminError) {
+      window.ANIA_CORE?.context.clear();
+      window.ANIA_AUTH_CONTEXT = { user, roles: [], globalRoles: [], memberships: [], ready: true, error: "No fue posible comprobar tu autorización de Administrador general: " + (platformAdminError.message || "error de consulta") };
     } else if (error) {
       window.ANIA_CORE?.context.clear();
-      window.ANIA_AUTH_CONTEXT = { user, roles: [], globalRoles: [], memberships: [], ready: true, error: "No fue posible validar tus permisos institucionales." };
+      window.ANIA_AUTH_CONTEXT = { user, roles: [], globalRoles: [], memberships: [], ready: true, error: "No fue posible validar tus permisos institucionales: " + (error.message || "error de consulta") };
     } else {
       const memberships = data || [];
       const institutions = platformAdmin
