@@ -140,13 +140,19 @@
       "$order":"nombre_establecimiento",
       "$limit":"5000"
     });
-    schools=rows.filter(x=>x.codigo_dane&&x.nombre_establecimiento);
+    schools=rows.filter(x=>x.codigo_dane&&x.nombre_establecimiento).map(x=>({...x,customId:null}));
+    const db=client();
+    if(db){
+      const {data,error}=await db.from("ania_territorial_schools").select("id,institution_name,dane_code,status").eq("department_code",String(depCode)).eq("municipality_code",String(munCode)).limit(1000);
+      if(error)throw error;
+      (data||[]).forEach(x=>{if(!x.dane_code||!schools.some(s=>String(s.codigo_dane)===String(x.dane_code)))schools.push({codigo_dane:x.dane_code||null,nombre_establecimiento:x.institution_name,customId:x.id,customStatus:x.status});});
+    }
     renderSchools();search.disabled=false;
   }
   function renderSchools() {
     const term=search.value.trim().toLocaleLowerCase("es");
-    const filtered=schools.filter(x=>!term||x.nombre_establecimiento.toLocaleLowerCase("es").includes(term));
-    school.innerHTML='<option value="">Selecciona tu institución ('+filtered.length+')</option>'+filtered.map(x=>'<option value="'+esc(x.codigo_dane)+'">'+esc(x.nombre_establecimiento)+' · '+esc(x.codigo_dane)+'</option>').join("");
+    const filtered=schools.filter(x=>!term||x.nombre_establecimiento.toLocaleLowerCase("es").includes(term)||String(x.codigo_dane||"").includes(term));
+    school.innerHTML='<option value="">Selecciona tu institución ('+filtered.length+')</option>'+filtered.map(x=>'<option value="'+esc(x.customId?"custom:"+x.customId:x.codigo_dane)+'">'+esc(x.nombre_establecimiento)+(x.codigo_dane?' · DANE '+esc(x.codigo_dane):' · Pendiente de código DANE')+'</option>').join("");
     school.disabled=filtered.length===0;
     if(!filtered.length)school.innerHTML='<option value="">No hay coincidencias; revisa la búsqueda</option>';
   }
@@ -197,13 +203,13 @@
     e.preventDefault();const a=auth(),c=client();
     if(!a.user){say(message,"Primero inicia sesión o crea tu cuenta ANIA y confirma el correo.",true);return;}
     if(!c){say(message,"La conexión institucional no está disponible.",true);return;}
-    const values=new FormData(form),dep=departments.find(x=>String(x.cod_dane_departamento)===department.value),mun=municipalities.find(x=>String(x.cod_dane_municipio)===municipality.value),inst=schools.find(x=>String(x.codigo_dane)===school.value);
-    if(!dep||!mun||!inst){say(message,"Selecciona departamento, municipio e institución del catálogo oficial.",true);return;}
+    const values=new FormData(form),dep=departments.find(x=>String(x.cod_dane_departamento)===department.value),mun=municipalities.find(x=>String(x.cod_dane_municipio)===municipality.value),inst=schools.find(x=>(x.customId?"custom:"+x.customId:String(x.codigo_dane))===school.value);
+    if(!dep||!mun||!inst){say(message,"Selecciona departamento, municipio e institución del catálogo.",true);return;}
     submit.disabled=true;say(message,"Enviando solicitud para revisión…");
     const {error}=await c.from("ania_institution_requests").insert({
       user_id:a.user.id,applicant_name:String(values.get("applicant_name")||"").trim(),
       applicant_phone:String(values.get("applicant_phone")||"").trim()||null,applicant_email:a.user.email,
-      institution_name:inst.nombre_establecimiento,institution_code:String(inst.codigo_dane),
+      institution_name:inst.nombre_establecimiento,institution_code:inst.codigo_dane?String(inst.codigo_dane):null,
       department_code:String(dep.cod_dane_departamento),department_name:dep.departamento,
       municipality_code:String(mun.cod_dane_municipio),municipality_name:mun.municipio,status:"pending"
     });
