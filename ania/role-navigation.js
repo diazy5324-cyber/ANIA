@@ -6,7 +6,7 @@
   {key:"platform_admin",title:"Administrador general",icon:"✦",sections:[
    ["Gobierno de la plataforma",[["Resumen general","inicio"],["Instituciones educativas","instituciones"],["Solicitudes de registro","solicitudes-institucionales"],["Registro territorial de rectoría","registro-rector"]]],
    ["Seguridad y configuración",[["Configuración global","configuracion"],["Usuarios y permisos","usuarios"]]],
-   ["Supervisión académica",[["Solicitudes docentes","docentes"],["Informes generales","informes"],["Alertas tempranas","alertas"],["Cierre académico","cierre-academico"]]]
+   ["Supervisión académica",[["Solicitudes docentes","solicitudes-docentes"],["Informes generales","informes"],["Alertas tempranas","alertas"],["Cierre académico","cierre-academico"]]]
   ]},
   {key:"rector",title:"Rector",icon:"▣",sections:[
    ["Dirección institucional",[["Panel de rectoría","inicio"],["Mi institución","instituciones"],["Configuración institucional","configuracion"],["Usuarios y permisos","usuarios"]]],
@@ -28,7 +28,7 @@
    ["Laboratorios y comunicación",[["Laboratorios virtuales","laboratorios"],["Salas y experiencias académicas 3D","espacios-academicos"],["Mensajería académica","mensajeria"],["Comunicados","comunicados"]]]
   ]},
   {key:"administrative_staff",title:"Secretaría",icon:"▧",sections:[
-   ["Registro y matrícula",[["Panel de secretaría","inicio"],["Secretaría académica","secretaria"],["Registro de estudiantes","estudiantes"],["Docentes y grupos","docentes"],["Vinculación de cuentas estudiantiles","vinculos"]]],
+   ["Registro y matrícula",[["Panel de secretaría","inicio"],["Secretaría académica","secretaria"],["Registro de estudiantes","estudiantes"],["Solicitudes docentes","solicitudes-docentes"],["Docentes y grupos","docentes"],["Vinculación de cuentas estudiantiles","vinculos"]]],
    ["Trámites académicos",[["Documentos y constancias","documentos"],["Carnés estudiantiles","carnes"],["Boletines","boletines"],["Reconocimientos","reconocimientos"],["Cierre y transición académica","cierre-academico"]]],
    ["Comunicación institucional",[["Calendario académico","calendario"],["Comunicados","comunicados"],["Centro de novedades","novedades"],["Mensajería","mensajeria"]]]
   ]},
