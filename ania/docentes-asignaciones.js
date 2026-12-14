@@ -6,7 +6,7 @@
   const host=document.getElementById("ania-workspace");
   if(!host)return;
   const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const state={tab:"asignaciones",busy:false,loaded:false,assignments:[],teachers:[],groups:[],subjects:[],profiles:{},memberships:[],institutionId:null};
+  const state={tab:"asignaciones",busy:false,loaded:false,assignments:[],teachers:[],groups:[],subjects:[],profiles:{},memberships:[],institutionId:null,selectedTeacherId:""};
   const canManage=()=>{
     const c=window.ANIA_AUTH_CONTEXT;
     return Boolean(c?.user && c.ready && !c.error &&
@@ -21,7 +21,7 @@
     state.institutionId=snap.activeInstitutionId;
     const iid=state.institutionId;
     const [members,groups,subjects,assignments]=await Promise.all([
-      db.from("ania_memberships").select("id,user_id,membership_status,ania_role_assignments(role_key,active)").eq("institution_id",iid).eq("membership_status","active"),
+      db.from("ania_memberships").select("id,user_id,membership_status,teacher_preferences,ania_role_assignments(role_key,active)").eq("institution_id",iid).eq("membership_status","active"),
       db.from("ania_academic_groups").select("id,name,grade_level_id,academic_year_id").eq("institution_id",iid).eq("status","active").order("name"),
       db.from("ania_subjects").select("id,name,area_name,weekly_hours").eq("institution_id",iid).eq("status","active").order("name"),
       db.from("ania_teacher_assignments").select("id,teacher_membership_id,academic_group_id,subject_id,weekly_hours,effective_from,effective_to,assignment_status,notes,created_at").eq("institution_id",iid).order("created_at",{ascending:false})
@@ -41,6 +41,9 @@
     }
     state.loaded=true;
   }
+  const teacherPrefs=id=>state.teachers.find(m=>m.id===id)?.teacher_preferences||{};
+  const eligibleGroups=id=>{if(!id)return [];const p=teacherPrefs(id),ids=Array.isArray(p.group_ids)?p.group_ids:[],grades=Array.isArray(p.grade_ids)?p.grade_ids:[];if(ids.length)return state.groups.filter(g=>ids.includes(g.id));if(grades.length)return state.groups.filter(g=>grades.includes(g.grade_level_id));const names=(p.grades||[]).map(x=>String(x).toLocaleLowerCase("es"));return state.groups.filter(g=>names.some(n=>String(g.name||"").toLocaleLowerCase("es").startsWith(n)));};
+  const eligibleSubjects=id=>{if(!id)return [];const ids=teacherPrefs(id).subject_ids||[];return ids.length?state.subjects.filter(s=>ids.includes(s.id)):[];};
   const person=m=>state.profiles[m.user_id]?.full_name||"Docente sin nombre registrado";
   const teacherName=id=>{const m=state.memberships.find(x=>x.id===id);return m?person(m):"Membresía no disponible";};
   const groupName=id=>state.groups.find(x=>x.id===id)?.name||"Grupo";
@@ -68,10 +71,10 @@
           <h3 style="margin:4px 0 8px">Asignar docente a grupo y asignatura</h3>
           ${manageable?`
           <form id="ania-assignment-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;align-items:end">
-            <label class="ania-field">Docente<select name="teacher_membership_id" required><option value="">Selecciona docente</option>${state.teachers.map(m=>'<option value="'+m.id+'">'+esc(person(m))+'</option>').join("")}</select></label>
-            <label class="ania-field">Grupo<select name="academic_group_id" required><option value="">Selecciona grupo</option>${state.groups.map(g=>'<option value="'+g.id+'">'+esc(g.name)+'</option>').join("")}</select></label>
-            <label class="ania-field">Asignatura<select name="subject_id" required><option value="">Selecciona asignatura</option>${state.subjects.map(s=>'<option value="'+s.id+'">'+esc(s.name)+'</option>').join("")}</select></label>
-            <label class="ania-field">Horas semanales<input name="weekly_hours" type="number" min="0.5" max="60" step="0.5" required></label>
+            <label class="ania-field">Docente<select name="teacher_membership_id" id="ania-assignment-teacher" required><option value="">Selecciona docente</option>${state.teachers.map(m=>'<option value="'+m.id+'">'+esc(person(m))+'</option>').join("")}</select></label>
+            <label class="ania-field">Grupo<select name="academic_group_id" id="ania-assignment-group" required disabled><option value="">Primero selecciona un docente</option></select></label>
+            <label class="ania-field">Asignatura<select name="subject_id" id="ania-assignment-subject" required disabled><option value="">Primero selecciona un docente</option></select></label>
+            <label class="ania-field">Horas semanales<input name="weekly_hours" id="ania-assignment-hours" type="number" min="0.5" max="60" step="0.5" required><small id="ania-assignment-hours-help" style="font-size:10px;color:#68798a">Se registran para esta combinación de docente, grupo y asignatura.</small></label>
             <label class="ania-field">Desde<input name="effective_from" type="date"></label>
             <label class="ania-field">Hasta<input name="effective_to" type="date"></label>
             <label class="ania-field" style="grid-column:1/-1">Observaciones<input name="notes" maxlength="500" placeholder="Opcional"></label>
@@ -97,6 +100,15 @@
       <p class="notice">Los datos provienen de Supabase. PostgreSQL valida que el docente, el grupo y la asignatura pertenezcan a la misma institución; las cuentas deben haber aceptado una invitación antes de recibir asignaciones.</p>`;
     host.querySelectorAll("[data-tab]").forEach(b=>{b.classList.toggle("active",b.dataset.tab===state.tab);b.addEventListener("click",()=>{state.tab=b.dataset.tab;render();});});
     host.querySelector("#ania-assignment-institution")?.addEventListener("change",e=>{if(e.target.value){window.ANIA_CORE.context.select(e.target.value);state.loaded=false;draw();}});
+    host.querySelector("#ania-assignment-teacher")?.addEventListener("change",e=>{
+      state.selectedTeacherId=e.target.value;const groups=eligibleGroups(state.selectedTeacherId),subjects=eligibleSubjects(state.selectedTeacherId);
+      const gs=host.querySelector("#ania-assignment-group"),ss=host.querySelector("#ania-assignment-subject"),hours=host.querySelector("#ania-assignment-hours"),help=host.querySelector("#ania-assignment-hours-help");
+      if(gs){gs.innerHTML='<option value="">'+(groups.length?"Selecciona grupo":"No hay grupos de su grado registrados")+'</option>'+groups.map(g=>'<option value="'+g.id+'">'+esc(g.name)+'</option>').join("");gs.disabled=!groups.length;}
+      if(ss){ss.innerHTML='<option value="">'+(subjects.length?"Selecciona asignatura":"No tiene asignaturas declaradas en su registro")+'</option>'+subjects.map(s=>'<option value="'+s.id+'">'+esc(s.name)+'</option>').join("");ss.disabled=!subjects.length;}
+      if(hours)hours.value="";if(help)help.textContent="Las horas se definen para cada grupo y asignatura; el registro docente no contiene intensidad horaria aprobada.";const feedback=host.querySelector("#ania-assignment-feedback");
+      if(feedback&&(!groups.length||!subjects.length))feedback.innerHTML=msg("No se encontraron grupos o asignaturas compatibles con el registro aprobado del docente. Revisa primero sus datos de vinculación.",true);else if(feedback)feedback.innerHTML="";
+    });
+    host.querySelector("#ania-assignment-subject")?.addEventListener("change",e=>{const s=state.subjects.find(x=>x.id===e.target.value),h=host.querySelector("#ania-assignment-hours"),help=host.querySelector("#ania-assignment-hours-help");if(s?.weekly_hours!=null&&h){h.value=s.weekly_hours;if(help)help.textContent="Intensidad horaria sugerida por la institución; puedes ajustarla para este grupo.";}});
     host.querySelector("#ania-assignment-form")?.addEventListener("submit",save);
     host.querySelectorAll("[data-end]").forEach(b=>b.addEventListener("click",()=>endAssignment(b.dataset.end)));
   }
