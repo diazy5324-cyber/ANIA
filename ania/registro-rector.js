@@ -48,8 +48,26 @@
       <label style="display:grid;gap:6px;font-size:12px;color:#53697b">Buscar institución<input id="ania-admin-school-search" type="search" placeholder="Nombre o código DANE" disabled></label>
     </div>
     <div id="ania-admin-territory-summary" class="dashboard-stats" style="margin:16px 0"></div>
+    <div class="panel" style="padding:14px;margin:14px 0;background:#f8fbfd">
+      <label style="display:grid;gap:6px;font-size:12px;color:#53697b">Seleccionar colegio
+        <select id="ania-admin-school-select" disabled><option value="">Selecciona primero un municipio</option></select>
+      </label>
+      <div style="margin-top:10px;padding:12px;border-radius:9px;background:#fff;border:1px solid #dce6ed">
+        <span style="font-size:11px;color:#68798a">Código DANE del establecimiento</span>
+        <strong id="ania-admin-school-dane" style="display:block;font-size:18px;color:#173b56;margin-top:4px">Se mostrará al seleccionar el colegio</strong>
+      </div>
+    </div>
     <div class="sectionhead"><h3>Instituciones del territorio</h3><span id="ania-admin-territory-count"></span></div>
     <div id="ania-admin-territory-list" style="display:grid;gap:9px"><p class="notice">Selecciona un departamento y municipio para consultar el catálogo.</p></div>
+    <details style="margin-top:18px;border:1px solid #dce6ed;border-radius:12px;padding:14px;background:#fff">
+      <summary style="font-weight:700;color:#173b56;cursor:pointer">＋ Agregar colegio no encontrado</summary>
+      <p style="font-size:12px;color:#68798a">Registra un colegio nuevo o ausente del directorio. El código DANE es opcional: si aún no ha sido asignado, ANIA lo dejará pendiente de verificación.</p>
+      <form id="ania-admin-add-school" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px">
+        <label style="display:grid;gap:5px;font-size:12px">Nombre del colegio<input name="institution_name" maxlength="180" required placeholder="Nombre oficial del establecimiento"></label>
+        <label style="display:grid;gap:5px;font-size:12px">Código DANE (si ya lo tiene)<input name="dane_code" maxlength="20" inputmode="numeric" placeholder="Opcional"></label>
+        <button type="submit" style="border:0;border-radius:9px;background:#153a5b;color:white;padding:11px 14px;font-weight:700">Guardar colegio</button>
+      </form>
+    </details>
     <p id="ania-rector-admin-message" role="status" aria-live="polite" style="font-size:12px;color:#68798a;margin-top:12px"></p>
   `;
   host.append(panel, adminPanel);
@@ -62,7 +80,8 @@
   const adminMessage = $("#ania-rector-admin-message");
   const adminDepartment=$("#ania-admin-department",adminPanel),adminMunicipality=$("#ania-admin-municipality",adminPanel),adminSearch=$("#ania-admin-school-search",adminPanel);
   const adminTerritoryList=$("#ania-admin-territory-list",adminPanel),adminTerritorySummary=$("#ania-admin-territory-summary",adminPanel),adminTerritoryCount=$("#ania-admin-territory-count",adminPanel);
-  let adminSchools=[],adminInstitutions=[],adminRequests=[];
+  const adminSchoolSelect=$("#ania-admin-school-select",adminPanel),adminSchoolDane=$("#ania-admin-school-dane",adminPanel),adminAddSchool=$("#ania-admin-add-school",adminPanel);
+  let adminSchools=[],adminInstitutions=[],adminRequests=[],adminCustomSchools=[];
   const api = "https://www.datos.gov.co/resource/cfw5-qzt5.json";
   const year = "2025";
   let departments = [], municipalities = [], schools = [], visible = false, adminVisible = false, loading = false;
@@ -208,20 +227,45 @@
     const dep=adminDepartment.value,mun=adminMunicipality.value;if(!dep||!mun)return;
     adminTerritoryList.innerHTML='<p class="notice">Consultando establecimientos del municipio…</p>';
     const rows=await catalog({"$select":"codigo_dane,nombre_establecimiento","$where":"a_o="+year+" AND cod_dane_departamento="+Number(dep)+" AND cod_dane_municipio="+Number(mun),"$group":"codigo_dane,nombre_establecimiento","$order":"nombre_establecimiento","$limit":"5000"});
-    adminSchools=rows.filter(x=>x.codigo_dane&&x.nombre_establecimiento);
     const db=client();if(!db)throw new Error("No hay conexión con Supabase.");
-    const [ins,req]=await Promise.all([db.from("ania_institutions").select("institution_code,display_name,status").limit(1000),db.from("ania_institution_requests").select("institution_code,institution_name,status,applicant_name").limit(2000)]);
-    if(ins.error)throw ins.error;if(req.error)throw req.error;adminInstitutions=ins.data||[];adminRequests=req.data||[];
-    adminSearch.disabled=false;renderAdminTerritorySchools();
+    const [ins,req,custom]=await Promise.all([
+      db.from("ania_institutions").select("institution_code,display_name,status").limit(1000),
+      db.from("ania_institution_requests").select("institution_code,institution_name,status,applicant_name").limit(2000),
+      db.from("ania_territorial_schools").select("id,department_code,municipality_code,institution_name,dane_code,status").eq("department_code",String(dep)).eq("municipality_code",String(mun)).limit(1000)
+    ]);
+    if(ins.error)throw ins.error;if(req.error)throw req.error;if(custom.error)throw custom.error;
+    adminSchools=rows.filter(x=>x.codigo_dane&&x.nombre_establecimiento).map(x=>({name:x.nombre_establecimiento,code:String(x.codigo_dane),source:"official"}));
+    adminCustomSchools=custom.data||[];
+    const seen=new Set(adminSchools.map(x=>x.code));
+    adminCustomSchools.forEach(x=>{if(!x.dane_code||!seen.has(String(x.dane_code))){adminSchools.push({name:x.institution_name,code:x.dane_code?String(x.dane_code):"",source:"custom",status:x.status,id:x.id});if(x.dane_code)seen.add(String(x.dane_code));}});
+    adminInstitutions=ins.data||[];adminRequests=req.data||[];
+    adminSearch.disabled=false;adminSchoolSelect.disabled=false;renderAdminTerritorySchools();
   }
   function renderAdminTerritorySchools(){
-    const term=adminSearch.value.trim().toLocaleLowerCase("es"),rows=adminSchools.filter(x=>!term||x.nombre_establecimiento.toLocaleLowerCase("es").includes(term)||String(x.codigo_dane).includes(term));
+    const term=adminSearch.value.trim().toLocaleLowerCase("es"),rows=adminSchools.filter(x=>!term||x.name.toLocaleLowerCase("es").includes(term)||String(x.code).includes(term));
     const registered=new Map(adminInstitutions.map(x=>[String(x.institution_code),x])),pending=new Map(adminRequests.filter(x=>x.status==="pending").map(x=>[String(x.institution_code),x]));
-    const active=rows.filter(x=>registered.get(String(x.codigo_dane))?.status==="active").length,linked=rows.filter(x=>registered.has(String(x.codigo_dane))).length,waiting=rows.filter(x=>pending.has(String(x.codigo_dane))).length;
+    const active=rows.filter(x=>x.code&&registered.get(x.code)?.status==="active").length,linked=rows.filter(x=>x.code&&registered.has(x.code)).length,waiting=rows.filter(x=>x.code&&pending.has(x.code)).length;
     adminTerritorySummary.innerHTML=[["En catálogo",rows.length],["Registradas en ANIA",linked],["Activas en ANIA",active],["Solicitudes pendientes",waiting]].map(([label,n])=>'<article class="stat" style="padding:13px"><div class="stathead">'+label+'</div><strong style="font-size:24px;display:block;margin-top:6px">'+n+'</strong></article>').join("");
     adminTerritoryCount.textContent=rows.length+" resultados";
-    adminTerritoryList.innerHTML=rows.length?rows.slice(0,100).map(x=>{const key=String(x.codigo_dane),inst=registered.get(key),req=pending.get(key),state=inst?(inst.status==="active"?"Activa en ANIA":"Registrada · "+inst.status):req?"Solicitud pendiente":"Sin vinculación en ANIA",color=inst?.status==="active"?"#17643b":req?"#8a6513":"#68798a";return '<article style="padding:12px 14px;border:1px solid #e1e9ef;border-radius:11px;background:#fff;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><strong>'+esc(x.nombre_establecimiento)+'</strong><div style="font-size:12px;color:#68798a;margin-top:4px">Código DANE: '+esc(key)+(inst?.display_name?" · ANIA: "+esc(inst.display_name):"")+(req?.applicant_name?" · Solicitante: "+esc(req.applicant_name):"")+'</div></div><span style="font-size:11px;font-weight:700;color:'+color+'">'+esc(state)+'</span></article>';}).join("")+(rows.length>100?'<p class="notice">Se muestran los primeros 100 resultados. Usa el buscador para precisar.</p>':""):'<p class="notice">No se encontraron instituciones con ese criterio.</p>';
+    adminSchoolSelect.innerHTML='<option value="">Selecciona un colegio</option>'+rows.map((x,i)=>'<option value="'+i+'">'+esc(x.name)+(x.code?' · DANE '+esc(x.code):' · Código pendiente')+'</option>').join("");
+    adminSchoolDane.textContent="Se mostrará al seleccionar el colegio";
+    const selected=adminSchools.find(x=>x.code===adminSchoolSelect.dataset.selectedCode);if(selected)adminSchoolDane.textContent=selected.code||"Pendiente de asignación/verificación";
+    adminTerritoryList.innerHTML=rows.length?rows.slice(0,100).map(x=>{const key=x.code,inst=key?registered.get(key):null,req=key?pending.get(key):null,state=x.source==="custom"?(x.status==="verified"?"Agregado · verificado":"Agregado · pendiente de verificación"):inst?(inst.status==="active"?"Activa en ANIA":"Registrada · "+inst.status):req?"Solicitud pendiente":"Sin vinculación en ANIA",color=inst?.status==="active"?"#17643b":req?"#8a6513":"#68798a";return '<article style="padding:12px 14px;border:1px solid #e1e9ef;border-radius:11px;background:#fff;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><strong>'+esc(x.name)+'</strong><div style="font-size:12px;color:#68798a;margin-top:4px">Código DANE: '+esc(key||"Pendiente de asignación")+'</div></div><span style="font-size:11px;font-weight:700;color:'+color+'">'+esc(state)+'</span></article>';}).join("")+(rows.length>100?'<p class="notice">Se muestran los primeros 100 resultados. Usa el buscador para precisar.</p>':""):'<p class="notice">No se encontraron instituciones con ese criterio.</p>';
   }
+  adminSchoolSelect.addEventListener("change",()=>{const x=adminSchools[Number(adminSchoolSelect.value)];adminSchoolDane.textContent=x?(x.code||"Pendiente de asignación/verificación"):"Se mostrará al seleccionar el colegio";});
+  adminAddSchool.addEventListener("submit",async ev=>{
+    ev.preventDefault();const fd=new FormData(adminAddSchool),name=String(fd.get("institution_name")||"").trim(),code=String(fd.get("dane_code")||"").trim(),dep=adminDepartment.value,mun=adminMunicipality.value;
+    if(!dep||!mun){say(adminMessage,"Selecciona primero departamento y municipio.",true);return;}
+    if(!name){say(adminMessage,"Escribe el nombre del colegio.",true);return;}
+    if(code&&!/^\\d{8,15}$/.test(code)){say(adminMessage,"El código DANE debe contener entre 8 y 15 dígitos, sin puntos ni espacios.",true);return;}
+    const db=client(),btn=adminAddSchool.querySelector('button[type="submit"]');btn.disabled=true;btn.textContent="Guardando…";
+    try{
+      const depName=adminDepartment.options[adminDepartment.selectedIndex]?.textContent||"",munName=adminMunicipality.options[adminMunicipality.selectedIndex]?.textContent||"";
+      const {error}=await db.from("ania_territorial_schools").insert({department_code:String(dep),department_name:depName,municipality_code:String(mun),municipality_name:munName,institution_name:name,dane_code:code||null,status:"pending_verification",created_by:auth().user.id});
+      if(error)throw error;adminAddSchool.reset();await loadAdminTerritorySchools();say(adminMessage,code?"Colegio agregado. El código quedó pendiente de verificación.":"Colegio agregado sin código DANE; queda pendiente de asignación/verificación.");
+    }catch(e){say(adminMessage,e.message||"No fue posible guardar el colegio.",true);}
+    finally{btn.disabled=false;btn.textContent="Guardar colegio";}
+  });
   adminDepartment.addEventListener("change",async()=>{try{await loadAdminTerritoryMunicipalities(adminDepartment.value);}catch(e){say(adminMessage,e.message,true);}});
   adminMunicipality.addEventListener("change",async()=>{try{await loadAdminTerritorySchools();}catch(e){say(adminMessage,e.message,true);}});
   adminSearch.addEventListener("input",renderAdminTerritorySchools);
