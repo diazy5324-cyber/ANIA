@@ -81,7 +81,7 @@
   const adminDepartment=$("#ania-admin-department",adminPanel),adminMunicipality=$("#ania-admin-municipality",adminPanel),adminSearch=$("#ania-admin-school-search",adminPanel);
   const adminTerritoryList=$("#ania-admin-territory-list",adminPanel),adminTerritorySummary=$("#ania-admin-territory-summary",adminPanel),adminTerritoryCount=$("#ania-admin-territory-count",adminPanel);
   const adminSchoolSelect=$("#ania-admin-school-select",adminPanel),adminSchoolDane=$("#ania-admin-school-dane",adminPanel),adminAddSchool=$("#ania-admin-add-school",adminPanel);
-  let adminSchools=[],adminInstitutions=[],adminRequests=[],adminCustomSchools=[];
+  let adminSchools=[],adminVisibleSchools=[],adminInstitutions=[],adminRequests=[],adminCustomSchools=[];
   const api = "https://www.datos.gov.co/resource/cfw5-qzt5.json";
   const year = "2025";
   let departments = [], municipalities = [], schools = [], visible = false, adminVisible = false, loading = false;
@@ -246,13 +246,13 @@
     const registered=new Map(adminInstitutions.map(x=>[String(x.institution_code),x])),pending=new Map(adminRequests.filter(x=>x.status==="pending").map(x=>[String(x.institution_code),x]));
     const active=rows.filter(x=>x.code&&registered.get(x.code)?.status==="active").length,linked=rows.filter(x=>x.code&&registered.has(x.code)).length,waiting=rows.filter(x=>x.code&&pending.has(x.code)).length;
     adminTerritorySummary.innerHTML=[["En catálogo",rows.length],["Registradas en ANIA",linked],["Activas en ANIA",active],["Solicitudes pendientes",waiting]].map(([label,n])=>'<article class="stat" style="padding:13px"><div class="stathead">'+label+'</div><strong style="font-size:24px;display:block;margin-top:6px">'+n+'</strong></article>').join("");
-    adminTerritoryCount.textContent=rows.length+" resultados";
+    adminVisibleSchools=rows;adminTerritoryCount.textContent=rows.length+" resultados";
     adminSchoolSelect.innerHTML='<option value="">Selecciona un colegio</option>'+rows.map((x,i)=>'<option value="'+i+'">'+esc(x.name)+(x.code?' · DANE '+esc(x.code):' · Código pendiente')+'</option>').join("");
     adminSchoolDane.textContent="Se mostrará al seleccionar el colegio";
     const selected=adminSchools.find(x=>x.code===adminSchoolSelect.dataset.selectedCode);if(selected)adminSchoolDane.textContent=selected.code||"Pendiente de asignación/verificación";
     adminTerritoryList.innerHTML=rows.length?rows.slice(0,100).map(x=>{const key=x.code,inst=key?registered.get(key):null,req=key?pending.get(key):null,state=x.source==="custom"?(x.status==="verified"?"Agregado · verificado":"Agregado · pendiente de verificación"):inst?(inst.status==="active"?"Activa en ANIA":"Registrada · "+inst.status):req?"Solicitud pendiente":"Sin vinculación en ANIA",color=inst?.status==="active"?"#17643b":req?"#8a6513":"#68798a";return '<article style="padding:12px 14px;border:1px solid #e1e9ef;border-radius:11px;background:#fff;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><strong>'+esc(x.name)+'</strong><div style="font-size:12px;color:#68798a;margin-top:4px">Código DANE: '+esc(key||"Pendiente de asignación")+'</div></div><span style="font-size:11px;font-weight:700;color:'+color+'">'+esc(state)+'</span></article>';}).join("")+(rows.length>100?'<p class="notice">Se muestran los primeros 100 resultados. Usa el buscador para precisar.</p>':""):'<p class="notice">No se encontraron instituciones con ese criterio.</p>';
   }
-  adminSchoolSelect.addEventListener("change",()=>{const x=adminSchools[Number(adminSchoolSelect.value)];adminSchoolDane.textContent=x?(x.code||"Pendiente de asignación/verificación"):"Se mostrará al seleccionar el colegio";});
+  adminSchoolSelect.addEventListener("change",()=>{const x=adminVisibleSchools[Number(adminSchoolSelect.value)];adminSchoolDane.textContent=x?(x.code||"Pendiente de asignación/verificación"):"Se mostrará al seleccionar el colegio";});
   adminAddSchool.addEventListener("submit",async ev=>{
     ev.preventDefault();const fd=new FormData(adminAddSchool),name=String(fd.get("institution_name")||"").trim(),code=String(fd.get("dane_code")||"").trim(),dep=adminDepartment.value,mun=adminMunicipality.value;
     if(!dep||!mun){say(adminMessage,"Selecciona primero departamento y municipio.",true);return;}
