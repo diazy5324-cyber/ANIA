@@ -63,8 +63,11 @@
       <summary style="font-weight:700;color:#173b56;cursor:pointer">＋ Agregar colegio no encontrado</summary>
       <p style="font-size:12px;color:#68798a">Registra un colegio nuevo o ausente del directorio. El código DANE es opcional: si aún no ha sido asignado, ANIA lo dejará pendiente de verificación.</p>
       <form id="ania-admin-add-school" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px">
-        <label style="display:grid;gap:5px;font-size:12px">Nombre del colegio<input name="institution_name" maxlength="180" required placeholder="Nombre oficial del establecimiento"></label>
-        <label style="display:grid;gap:5px;font-size:12px">Código DANE (si ya lo tiene)<input name="dane_code" maxlength="20" inputmode="numeric" placeholder="Opcional"></label>
+        <label style="display:grid;gap:5px;font-size:12px">Departamento<select name="department_code" id="ania-admin-add-department" required><option value="">Selecciona departamento</option></select></label>
+        <label style="display:grid;gap:5px;font-size:12px">Municipio<select name="municipality_code" id="ania-admin-add-municipality" required disabled><option value="">Selecciona primero departamento</option></select></label>
+        <label style="display:grid;gap:5px;font-size:12px">Colegio del catálogo<select id="ania-admin-add-school-select" disabled><option value="">Selecciona primero municipio</option></select></label>
+        <label style="display:grid;gap:5px;font-size:12px">Nombre del colegio<input name="institution_name" id="ania-admin-add-school-name" maxlength="180" required placeholder="Selecciona uno o escribe el nuevo colegio"></label>
+        <label style="display:grid;gap:5px;font-size:12px">Código DANE<input name="dane_code" id="ania-admin-add-school-dane" maxlength="20" inputmode="numeric" placeholder="Se completa al elegir del catálogo"></label>
         <button type="submit" style="border:0;border-radius:9px;background:#153a5b;color:white;padding:11px 14px;font-weight:700">Guardar colegio</button>
       </form>
     </details>
@@ -81,6 +84,7 @@
   const adminDepartment=$("#ania-admin-department",adminPanel),adminMunicipality=$("#ania-admin-municipality",adminPanel),adminSearch=$("#ania-admin-school-search",adminPanel);
   const adminTerritoryList=$("#ania-admin-territory-list",adminPanel),adminTerritorySummary=$("#ania-admin-territory-summary",adminPanel),adminTerritoryCount=$("#ania-admin-territory-count",adminPanel);
   const adminSchoolSelect=$("#ania-admin-school-select",adminPanel),adminSchoolDane=$("#ania-admin-school-dane",adminPanel),adminAddSchool=$("#ania-admin-add-school",adminPanel);
+  const addDepartment=$("#ania-admin-add-department",adminPanel),addMunicipality=$("#ania-admin-add-municipality",adminPanel),addSchoolSelect=$("#ania-admin-add-school-select",adminPanel),addSchoolName=$("#ania-admin-add-school-name",adminPanel),addSchoolDane=$("#ania-admin-add-school-dane",adminPanel);
   let adminSchools=[],adminVisibleSchools=[],adminInstitutions=[],adminRequests=[],adminCustomSchools=[];
   const api = "https://www.datos.gov.co/resource/cfw5-qzt5.json";
   const year = "2025";
@@ -258,17 +262,33 @@
     const selected=adminSchools.find(x=>x.code===adminSchoolSelect.dataset.selectedCode);if(selected)adminSchoolDane.textContent=selected.code||"Pendiente de asignación/verificación";
     adminTerritoryList.innerHTML=rows.length?rows.slice(0,100).map(x=>{const key=x.code,inst=key?registered.get(key):null,req=key?pending.get(key):null,state=x.source==="custom"?(x.status==="verified"?"Agregado · verificado":"Agregado · pendiente de verificación"):inst?(inst.status==="active"?"Activa en ANIA":"Registrada · "+inst.status):req?"Solicitud pendiente":"Sin vinculación en ANIA",color=inst?.status==="active"?"#17643b":req?"#8a6513":"#68798a";return '<article style="padding:12px 14px;border:1px solid #e1e9ef;border-radius:11px;background:#fff;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><strong>'+esc(x.name)+'</strong><div style="font-size:12px;color:#68798a;margin-top:4px">Código DANE: '+esc(key||"Pendiente de asignación")+'</div></div><span style="font-size:11px;font-weight:700;color:'+color+'">'+esc(state)+'</span></article>';}).join("")+(rows.length>100?'<p class="notice">Se muestran los primeros 100 resultados. Usa el buscador para precisar.</p>':""):'<p class="notice">No se encontraron instituciones con ese criterio.</p>';
   }
+  async function loadAddMunicipalities(code){
+    addMunicipality.disabled=true;addMunicipality.innerHTML='<option value="">Cargando municipios…</option>';addSchoolSelect.disabled=true;addSchoolSelect.innerHTML='<option value="">Selecciona primero municipio</option>';
+    const rows=await catalog({"$select":"cod_dane_municipio,municipio","$where":"a_o="+year+" AND cod_dane_departamento="+Number(code),"$group":"cod_dane_municipio,municipio","$order":"municipio","$limit":"2000"});
+    const list=rows.filter(x=>x.cod_dane_municipio&&x.municipio);
+    addMunicipality.innerHTML='<option value="">Selecciona municipio</option>'+list.map(x=>'<option value="'+esc(x.cod_dane_municipio)+'">'+esc(x.municipio)+'</option>').join("");addMunicipality.disabled=false;
+  }
+  async function loadAddSchools(dep,mun){
+    addSchoolSelect.disabled=true;addSchoolSelect.innerHTML='<option value="">Consultando colegios…</option>';addSchoolName.value="";addSchoolDane.value="";
+    const rows=await catalog({"$select":"codigo_dane,nombre_establecimiento","$where":"a_o="+year+" AND cod_dane_departamento="+Number(dep)+" AND cod_dane_municipio="+Number(mun),"$group":"codigo_dane,nombre_establecimiento","$order":"nombre_establecimiento","$limit":"5000"});
+    const list=rows.filter(x=>x.codigo_dane&&x.nombre_establecimiento);
+    addSchoolSelect.innerHTML='<option value="">No aparece / escribir nuevo colegio</option>'+list.map((x,i)=>'<option value="'+i+'">'+esc(x.nombre_establecimiento)+'</option>').join("");addSchoolSelect._schools=list;addSchoolSelect.disabled=false;
+  }
+  addDepartment.innerHTML='<option value="">Selecciona departamento</option>'+Array.from(adminDepartment.options).filter(x=>x.value).map(x=>'<option value="'+esc(x.value)+'">'+esc(x.textContent)+'</option>').join("");
+  addDepartment.addEventListener("change",async()=>{try{if(!addDepartment.value)return;await loadAddMunicipalities(addDepartment.value);}catch(e){say(adminMessage,e.message,true);}});
+  addMunicipality.addEventListener("change",async()=>{try{if(addDepartment.value&&addMunicipality.value)await loadAddSchools(addDepartment.value,addMunicipality.value);}catch(e){say(adminMessage,e.message,true);}});
+  addSchoolSelect.addEventListener("change",()=>{const x=addSchoolSelect._schools?.[Number(addSchoolSelect.value)];if(x){addSchoolName.value=x.nombre_establecimiento;addSchoolDane.value=String(x.codigo_dane);}else{addSchoolName.value="";addSchoolDane.value="";addSchoolName.focus();}});
   adminSchoolSelect.addEventListener("change",()=>{const x=adminSchoolSelect.value===""?null:adminVisibleSchools[Number(adminSchoolSelect.value)];adminSchoolDane.textContent=x?(x.code||"Pendiente de asignación/verificación"):"Se mostrará al seleccionar el colegio";});
   adminAddSchool.addEventListener("submit",async ev=>{
-    ev.preventDefault();const fd=new FormData(adminAddSchool),name=String(fd.get("institution_name")||"").trim(),code=String(fd.get("dane_code")||"").trim(),dep=adminDepartment.value,mun=adminMunicipality.value;
-    if(!dep||!mun){say(adminMessage,"Selecciona primero departamento y municipio.",true);return;}
-    if(!name){say(adminMessage,"Escribe el nombre del colegio.",true);return;}
+    ev.preventDefault();const fd=new FormData(adminAddSchool),name=String(fd.get("institution_name")||"").trim(),code=String(fd.get("dane_code")||"").trim(),dep=addDepartment.value,mun=addMunicipality.value;
+    if(!dep||!mun){say(adminMessage,"Selecciona departamento y municipio en el formulario de agregar colegio.",true);return;}
+    if(!name){say(adminMessage,"Selecciona un colegio del catálogo o escribe su nombre.",true);return;}
     if(code&&!/^\\d{8,15}$/.test(code)){say(adminMessage,"El código DANE debe contener entre 8 y 15 dígitos, sin puntos ni espacios.",true);return;}
     const db=client(),btn=adminAddSchool.querySelector('button[type="submit"]');btn.disabled=true;btn.textContent="Guardando…";
     try{
-      const depName=adminDepartment.options[adminDepartment.selectedIndex]?.textContent||"",munName=adminMunicipality.options[adminMunicipality.selectedIndex]?.textContent||"";
+      const depName=addDepartment.options[addDepartment.selectedIndex]?.textContent||"",munName=addMunicipality.options[addMunicipality.selectedIndex]?.textContent||"";
       const {error}=await db.from("ania_territorial_schools").insert({department_code:String(dep),department_name:depName,municipality_code:String(mun),municipality_name:munName,institution_name:name,dane_code:code||null,status:"pending_verification",created_by:auth().user.id});
-      if(error)throw error;adminAddSchool.reset();await loadAdminTerritorySchools();say(adminMessage,code?"Colegio agregado. El código quedó pendiente de verificación.":"Colegio agregado sin código DANE; queda pendiente de asignación/verificación.");
+      if(error)throw error;adminAddSchool.reset();addDepartment.value="";addMunicipality.innerHTML='<option value="">Selecciona primero departamento</option>';addMunicipality.disabled=true;addSchoolSelect.innerHTML='<option value="">Selecciona primero municipio</option>';addSchoolSelect.disabled=true;addDepartment.value="";addSchoolName.value="";addSchoolDane.value="";await loadAdminTerritorySchools();say(adminMessage,code?"Colegio agregado. El código DANE queda pendiente de verificación.":"Colegio agregado sin código DANE; queda pendiente de asignación/verificación.");
     }catch(e){say(adminMessage,e.message||"No fue posible guardar el colegio.",true);}
     finally{btn.disabled=false;btn.textContent="Guardar colegio";}
   });
