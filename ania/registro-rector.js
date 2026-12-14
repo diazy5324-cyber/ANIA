@@ -62,13 +62,21 @@
     <details style="margin-top:18px;border:1px solid #dce6ed;border-radius:12px;padding:14px;background:#fff">
       <summary style="font-weight:700;color:#173b56;cursor:pointer">＋ Agregar colegio no encontrado</summary>
       <p style="font-size:12px;color:#68798a">Registra un colegio nuevo o ausente del directorio. El código DANE es opcional: si aún no ha sido asignado, ANIA lo dejará pendiente de verificación.</p>
-      <form id="ania-admin-add-school" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px">
-        <label style="display:grid;gap:5px;font-size:12px">Departamento<select name="department_code" id="ania-admin-add-department" required><option value="">Selecciona departamento</option></select></label>
-        <label style="display:grid;gap:5px;font-size:12px">Municipio<select name="municipality_code" id="ania-admin-add-municipality" required disabled><option value="">Selecciona primero departamento</option></select></label>
-        <label style="display:grid;gap:5px;font-size:12px">Colegio del catálogo<select id="ania-admin-add-school-select" disabled><option value="">Selecciona primero municipio</option></select></label>
-        <label style="display:grid;gap:5px;font-size:12px">Nombre del colegio<input name="institution_name" id="ania-admin-add-school-name" maxlength="180" required placeholder="Selecciona uno o escribe el nuevo colegio"></label>
-        <label style="display:grid;gap:5px;font-size:12px">Código DANE<input name="dane_code" id="ania-admin-add-school-dane" maxlength="20" inputmode="numeric" placeholder="Se completa al elegir del catálogo"></label>
-        <button type="submit" style="border:0;border-radius:9px;background:#153a5b;color:white;padding:11px 14px;font-weight:700">Guardar colegio</button>
+      <style>
+        #ania-admin-add-school{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px;width:100%;align-items:end;box-sizing:border-box}
+        #ania-admin-add-school label{display:flex;flex-direction:column;gap:7px;min-width:0;width:100%;box-sizing:border-box;font-size:12px;color:#53697b}
+        #ania-admin-add-school input,#ania-admin-add-school select{display:block;width:100%;min-width:0;max-width:100%;height:42px;padding:9px 11px;border:1px solid #cbd8e2;border-radius:8px;background:#fff;box-sizing:border-box;font:inherit;color:#243b4d}
+        #ania-admin-add-school input:focus,#ania-admin-add-school select:focus{outline:2px solid #8bb9dc;outline-offset:1px}
+        #ania-admin-add-school button{grid-column:1/-1;justify-self:start;min-width:180px;border:0;border-radius:9px;background:#153a5b;color:white;padding:12px 18px;font-weight:700;cursor:pointer}
+        @media(max-width:620px){#ania-admin-add-school{grid-template-columns:minmax(0,1fr);gap:13px}#ania-admin-add-school button{grid-column:1}}
+      </style>
+      <form id="ania-admin-add-school">
+        <label>Departamento<select name="department_code" id="ania-admin-add-department" required><option value="">Selecciona departamento</option></select></label>
+        <label>Municipio<select name="municipality_code" id="ania-admin-add-municipality" required disabled><option value="">Selecciona primero departamento</option></select></label>
+        <label>Colegio del catálogo<select id="ania-admin-add-school-select" disabled><option value="">Selecciona primero municipio</option></select></label>
+        <label>Nombre del colegio<input name="institution_name" id="ania-admin-add-school-name" maxlength="180" required placeholder="Selecciona uno o escribe el nuevo colegio"></label>
+        <label>Código DANE<input name="dane_code" id="ania-admin-add-school-dane" maxlength="20" inputmode="numeric" placeholder="Se completa al elegir del catálogo"></label>
+        <button type="submit">Guardar colegio</button>
       </form>
     </details>
     <p id="ania-rector-admin-message" role="status" aria-live="polite" style="font-size:12px;color:#68798a;margin-top:12px"></p>
