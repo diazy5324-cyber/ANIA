@@ -215,7 +215,42 @@ async function saveReport(l,a,b,result){const user=window.ANIA_AUTH_CONTEXT?.use
    let down=false,lastX=0,lastY=0,frame=0,zoom=8.5,experimentPulse=0,simA=0,simB=0,simTime=0;
    const placedRoot=new THREE.Group();root.add(placedRoot);
    const addPlacedObject=e=>{const d=e.detail||{},name=String(d.name||"Elemento"),kind=d.kind||"tool",x=Number.isFinite(Number(d.x))?Math.max(-1.9,Math.min(1.9,Number(d.x))):0,z=Number.isFinite(Number(d.z))?Math.max(-1.15,Math.min(1.15,Number(d.z))):0;const group=new THREE.Group();group.position.set(x,0,z);const add=(geo,material,px,py,pz)=>{const m=new THREE.Mesh(geo,material);m.position.set(px,py,pz);m.castShadow=true;m.receiveShadow=true;group.add(m);return m;};const lower=name.toLowerCase(),body=kind==="material"?mat("#d6bd82",0,.35):steel;
-    if(/microscop/.test(lower)){add(new THREE.BoxGeometry(.9,.14,.62),navy,0,.18,0);add(new THREE.BoxGeometry(.16,.9,.17),steel,.25,.68,0);const arm=add(new THREE.TorusGeometry(.43,.075,12,32,Math.PI*1.35),navy,-.05,1.1,0);arm.rotation.z=Math.PI*.18;add(new THREE.CylinderGeometry(.13,.13,.28,24),gold,-.2,1.35,0);add(new THREE.BoxGeometry(.5,.08,.4),steel,-.08,.85,0);add(new THREE.CylinderGeometry(.12,.16,.16,24),gold,-.08,.56,0);add(new THREE.CylinderGeometry(.06,.06,.35,20),white,-.08,1.58,0);}
+    if(/microscop/.test(lower)){
+      const enamel=mat("#263e50",.28,.24),ivory=mat("#e8edf0",.18,.3),chrome=mat("#aebdc5",.72,.2),blackRubber=mat("#17232b",.08,.45),lensGlass=new THREE.MeshPhysicalMaterial({color:"#5c9eb4",metalness:.28,roughness:.08,transparent:true,opacity:.82,clearcoat:1});
+      // Base pesada y pie curvo de microscopio binocular compuesto
+      add(new THREE.BoxGeometry(1.35,.18,.82),enamel,0,.13,0);
+      add(new THREE.BoxGeometry(1.16,.055,.68),blackRubber,0,.045,0);
+      add(new THREE.CylinderGeometry(.22,.27,.12,40),chrome,0,.27,0);
+      add(new THREE.CylinderGeometry(.16,.16,.08,32),lensGlass,0,.34,0);
+      // Columna y brazo curvo de soporte
+      add(new THREE.CylinderGeometry(.095,.12,.98,32),enamel,.34,.78,-.03);
+      const arm=add(new THREE.TorusGeometry(.47,.105,18,48,Math.PI*1.24),enamel,.04,1.12,0);arm.rotation.z=Math.PI*.48;
+      add(new THREE.BoxGeometry(.2,.24,.18),enamel,.38,1.22,0);
+      // Platina mecánica con carro, pinzas y mandos X/Y
+      add(new THREE.BoxGeometry(.92,.085,.72),chrome,-.13,.77,0);
+      add(new THREE.BoxGeometry(.78,.025,.58),mat("#344b58",.35,.35),-.13,.825,0);
+      add(new THREE.BoxGeometry(.52,.012,.38),lensGlass,-.13,.844,0);
+      add(new THREE.BoxGeometry(.16,.035,.035),chrome,-.4,.87,-.2);
+      add(new THREE.BoxGeometry(.16,.035,.035),chrome,.14,.87,-.2);
+      add(new THREE.CylinderGeometry(.035,.035,.18,20),chrome,.43,.66,.22);
+      add(new THREE.CylinderGeometry(.055,.055,.11,24),blackRubber,.43,.57,.22);
+      // Mandos coaxiales de enfoque macro y micrométrico
+      add(new THREE.CylinderGeometry(.19,.19,.09,40),blackRubber,.48,.88,.03);
+      add(new THREE.CylinderGeometry(.135,.135,.12,40),chrome,.48,.88,.03);
+      add(new THREE.CylinderGeometry(.105,.105,.055,40),blackRubber,.48,.88,.03);
+      add(new THREE.CylinderGeometry(.13,.13,.08,32),chrome,.49,1.02,.03);
+      // Revólver portaobjetivos y objetivos de distintas longitudes
+      add(new THREE.CylinderGeometry(.17,.2,.12,32),chrome,-.13,1.03,0);
+      add(new THREE.CylinderGeometry(.13,.13,.09,32),enamel,-.13,1.12,0);
+      for(let j=0;j<3;j++){const x=-.29+j*.16;add(new THREE.CylinderGeometry(.045,.055,.25+j*.045,24),chrome,x,1.27,-.03);add(new THREE.CylinderGeometry(.052,.052,.035,24),blackRubber,x,1.13,-.03);add(new THREE.SphereGeometry(.043,20,12),lensGlass,x,1.14,-.03);}
+      // Cabezal binocular inclinado, tubos oculares y copas de goma
+      const head=add(new THREE.BoxGeometry(.38,.24,.32),ivory,-.13,1.43,0);head.rotation.z=-.24;
+      for(let j=0;j<2;j++){const z=-.105+j*.21;const tube=add(new THREE.CylinderGeometry(.07,.085,.34,28),chrome,-.27,1.68,z);tube.rotation.z=-.28;const eyep=add(new THREE.CylinderGeometry(.095,.09,.1,28),blackRubber,-.32,1.83,z);eyep.rotation.z=-.28;const glassLens=add(new THREE.CircleGeometry(.07,28),lensGlass,-.335,1.89,z);glassLens.rotation.x=-Math.PI/2;}
+      add(new THREE.CylinderGeometry(.12,.12,.07,32),ivory,-.13,1.31,0);
+      // Iluminador y regulador de intensidad
+      add(new THREE.CylinderGeometry(.13,.16,.1,32),ivory,0,.39,0);
+      add(new THREE.CircleGeometry(.105,32),new THREE.MeshBasicMaterial({color:"#f5e5a5"}),0,.445,0).rotation.x=-Math.PI/2;
+    }
     else if(/probeta|cilindro graduado/.test(lower)){add(new THREE.CylinderGeometry(.12,.14,.9,32,1,true),glass,0,.62,0);add(new THREE.CylinderGeometry(.17,.17,.06,32),steel,0,.15,0);for(let j=0;j<5;j++)add(new THREE.BoxGeometry(.07,.012,.012),gold,-.1,.35+j*.12,.13);}
     else if(/vaso|precipitado/.test(lower)){add(new THREE.CylinderGeometry(.28,.23,.55,32,1,true),glass,0,.48,0);add(new THREE.CylinderGeometry(.23,.23,.025,32),mat("#72c8d2",0,.2),0,.3,0);add(new THREE.BoxGeometry(.15,.025,.025),glass,.25,.74,0);}
     else if(/tubo de ensayo/.test(lower)){add(new THREE.CylinderGeometry(.085,.085,.55,24,1,true),glass,0,.45,0);add(new THREE.SphereGeometry(.085,24,12),glass,0,.18,0);}
