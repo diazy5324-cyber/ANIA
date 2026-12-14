@@ -77,7 +77,7 @@
   const ctx=window.ANIA_AUTH_CONTEXT||{};
   const roles=[...new Set([...(Array.isArray(ctx.roles)?ctx.roles:auth.roles||[]),...(Array.isArray(ctx.globalRoles)?ctx.globalRoles:[])])];
   const user=ctx.user||auth.user;
-  const authenticated=Boolean(user)&&auth.ready!==false&&!auth.error;
+  const authenticated=Boolean(user)&&(ctx.ready===true||auth.ready===true)&&!ctx.error&&!auth.error;
   const normalized=new Set(roles.map(role=>role==="institution_admin"?"rector":role));
   let visible=authenticated?definitions.filter(d=>normalized.has(d.key)):definitions;
   // El administrador general tiene un espacio global independiente.
