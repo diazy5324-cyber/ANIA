@@ -231,7 +231,7 @@ async function saveReport(l,a,b,result){const user=window.ANIA_AUTH_CONTEXT?.use
   });
  }
  async function activate(){await loadReports();await Promise.all([loadLabSubmissionContext(),loadTeacherLabContext()]);draw();}
- document.addEventListener("ania:view",e=>{if(e.detail?.view==="laboratorios")activate();});
+ window.addEventListener("ania:view",e=>{if(e.detail?.view==="laboratorios")activate();});
  window.addEventListener("ania:authorization",()=>{if(document.querySelector('.navitem.active[data-view="laboratorios"]'))activate();});
  window.addEventListener("ania:core:institution-context",()=>{if(document.querySelector('.navitem.active[data-view="laboratorios"]'))activate();});
  if(document.getElementById("ania-workspace")?.dataset.activeView==="laboratorios")activate();
