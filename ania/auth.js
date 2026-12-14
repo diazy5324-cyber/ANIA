@@ -205,7 +205,7 @@ if (!configured) {
     } else if (platformAdminError) {
       window.ANIA_CORE?.context.clear();
       window.ANIA_AUTH_CONTEXT = { user, roles: [], globalRoles: [], memberships: [], ready: true, error: "No fue posible comprobar tu autorización de Administrador general: " + (platformAdminError.message || "error de consulta") };
-    } else if (error) {
+    } else if (error && !platformAdmin) {
       window.ANIA_CORE?.context.clear();
       window.ANIA_AUTH_CONTEXT = { user, roles: [], globalRoles: [], memberships: [], ready: true, error: "No fue posible validar tus permisos institucionales: " + (error.message || "error de consulta") };
     } else {
