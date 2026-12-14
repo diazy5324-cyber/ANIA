@@ -225,7 +225,8 @@
     adminDepartment.disabled=true;adminDepartment.innerHTML='<option value="">Consultando catálogo…</option>';
     const rows=await catalog({"$select":"cod_dane_departamento,departamento","$where":"a_o="+year,"$group":"cod_dane_departamento,departamento","$order":"departamento","$limit":"100"});
     const list=rows.filter(x=>x.cod_dane_departamento&&x.departamento);
-    adminDepartment.innerHTML='<option value="">Selecciona un departamento</option>'+list.map(x=>'<option value="'+esc(x.cod_dane_departamento)+'">'+esc(x.departamento)+'</option>').join("");adminDepartment.disabled=false;
+    const departmentOptions='<option value="">Selecciona un departamento</option>'+list.map(x=>'<option value="'+esc(x.cod_dane_departamento)+'">'+esc(x.departamento)+'</option>').join("");
+    adminDepartment.innerHTML=departmentOptions;adminDepartment.disabled=false;addDepartment.innerHTML=departmentOptions;addDepartment.disabled=false;
   }
   async function loadAdminTerritoryMunicipalities(code){
     adminMunicipality.disabled=true;adminMunicipality.innerHTML='<option value="">Cargando municipios…</option>';adminSearch.disabled=true;adminSearch.value="";adminSchools=[];adminVisibleSchools=[];adminSchoolSelect.disabled=true;adminSchoolSelect.innerHTML='<option value="">Selecciona primero un municipio</option>';adminSchoolDane.textContent="Se mostrará al seleccionar el colegio";
