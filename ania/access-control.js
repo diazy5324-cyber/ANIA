@@ -40,6 +40,7 @@
     preguntas: ["platform_admin", "institution_admin", "academic_coordinator", "teacher"],
     simulacros: ["platform_admin", "institution_admin", "academic_coordinator", "teacher"],
     "revision-hojas": ["platform_admin", "institution_admin", "academic_coordinator", "teacher"],
+    "solicitudes-docentes": ["platform_admin", "institution_admin", "administrative_staff"],
     docentes: ["platform_admin", "institution_admin", "academic_coordinator", "administrative_staff"],
     estudiantes: ["platform_admin", "institution_admin", "academic_coordinator", "administrative_staff", "teacher", "student"],
     vinculos: ["platform_admin", "institution_admin", "administrative_staff"],
