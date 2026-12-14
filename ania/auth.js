@@ -294,6 +294,15 @@ if (!configured) {
   const initialGeneration = ++authGeneration;
   await refreshAuthorization(initial?.session?.user || null, initialGeneration);
   await acceptPendingInvitation(initial?.session || null);
+  // Si Supabase restaura una sesión de Administrador general, completar también
+  // la entrada al entorno; una sesión autenticada por sí sola no retira la pantalla de acceso.
+  const restoredContext = window.ANIA_AUTH_CONTEXT || {};
+  if (initial?.session?.user && restoredContext.user?.id === initial.session.user.id &&
+      restoredContext.ready === true && !restoredContext.error &&
+      [...(restoredContext.roles || []), ...(restoredContext.globalRoles || [])].includes("platform_admin")) {
+    loginRole.value = "platform_admin";
+    enterSelectedRole();
+  }
   supabase.auth.onAuthStateChange((_event, session) => {
     setSession(session);
     const generation = ++authGeneration;
