@@ -107,6 +107,9 @@
  };
  const frame=document.createElement("section");frame.id="ania-screen-frame";frame.setAttribute("aria-label","Presentación del módulo activo");workspace.insertAdjacentElement("beforebegin",frame);
  function renderScreenFrame(v){
+  /* Los módulos operativos no deben mostrar el marco decorativo ni accesos genéricos. */
+  if(connected.has(activeView)){frame.innerHTML="";frame.hidden=true;return;}
+  frame.hidden=false;
   const group=screenGroups[activeView]||{label:v.eyebrow||"Espacio académico",links:[["Resumen","inicio"],["Calendario","calendario"],["Comunicados","comunicados"],["Mensajería","mensajeria"]]};
   const activeLabel=document.querySelector('[data-view="'+activeView+'"]')?.textContent.trim()||v.title;
   frame.innerHTML='<div class="ania-module-banner"><div class="ania-module-banner-copy"><span class="ania-module-kicker">ANIA / '+esc(group.label)+'</span><h2>'+esc(activeLabel)+'</h2><p>'+esc(v.sub||"Gestiona y consulta la información académica autorizada.")+'</p><div class="ania-module-meta"><span><i></i> Entorno académico</span><span>Acceso según rol y permisos</span></div></div><div class="ania-module-emblem" aria-hidden="true"><div class="ania-emblem-orbit"></div><div class="ania-emblem-core">A</div><span>APRENDER<br>AVANZAR</span></div></div><div class="ania-module-shortcuts"><div class="ania-shortcut-heading"><div><span>ACCESOS RELACIONADOS</span><strong>'+esc(group.label)+'</strong></div><small>Explora las herramientas de este espacio</small></div><div class="ania-shortcut-list">'+group.links.map((l,i)=>'<button type="button" data-screen-go="'+l[1]+'" '+(l[1]===activeView?'aria-current="page"':'')+'><span class="ania-shortcut-index">0'+(i+1)+'</span><span>'+esc(l[0])+'</span><b>↗</b></button>').join("")+'</div></div>';
