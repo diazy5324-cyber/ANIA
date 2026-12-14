@@ -151,7 +151,7 @@ async function saveReport(l,a,b,result){const user=window.ANIA_AUTH_CONTEXT?.use
    if(!target.isConnected)return;
    const scene=new THREE.Scene();scene.background=new THREE.Color("#dce8ed");
    const camera=new THREE.PerspectiveCamera(38,target.clientWidth/Math.max(1,target.clientHeight),.1,100);
-   camera.position.set(6.8,5.1,8.4);camera.lookAt(0,1.05,0);
+   camera.position.set(6.8,4.5,8.4);camera.lookAt(0,.55,0);
    const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));
    renderer.setSize(target.clientWidth,target.clientHeight);renderer.shadowMap.enabled=true;
@@ -217,12 +217,12 @@ async function saveReport(l,a,b,result){const user=window.ANIA_AUTH_CONTEXT?.use
    // Muebles altos y estanterías con recipientes de laboratorio.
    for(let side of [-1,1]){block(2.1,.12,.48,side*4.55,2.5,-2.9,cabinet);block(2.1,.12,.48,side*4.55,1.8,-2.9,cabinet);block(.08,1.0,.5,side*3.55,2.15,-2.9,steel);block(.08,1.0,.5,side*5.55,2.15,-2.9,steel);for(let q=0;q<4;q++){cylinder(.095,.095,.42,side*(3.85+q*.42),2.82,-2.9,glass);cylinder(.09,.09,.12,side*(3.85+q*.42),2.55,-2.9,q%2?teal:gold);}}
    // Mesón central, cubierta amplia y patas visibles.
-   block(4.7,.18,3.25,0,.92,0,mat("#e7ecec"));block(4.85,.12,3.38,0,.78,0,wood);
-   for(const x of [-2.12,2.12])for(const z of [-1.42,1.42])block(.16,1.55,.16,x,.02,z,dark);
+   block(4.7,.18,3.25,0,.08,0,mat("#e7ecec"));block(4.85,.12,3.38,0,-.04,0,wood);
+   for(const x of [-2.12,2.12])for(const z of [-1.42,1.42])block(.16,.88,.16,x,-.45,z,dark);
    block(4.65,.1,3.2,0,-.78,0,mat("#e4e9e9"));
    // Lavamanos y grifo en el mesón posterior.
-   block(1.25,.07,.9,-3.85,.96,-2.75,steel);block(.88,.035,.58,-3.85,1.01,-2.75,mat("#7eb6c4"));
-   rod(-4.25,1.05,-3.1,-4.25,1.55,-3.1,.045,steel);rod(-4.25,1.55,-3.1,-3.9,1.55,-3.1,.045,steel);
+   block(1.25,.07,.9,-3.85,.14,-2.75,steel);block(.88,.035,.58,-3.85,.19,-2.75,mat("#7eb6c4"));
+   rod(-4.25,.2,-3.1,-4.25,.7,-3.1,.045,steel);rod(-4.25,.7,-3.1,-3.9,.7,-3.1,.045,steel);
    // Iluminación suspendida.
    for(let x of [-2.5,0,2.5]){rod(x,3.25,-1.4,x,3.05,-1.4,.025,steel);block(1.55,.08,.42,x,3.02,-1.4,white);}
    const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),mat("#dce5e8"));floor.rotation.x=-Math.PI/2;floor.position.y=-.86;floor.receiveShadow=true;scene.add(floor);
