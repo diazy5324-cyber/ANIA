@@ -130,15 +130,21 @@
   }
   workspace.dataset.activeView=activeView;
   renderScreenFrame(v);
-  workspace.innerHTML='<div class="sectionhead" style="margin-top:25px"><h3>'+esc(v.intro)+'</h3><span>'+esc(roleLabel())+'</span></div>'+
-   (connected.has(activeView)?'<div class="panel" style="padding:17px 20px;margin-bottom:14px"><div class="eyebrow">'+esc(v.eyebrow)+'</div><p style="margin:7px 0 0;color:#53697b;font-size:13px">Este espacio forma parte del entorno académico de ANIA. La información visible y las operaciones disponibles dependen de tu sesión, institución activa y permisos validados por el servidor.</p></div>':
-   '<div class="panel" style="padding:20px"><div class="eyebrow">'+esc(v.eyebrow)+'</div><p style="margin:8px 0;color:#53697b;font-size:13px">'+esc(v.sub)+'</p><span class="status">En desarrollo</span></div>');
+  if(connected.has(activeView)){
+   /* Los módulos conectados dibujan su propia pantalla funcional. */
+   workspace.innerHTML="";
+  }else{
+   workspace.innerHTML='<div class="sectionhead" style="margin-top:25px"><h3>'+esc(v.intro)+'</h3><span>'+esc(roleLabel())+'</span></div>'+
+    '<div class="panel" style="padding:20px"><div class="eyebrow">'+esc(v.eyebrow)+'</div><p style="margin:8px 0;color:#53697b;font-size:13px">'+esc(v.sub)+'</p><span class="status">En desarrollo</span></div>';
+  }
+  /* Avisar después de actualizar sesión y contexto para que el módulo se pinte. */
+  window.dispatchEvent(new CustomEvent("ania:view",{detail:{view:activeView}}));
  }
  document.querySelectorAll(".navitem").forEach(btn=>btn.addEventListener("click",()=>{
   document.querySelectorAll(".navitem").forEach(x=>x.classList.toggle("active",x===btn));
-  activeView=btn.dataset.view||"inicio";render();window.dispatchEvent(new CustomEvent("ania:view",{detail:{view:activeView}}));
+  activeView=btn.dataset.view||"inicio";render();
  }));
  window.addEventListener("ania:authorization",render);
  window.addEventListener("ania:core:institution-context",render);
- render();window.dispatchEvent(new CustomEvent("ania:view",{detail:{view:activeView}}));
+ render();
 })();
