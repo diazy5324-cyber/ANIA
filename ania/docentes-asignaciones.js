@@ -70,11 +70,18 @@
         ${state.tab==="asignaciones"?`
           <h3 style="margin:4px 0 8px">Asignar docente a grupo y asignatura</h3>
           ${manageable?`
-          <form id="ania-assignment-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;align-items:end">
+          <style>
+            #ania-assignment-form{grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:stretch!important}
+            #ania-assignment-form .ania-field{display:grid;gap:6px;min-width:0;width:100%;box-sizing:border-box}
+            #ania-assignment-form .ania-field input,#ania-assignment-form .ania-field select{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+            @media(max-width:850px){#ania-assignment-form{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+            @media(max-width:560px){#ania-assignment-form{grid-template-columns:minmax(0,1fr)!important}}
+          </style>
+          <form id="ania-assignment-form" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch;width:100%;min-width:0">
             <label class="ania-field">Docente<select name="teacher_membership_id" id="ania-assignment-teacher" required><option value="">Selecciona docente</option>${state.teachers.map(m=>'<option value="'+m.id+'">'+esc(person(m))+'</option>').join("")}</select></label>
             <label class="ania-field">Grupo<select name="academic_group_id" id="ania-assignment-group" required disabled><option value="">Primero selecciona un docente</option></select></label>
             <label class="ania-field">Asignatura<select name="subject_id" id="ania-assignment-subject" required disabled><option value="">Primero selecciona un docente</option></select></label>
-            <label class="ania-field">Horas semanales<input name="weekly_hours" id="ania-assignment-hours" type="number" min="0.5" max="60" step="0.5" required><small id="ania-assignment-hours-help" style="font-size:10px;color:#68798a">Se registran para esta combinación de docente, grupo y asignatura.</small></label>
+            <label class="ania-field">Horas semanales<input name="weekly_hours" id="ania-assignment-hours" type="number" min="0.5" max="60" step="0.5" required><small id="ania-assignment-hours-help" style="font-size:10px;line-height:1.35;color:#68798a">Clases por semana de esta asignatura en este grupo. Ejemplo: 5 horas.</small></label>
             <label class="ania-field">Desde<input name="effective_from" type="date"></label>
             <label class="ania-field">Hasta<input name="effective_to" type="date"></label>
             <label class="ania-field" style="grid-column:1/-1">Observaciones<input name="notes" maxlength="500" placeholder="Opcional"></label>
