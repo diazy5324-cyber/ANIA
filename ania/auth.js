@@ -18,6 +18,7 @@ const login = panel.querySelector("#ania-login");
 const resend = panel.querySelector("#ania-resend-confirmation");
 const reset = panel.querySelector("#ania-reset");
 const logout = panel.querySelector("#ania-logout");
+const topbarLogout = document.querySelector("#ania-topbar-logout");
 const bootstrapAdmin = panel.querySelector("#ania-bootstrap-admin");
 const BOOTSTRAP_ACCOUNT_ID = "a5fc6ac5-60a6-4434-a0e4-adf804f900a8";
 const registration = panel.querySelector("#ania-role-registration");
@@ -124,6 +125,7 @@ function setSession(session) {
   reset.hidden = signedIn;
   resend.hidden = signedIn;
   logout.hidden = !signedIn;
+  if (topbarLogout) topbarLogout.hidden = !signedIn;
   bootstrapAdmin.hidden = !signedIn || session.user.id !== BOOTSTRAP_ACCOUNT_ID;
   email.closest("label").hidden = false;
   password.closest("label").hidden = false;
@@ -545,12 +547,26 @@ if (!configured) {
       say("No fue posible solicitar la recuperación. Intenta más tarde.", true);
     } finally { reset.disabled = false; }
   });
-  logout.addEventListener("click", async () => {
+  async function closeAniaSession() {
     userExplicitlyLoggedOut = true;
     logout.disabled = true;
-    const { error } = await supabase.auth.signOut();
-    if (error) say("No fue posible cerrar la sesión. Intenta nuevamente.", true);
-    else { document.documentElement.classList.add("ania-login-gate"); loginRole.value=""; say("Sesión cerrada."); }
-    logout.disabled = false;
-  });
+    if (topbarLogout) topbarLogout.disabled = true;
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) say("No fue posible cerrar la sesión. Intenta nuevamente.", true);
+      else {
+        document.documentElement.classList.add("ania-login-gate");
+        loginRole.value = "";
+        accessMode = "login";
+        say("Sesión cerrada correctamente.");
+      }
+    } catch (error) {
+      say("No fue posible cerrar la sesión. "+(error?.message||"Intenta nuevamente."), true);
+    } finally {
+      logout.disabled = false;
+      if (topbarLogout) topbarLogout.disabled = false;
+    }
+  }
+  logout.addEventListener("click", closeAniaSession);
+  topbarLogout?.addEventListener("click", closeAniaSession);
 }
