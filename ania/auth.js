@@ -558,6 +558,7 @@ if (!configured) {
         document.documentElement.classList.add("ania-login-gate");
         loginRole.value = "";
         accessMode = "login";
+        setSession(null);
         say("Sesión cerrada correctamente.");
       }
     } catch (error) {
