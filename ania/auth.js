@@ -308,7 +308,23 @@ if (!configured) {
     const generation = ++authGeneration;
     queueMicrotask(async () => {
       await refreshAuthorization(session?.user || null, generation);
-      if (generation === authGeneration) await acceptPendingInvitation(session || null);
+      if (generation === authGeneration) {
+        await acceptPendingInvitation(session || null);
+        // Supabase también emite INITIAL_SESSION después de getSession().
+        // Esa segunda notificación puede invalidar la primera validación; por eso
+        // la entrada al entorno se completa aquí, después de la validación vigente.
+        const ctx = window.ANIA_AUTH_CONTEXT || {};
+        const authorizedRoles = new Set([...(ctx.roles || []), ...(ctx.globalRoles || [])]);
+        if (session?.user && ctx.user?.id === session.user.id && ctx.ready === true && !ctx.error) {
+          const preferredRole = session.user.id === BOOTSTRAP_ACCOUNT_ID && authorizedRoles.has("platform_admin")
+            ? "platform_admin"
+            : loginRole.value;
+          if (preferredRole && authorizedRoles.has(preferredRole)) {
+            loginRole.value = preferredRole;
+            enterSelectedRole();
+          }
+        }
+      }
     });
   });
   window.addEventListener("online", () => {
