@@ -51,31 +51,46 @@
  }
  async function load(){
   if(!visible||busy)return;
-  const db=window.ANIA_SUPABASE,ctx=window.ANIA_AUTH_CONTEXT,snap=window.ANIA_CORE?.context.getSnapshot();
-  if(!db||!ctx?.user||!ctx.ready)return;
-  const isPlatformAdmin=Boolean(snap?.isPlatformAdmin||(ctx.globalRoles||[]).includes("platform_admin")||(ctx.roles||[]).includes("platform_admin"));
-  const institutionId=snap?.activeInstitutionId;
-  const institution=(snap?.institutions||[]).find(i=>i.id===institutionId);
-  const panel=ensurePanel();renderShell(panel);message(panel,"Verificando permisos y consultando solicitudes…");
-  if(!isPlatformAdmin&&!institutionId){message(panel,"Selecciona una institución activa para consultar las solicitudes docentes.",true);return;}
-  if(!isPlatformAdmin){
-   const check=await db.rpc("ania_can_manage_teacher_requests",{p_institution_id:institutionId});
-   if(check.error){message(panel,"No se pudo validar tu permiso para gestionar docentes: "+check.error.message,true);return;}
-   if(check.data!==true){message(panel,"Tu cuenta puede consultar este apartado, pero no tiene el permiso «Gestionar docentes». El rector debe concedértelo desde Usuarios y permisos.",true);return;}
-  }
-  let query=db.from("ania_role_requests").select("id,user_id,requested_role,applicant_name,applicant_phone,applicant_email,institution_name,institution_code,institution_id,status,reviewed_at,created_at,department_name,municipality_name,teacher_details").eq("requested_role","teacher").in("status",["pending","approved"]).order("created_at",{ascending:false}).limit(200);
-  if(!isPlatformAdmin){
-   const clauses=["institution_id.eq."+institutionId];
-   if(institution?.institution_code)clauses.push("institution_code.eq."+quoteFilter(institution.institution_code));
-   if(institution?.display_name)clauses.push("institution_name.eq."+quoteFilter(institution.display_name));
-   query=query.or(clauses.join(","));
-  }
-  const result=await query;
-  if(result.error){message(panel,"No fue posible cargar las solicitudes: "+result.error.message,true);return;}
-  lastRows=result.data||[];
-  const scope=isPlatformAdmin?"Vista general de todas las instituciones.": "Institución activa: "+(institution?.display_name||snap?.activeInstitutionName||"seleccionada")+".";
-  message(panel,scope+" Se encontraron "+lastRows.length+" solicitudes docentes.");
-  renderRows(panel);
+  const panel=ensurePanel();
+  if(!panel.querySelector("#ania-teacher-requests-message"))renderShell(panel);
+  message(panel,"Conectando con ANIA para consultar las solicitudes…");
+  const db=window.ANIA_SUPABASE;
+  const ctx=window.ANIA_AUTH_CONTEXT;
+  let snap=null;
+  try{snap=window.ANIA_CORE?.context?.getSnapshot?.()||null;}catch(_error){}
+  if(!db){message(panel,"No se ha establecido la conexión con la base de datos. Espera unos segundos y pulsa «Actualizar solicitudes».",true);return;}
+  if(!ctx?.user){message(panel,"No se encontró una sesión activa. Inicia sesión nuevamente para consultar las solicitudes docentes.",true);return;}
+  if(ctx.ready!==true){message(panel,"Estamos verificando tu cuenta y tus permisos. Esta pantalla se actualizará cuando termine la validación.");return;}
+  if(ctx.error){message(panel,"No fue posible validar tus permisos: "+ctx.error,true);return;}
+  busy=true;
+  try{
+   const isPlatformAdmin=Boolean(snap?.isPlatformAdmin||(ctx.globalRoles||[]).includes("platform_admin")||(ctx.roles||[]).includes("platform_admin"));
+   const institutionId=snap?.activeInstitutionId;
+   const institution=(snap?.institutions||[]).find(i=>i.id===institutionId);
+   if(!isPlatformAdmin&&!institutionId){message(panel,"Selecciona una institución activa para consultar las solicitudes docentes.",true);return;}
+   if(!isPlatformAdmin){
+    message(panel,"Verificando que tengas permiso para gestionar docentes…");
+    const check=await db.rpc("ania_can_manage_teacher_requests",{p_institution_id:institutionId});
+    if(check.error){message(panel,"No se pudo validar tu permiso para gestionar docentes: "+check.error.message,true);return;}
+    if(check.data!==true){message(panel,"Tu cuenta puede consultar este apartado, pero no tiene el permiso «Gestionar docentes». El rector debe concedértelo desde Usuarios y permisos.",true);return;}
+   }
+   message(panel,"Consultando las solicitudes registradas…");
+   let query=db.from("ania_role_requests").select("id,user_id,requested_role,applicant_name,applicant_phone,applicant_email,institution_name,institution_code,institution_id,status,reviewed_at,created_at,department_name,municipality_name,teacher_details").eq("requested_role","teacher").in("status",["pending","approved"]).order("created_at",{ascending:false}).limit(200);
+   if(!isPlatformAdmin){
+    const clauses=["institution_id.eq."+institutionId];
+    if(institution?.institution_code)clauses.push("institution_code.eq."+quoteFilter(institution.institution_code));
+    if(institution?.display_name)clauses.push("institution_name.eq."+quoteFilter(institution.display_name));
+    query=query.or(clauses.join(","));
+   }
+   const result=await query;
+   if(result.error){message(panel,"No fue posible cargar las solicitudes: "+result.error.message,true);return;}
+   lastRows=result.data||[];
+   const scope=isPlatformAdmin?"Vista general de todas las instituciones.":"Institución activa: "+(institution?.display_name||snap?.activeInstitutionName||"seleccionada")+".";
+   message(panel,scope+" Se encontraron "+lastRows.length+" solicitudes docentes.");
+   renderRows(panel);
+  }catch(error){
+   message(panel,"Ocurrió un error al abrir las solicitudes docentes: "+(error?.message||"Error inesperado. Pulsa «Actualizar solicitudes» para intentar nuevamente."),true);
+  }finally{busy=false;}
  }
  window.addEventListener("ania:view",e=>{visible=e.detail?.view==="solicitudes-docentes";if(visible)load();});
  window.addEventListener("ania:authorization",()=>{if(visible)load();});
