@@ -224,7 +224,7 @@
     adminDepartment.innerHTML='<option value="">Selecciona un departamento</option>'+list.map(x=>'<option value="'+esc(x.cod_dane_departamento)+'">'+esc(x.departamento)+'</option>').join("");adminDepartment.disabled=false;
   }
   async function loadAdminTerritoryMunicipalities(code){
-    adminMunicipality.disabled=true;adminMunicipality.innerHTML='<option value="">Cargando municipios…</option>';adminSearch.disabled=true;adminSearch.value="";adminSchools=[];
+    adminMunicipality.disabled=true;adminMunicipality.innerHTML='<option value="">Cargando municipios…</option>';adminSearch.disabled=true;adminSearch.value="";adminSchools=[];adminVisibleSchools=[];adminSchoolSelect.disabled=true;adminSchoolSelect.innerHTML='<option value="">Selecciona primero un municipio</option>';adminSchoolDane.textContent="Se mostrará al seleccionar el colegio";
     const rows=await catalog({"$select":"cod_dane_municipio,municipio","$where":"a_o="+year+" AND cod_dane_departamento="+Number(code),"$group":"cod_dane_municipio,municipio","$order":"municipio","$limit":"2000"});
     const list=rows.filter(x=>x.cod_dane_municipio&&x.municipio);
     adminMunicipality.innerHTML='<option value="">Selecciona un municipio</option>'+list.map(x=>'<option value="'+esc(x.cod_dane_municipio)+'">'+esc(x.municipio)+'</option>').join("");adminMunicipality.disabled=false;
@@ -258,7 +258,7 @@
     const selected=adminSchools.find(x=>x.code===adminSchoolSelect.dataset.selectedCode);if(selected)adminSchoolDane.textContent=selected.code||"Pendiente de asignación/verificación";
     adminTerritoryList.innerHTML=rows.length?rows.slice(0,100).map(x=>{const key=x.code,inst=key?registered.get(key):null,req=key?pending.get(key):null,state=x.source==="custom"?(x.status==="verified"?"Agregado · verificado":"Agregado · pendiente de verificación"):inst?(inst.status==="active"?"Activa en ANIA":"Registrada · "+inst.status):req?"Solicitud pendiente":"Sin vinculación en ANIA",color=inst?.status==="active"?"#17643b":req?"#8a6513":"#68798a";return '<article style="padding:12px 14px;border:1px solid #e1e9ef;border-radius:11px;background:#fff;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><strong>'+esc(x.name)+'</strong><div style="font-size:12px;color:#68798a;margin-top:4px">Código DANE: '+esc(key||"Pendiente de asignación")+'</div></div><span style="font-size:11px;font-weight:700;color:'+color+'">'+esc(state)+'</span></article>';}).join("")+(rows.length>100?'<p class="notice">Se muestran los primeros 100 resultados. Usa el buscador para precisar.</p>':""):'<p class="notice">No se encontraron instituciones con ese criterio.</p>';
   }
-  adminSchoolSelect.addEventListener("change",()=>{const x=adminVisibleSchools[Number(adminSchoolSelect.value)];adminSchoolDane.textContent=x?(x.code||"Pendiente de asignación/verificación"):"Se mostrará al seleccionar el colegio";});
+  adminSchoolSelect.addEventListener("change",()=>{const x=adminSchoolSelect.value===""?null:adminVisibleSchools[Number(adminSchoolSelect.value)];adminSchoolDane.textContent=x?(x.code||"Pendiente de asignación/verificación"):"Se mostrará al seleccionar el colegio";});
   adminAddSchool.addEventListener("submit",async ev=>{
     ev.preventDefault();const fd=new FormData(adminAddSchool),name=String(fd.get("institution_name")||"").trim(),code=String(fd.get("dane_code")||"").trim(),dep=adminDepartment.value,mun=adminMunicipality.value;
     if(!dep||!mun){say(adminMessage,"Selecciona primero departamento y municipio.",true);return;}
