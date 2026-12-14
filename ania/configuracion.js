@@ -4,6 +4,7 @@
 (() => {
  const host=document.getElementById("ania-workspace");if(!host)return;
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const institutionStatusLabel=s=>({active:"Activa",pending:"Pendiente",suspended:"Suspendida"}[s]||"Estado por verificar");
  const isAdmin=()=>Boolean(window.ANIA_AUTH_CONTEXT?.ready&&window.ANIA_AUTH_CONTEXT?.user&&(window.ANIA_AUTH_CONTEXT?.globalRoles||[]).includes("platform_admin"));
  async function render(){
   const ctx=window.ANIA_AUTH_CONTEXT,db=window.ANIA_SUPABASE;
@@ -21,7 +22,7 @@
     ["Total",rows.length,"Registros institucionales"],["Activas",count("active"),"Con acceso habilitado"],["Pendientes",count("pending"),"En revisión"],["Suspendidas",count("suspended"),"Sin acceso operativo"]
    ].map(([label,value,detail])=>'<article class="stat" style="padding:16px"><div class="stathead">'+label+'</div><strong style="display:block;font-size:28px;margin:8px 0">'+Number(value).toLocaleString("es-CO")+'</strong><small>'+detail+'</small></article>').join("");
    host.querySelector("#ania-global-count").textContent=rows.length+" registros";
-   host.querySelector("#ania-global-list").innerHTML=rows.length?rows.map(x=>'<article style="padding:13px 14px;border:1px solid #e1e9ef;border-radius:11px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><strong style="color:#193b59">'+esc(x.display_name)+'</strong><div style="font-size:12px;color:#68798a;margin-top:4px">'+esc(x.legal_name)+(x.institution_code?" · Código: "+esc(x.institution_code):"")+'</div><small style="color:#8795a2">Registro: '+esc(new Date(x.created_at).toLocaleDateString("es-CO"))+'</small></div><span class="status">'+esc(x.status)+'</span></article>').join(""):'<p class="notice">Todavía no hay instituciones registradas.</p>';
+   host.querySelector("#ania-global-list").innerHTML=rows.length?rows.map(x=>'<article style="padding:13px 14px;border:1px solid #e1e9ef;border-radius:11px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><strong style="color:#193b59">'+esc(x.display_name)+'</strong><div style="font-size:12px;color:#68798a;margin-top:4px">'+esc(x.legal_name)+(x.institution_code?" · Código: "+esc(x.institution_code):"")+'</div><small style="color:#8795a2">Registro: '+esc(new Date(x.created_at).toLocaleDateString("es-CO"))+'</small></div><span class="status">'+esc(institutionStatusLabel(x.status))+'</span></article>').join(""):'<p class="notice">Todavía no hay instituciones registradas.</p>';
   }catch(e){host.querySelector("#ania-global-list").innerHTML='<p class="notice" style="color:#a33b35">No fue posible consultar el directorio: '+esc(e.message||"Error")+'</p>';}
  }
  window.addEventListener("ania:view",e=>{if(e.detail?.view==="configuracion")render();});
