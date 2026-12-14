@@ -10,7 +10,7 @@
   ]},
   {key:"rector",title:"Rector",icon:"▣",sections:[
    ["Dirección institucional",[["Panel de rectoría","inicio"],["Mi institución","instituciones"],["Configuración institucional","configuracion"],["Usuarios y permisos","usuarios"]]],
-   ["Gestión académica",[["Estructura académica","estructura"],["Docentes y asignaciones","docentes"],["Estudiantes y grupos","estudiantes"],["Horarios institucionales","horarios"],["Calendario académico","calendario"]]],
+   ["Gestión académica",[["Estructura académica","estructura"],["Solicitudes docentes","solicitudes-docentes"],["Docentes y asignaciones","docentes"],["Estudiantes y grupos","estudiantes"],["Horarios institucionales","horarios"],["Calendario académico","calendario"]]],
    ["Calidad y seguimiento",[["Gestión académica y planes de área","academico"],["Cobertura curricular","cobertura"],["Acompañamiento docente","acompanamiento-docente"],["Informes académicos","informes"],["Alertas tempranas","alertas"],["Cierre y transición académica","cierre-academico"]]],
    ["Servicios académicos",[["Secretaría académica","secretaria"],["Documentos y constancias","documentos"],["Carnés estudiantiles","carnes"],["Comunicados institucionales","comunicados"],["Laboratorios y experiencias","laboratorios"],["Salas académicas especializadas","espacios-academicos"]]]
   ]},
