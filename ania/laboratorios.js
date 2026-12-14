@@ -147,7 +147,7 @@ async function saveReport(l,a,b,result){const user=window.ANIA_AUTH_CONTEXT?.use
   const target=host.querySelector("#lab-3d-scene");
   if(!target)return;
   const loading=target.querySelector("#lab-3d-loading");
-  import("https://esm.sh/three@0.180.0").then(THREE=>{
+  import("https://esm.sh/three@0.180.0").then(async THREE=>{ const {GLTFLoader}=await import("https://esm.sh/three@0.180.0/examples/jsm/loaders/GLTFLoader.js");
    if(!target.isConnected)return;
    const scene=new THREE.Scene();scene.background=new THREE.Color("#dce8ed");
    const camera=new THREE.PerspectiveCamera(38,target.clientWidth/Math.max(1,target.clientHeight),.1,100);
@@ -276,7 +276,17 @@ async function saveReport(l,a,b,result){const user=window.ANIA_AUTH_CONTEXT?.use
     else if(/tubo|gradilla/.test(lower)){add(new THREE.BoxGeometry(.9,.12,.35),navy,0,.25,0);for(let j=0;j<4;j++){add(new THREE.CylinderGeometry(.07,.07,.55,20,1,true),glass,-.3+j*.2,.58,0);}}
     else if(/microscop|muestra|célula|esfera|bloque|plántula|planta|soluto|arena|sal|resistencia|bombilla|lente|prisma|modelo de adn/.test(lower)){add(new THREE.SphereGeometry(.2,28,20),body,0,.38,0);}
     else{add(new THREE.BoxGeometry(.48,.22,.38),body,0,.38,0);}
-    group.userData.studentPlaced=true;group.userData.isMicroscope=/microscop/.test(lower);if(group.userData.isMicroscope){group.scale.setScalar(1.42);group.position.y=.02;}placedRoot.add(group);experimentPulse=.6;};
+    group.userData.studentPlaced=true;group.userData.isMicroscope=/microscop/.test(lower);if(group.userData.isMicroscope){
+      group.scale.setScalar(1.42);group.position.y=.02;
+      // Modelo de microscopio de laboratorio con texturas PBR; si el proveedor falla, queda el modelo local de respaldo.
+      const microscopeLoader=new GLTFLoader();
+      microscopeLoader.load("https://grab3d.com/dl/microscope/microscope.glb",gltf=>{
+       if(!group.parent)return;
+       const model=gltf.scene;const bounds=new THREE.Box3().setFromObject(model);const size=bounds.getSize(new THREE.Vector3());const center=bounds.getCenter(new THREE.Vector3());
+       const fit=1.22/Math.max(.01,size.y);model.scale.setScalar(fit);model.position.set(-center.x*fit,-bounds.min.y*fit,-center.z*fit);
+       group.clear();group.add(model);group.userData.isMicroscope=true;
+      },undefined,error=>console.warn("ANIA: se conserva el microscopio de respaldo.",error));
+    }placedRoot.add(group);experimentPulse=.6;};
    const applySimulation=e=>{const d=e.detail||{};simA=Number(d.a??simA);simB=Number(d.b??simB);experimentPulse=1;};
    target.addEventListener("ania:lab-place",addPlacedObject);
    target.addEventListener("ania:lab-zoom",e=>{zoom=Math.max(5,Math.min(13,Number(e.detail?.zoom)||zoom));camera.position.set(zoom*.68,zoom*.54,zoom*.84);camera.lookAt(0,.8,0);});
