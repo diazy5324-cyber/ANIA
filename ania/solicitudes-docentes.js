@@ -77,7 +77,7 @@
   message(panel,scope+" Se encontraron "+lastRows.length+" solicitudes docentes.");
   renderRows(panel);
  }
- window.addEventListener("ania:view",e=>{visible=e.detail?.view==="docentes";if(visible)load();});
+ window.addEventListener("ania:view",e=>{visible=e.detail?.view==="solicitudes-docentes";if(visible)load();});
  window.addEventListener("ania:authorization",()=>{if(visible)load();});
  window.addEventListener("ania:core:institution-context",()=>{if(visible)load();});
 })();
