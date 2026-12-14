@@ -142,6 +142,12 @@
   }
   /* Avisar después de actualizar sesión y contexto para que el módulo se pinte. */
   window.dispatchEvent(new CustomEvent("ania:view",{detail:{view:activeView}}));
+  /* Respaldo visible: una falla al iniciar un módulo conectado nunca debe dejar
+     el espacio de trabajo completamente en blanco. */
+  if(activeView==="solicitudes-docentes"&&!workspace.querySelector("#ania-teacher-requests-message")){
+   workspace.innerHTML='<section class="panel" style="padding:22px;margin-top:20px"><h3 style="margin:0 0 8px;color:#173b55">Gestión de solicitudes docentes</h3><p style="margin:0 0 14px;color:#53697b">El apartado no pudo iniciar su consulta automática. No se han eliminado solicitudes ni se ha cambiado ninguna autorización.</p><div role="status" style="padding:12px;border:1px solid #ead8b5;border-radius:10px;background:#fff9ec;color:#76531b;font-size:13px">El módulo de solicitudes no terminó de cargar. Mientras se restablece, puedes consultar los docentes vinculados desde «Docentes y grupos».</div><button type="button" id="ania-open-teachers-fallback" style="margin-top:14px;padding:10px 15px;border:0;border-radius:9px;background:#176b70;color:#fff;font-weight:700;cursor:pointer">Abrir Docentes y grupos</button></section>';
+   workspace.querySelector("#ania-open-teachers-fallback")?.addEventListener("click",()=>document.querySelector('.navitem[data-view="docentes"]')?.click());
+  }
  }
  document.querySelectorAll(".navitem").forEach(btn=>btn.addEventListener("click",()=>{
   document.querySelectorAll(".navitem").forEach(x=>x.classList.toggle("active",x===btn));
