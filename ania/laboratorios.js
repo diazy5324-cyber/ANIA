@@ -119,19 +119,16 @@ async function saveReport(l,a,b,result){const user=window.ANIA_AUTH_CONTEXT?.use
   return '<section id="lab-step-visual" aria-live="polite" style="border:1px solid #b9d9d8;border-radius:13px;padding:13px;margin:12px 0;background:linear-gradient(145deg,#f3fbfa,#fff)"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><strong style="font-size:13px;color:#173b57">Así se desarrolla la práctica</strong><span style="font-size:10px;color:#287d78;font-weight:700">ETAPA '+(step+1)+' DE '+total+'</span></div><div style="height:7px;background:#e3ecef;border-radius:9px;overflow:hidden;margin:9px 0"><div style="height:100%;width:'+((step+1)/total*100)+'%;background:#35a8a0;border-radius:9px;transition:width .35s"></div></div><div style="display:grid;grid-template-columns:minmax(130px,.8fr) minmax(0,1.2fr);gap:12px;align-items:center"><div style="background:radial-gradient(circle,#fff,#e4f0f3);border-radius:10px;padding:8px"><svg viewBox="0 0 360 150" role="img" aria-label="'+esc(sc.title)+'; '+esc(activeLabel)+'" style="display:block;width:100%;height:auto;min-height:100px"><g>'+sc.svg+'</g></svg></div><div><div style="font-size:10px;color:#398b94;font-weight:800;text-transform:uppercase">'+esc(sc.title)+'</div><strong style="display:block;color:#173b57;font-size:14px;margin:5px 0">Paso '+(step+1)+'. '+esc(activeLabel)+'</strong><p style="font-size:11px;line-height:1.5;color:#526d80;margin:0">Marca cada etapa del procedimiento para ver cómo avanza la práctica. La ilustración cambia con el paso seleccionado y acompaña la explicación del experimento.</p></div></div><div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:10px">'+l.steps.map((x,i)=>'<span style="font-size:9px;padding:5px 7px;border-radius:20px;background:'+(i===step?'#d7f0ec':state.done.has(i)?'#e6f2e9':'#edf2f4')+';color:'+(i===step?'#176d68':'#62798a')+';font-weight:'+(i===step?'800':'500')+'">'+(state.done.has(i)?'✓ ':'')+(i+1)+'</span>').join("")+'</div></section>';
  }
  function renderItemPreview(name,kind){
-  const n=name.toLowerCase(),stroke="#294e63",glass="#b9e1e9";
-  let art='<rect x="20" y="58" width="80" height="8" rx="3" fill="#9aabb5"/>';
-  if(/microscop/.test(n)) art='<path d="M48 16h18v28H48z" fill="#d9e3e8" stroke="'+stroke+'" stroke-width="3"/><path d="M54 44q-4 23 20 25h13" fill="none" stroke="'+stroke+'" stroke-width="8" stroke-linecap="round"/><path d="M43 69h53" stroke="'+stroke+'" stroke-width="7" stroke-linecap="round"/><path d="M52 15h10v-7H52z" fill="#e4b75e"/><path d="M73 43l10 8" stroke="#e4b75e" stroke-width="6"/>';
-  else if(/probeta|cilindro graduado/.test(n)) art='<path d="M48 9h24v52q0 8-12 8t-12-8z" fill="'+glass+'" stroke="'+stroke+'" stroke-width="3"/><path d="M49 48h22M49 38h10M49 28h10M49 18h10" stroke="#328b9a" stroke-width="2"/><path d="M43 70h34" stroke="'+stroke+'" stroke-width="5"/>';
-  else if(/vaso|precipitado/.test(n)) art='<path d="M35 18h50l-5 48q-20 8-40 0z" fill="'+glass+'" stroke="'+stroke+'" stroke-width="3"/><path d="M37 48q23-6 46 0l-2 17q-20 8-40 0z" fill="#6fc3d0"/><path d="M75 18h18" stroke="'+stroke+'" stroke-width="3"/>';
-  else if(/tubo|gradilla/.test(n)) art='<path d="M26 25h68v12H26z" fill="#b77b46" stroke="'+stroke+'" stroke-width="2"/>'+[34,49,64,79].map(x=>'<path d="M'+x+' 12v40q0 8 7 8t7-8V12" fill="'+glass+'" stroke="'+stroke+'" stroke-width="2"/>').join("");
-  else if(/gotero|pipeta/.test(n)) art='<path d="M55 16h14v34l-7 18-7-18z" fill="'+glass+'" stroke="'+stroke+'" stroke-width="3"/><path d="M52 13h20v8H52z" fill="#e4b75e"/><path d="M62 68v8" stroke="#35a8a0" stroke-width="3"/>';
-  else if(/balanza/.test(n)) art='<rect x="38" y="50" width="48" height="19" rx="5" fill="#9eafb9" stroke="'+stroke+'" stroke-width="3"/><path d="M62 50V20M38 27h48" stroke="'+stroke+'" stroke-width="3"/><path d="M39 28l-9 17h18zM85 28l-9 17h18z" fill="#d9e6eb" stroke="'+stroke+'" stroke-width="2"/><rect x="52" y="55" width="20" height="8" rx="2" fill="#6cc5a5"/>';
-  else if(/termómetro/.test(n)) art='<rect x="54" y="12" width="16" height="48" rx="8" fill="#f8fbfc" stroke="'+stroke+'" stroke-width="3"/><circle cx="62" cy="65" r="10" fill="#df6c5e" stroke="'+stroke+'" stroke-width="2"/><path d="M62 28v34" stroke="#df6c5e" stroke-width="5"/>';
-  else if(/pinza/.test(n)) art='<path d="M43 12q-18 22 18 52M81 12q18 22-18 52" fill="none" stroke="#9aabb5" stroke-width="7" stroke-linecap="round"/><circle cx="62" cy="38" r="5" fill="#e4b75e"/>';
-  else if(/microscop|modelo de adn|célula|plántula|planta|muestra|esfera|bloque|soluto|arena|sal|resistencia|bombilla|lente|prisma/.test(n)) art='<circle cx="62" cy="39" r="24" fill="'+(kind==="material"?"#d9b66d":"#69b9b2")+'" stroke="'+stroke+'" stroke-width="3"/><path d="M45 40q17-24 34 0q-17 24-34 0" fill="none" stroke="#fff" stroke-width="3"/>';
-  else art='<rect x="34" y="22" width="56" height="44" rx="7" fill="#b9cbd4" stroke="'+stroke+'" stroke-width="3"/><circle cx="62" cy="44" r="11" fill="#e4b75e"/>';
-  return '<svg viewBox="0 0 124 82" aria-hidden="true" style="width:100%;height:54px;display:block">'+art+'</svg>';
+  const n=String(name||"").toLowerCase();
+  const assets=[
+   {match:/microscop/,url:"https://cdn.mint.gg/owned-artifacts/ac399484b79aba04119acc2590d91bb43b90b93dfc194aa41565ac7a428a9689",alt:"Microscopio óptico profesional"},
+   {match:/pipeta|gotero/,url:"https://cdn.mint.gg/owned-artifacts/238cf75b9ca675774344cfbcae33dd80dc5e1d0dc19ebd6ff935afd1d7d98ab9",alt:"Pipeta de laboratorio"},
+   {match:/pinza|tenaza/,url:"https://cdn.mint.gg/owned-artifacts/3186c3ff5785ebf283ad55049d4a7f07a5cf0c41fdc9cbada79ed042028b74f1",alt:"Pinzas de laboratorio"},
+   {match:/agua destilada|frasco lavador|botella lavadora/,url:"https://cdn.mint.gg/owned-artifacts/af3d1f0c4385208d5f07dae366fb28e85a2264eb2bab351245c76e3691ec29d0",alt:"Frasco lavador de laboratorio"}
+  ];
+  const asset=assets.find(x=>x.match.test(n));
+  if(asset)return '<model-viewer class="lab-real-model" src="'+asset.url+'" alt="'+asset.alt+'" camera-controls auto-rotate rotation-per-second="18deg" interaction-prompt="none" shadow-intensity="1" exposure="1.05" environment-image="neutral" style="width:100%;height:100px;display:block;background:linear-gradient(145deg,#f7fafb,#e9f0f3);border-radius:9px"></model-viewer>';
+  return '<div style="height:100px;display:grid;place-items:center;color:#607887;background:linear-gradient(145deg,#f7fafb,#e9f0f3);border-radius:9px;font-size:11px">Modelo 3D en preparación</div>';
  }
  function renderMicroscopePanel(l){
   if(l.theme!=="microscopia"&&l.theme!=="biologia")return "";
@@ -147,7 +144,7 @@ async function saveReport(l,a,b,result){const user=window.ANIA_AUTH_CONTEXT?.use
   const target=host.querySelector("#lab-3d-scene");
   if(!target)return;
   const loading=target.querySelector("#lab-3d-loading");
-  import("https://esm.sh/three@0.180.0").then(async THREE=>{ const {GLTFLoader}=await import("https://esm.sh/three@0.180.0/examples/jsm/loaders/GLTFLoader.js");
+  import("https://esm.sh/three@0.180.0").then(async THREE=>{ import("https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js").catch(()=>{}); const {GLTFLoader}=await import("https://esm.sh/three@0.180.0/examples/jsm/loaders/GLTFLoader.js");
    if(!target.isConnected)return;
    const scene=new THREE.Scene();scene.background=new THREE.Color("#dce8ed");
    const camera=new THREE.PerspectiveCamera(38,target.clientWidth/Math.max(1,target.clientHeight),.1,100);
@@ -280,7 +277,7 @@ async function saveReport(l,a,b,result){const user=window.ANIA_AUTH_CONTEXT?.use
       group.scale.setScalar(1.42);group.position.y=.02;
       // Modelo de microscopio de laboratorio con texturas PBR; si el proveedor falla, queda el modelo local de respaldo.
       const microscopeLoader=new GLTFLoader();
-      microscopeLoader.load("https://grab3d.com/dl/microscope/microscope.glb",gltf=>{
+      microscopeLoader.load("https://cdn.mint.gg/owned-artifacts/ac399484b79aba04119acc2590d91bb43b90b93dfc194aa41565ac7a428a9689",gltf=>{
        if(!group.parent)return;
        const model=gltf.scene;const bounds=new THREE.Box3().setFromObject(model);const size=bounds.getSize(new THREE.Vector3());const center=bounds.getCenter(new THREE.Vector3());
        const fit=1.22/Math.max(.01,size.y);model.scale.setScalar(fit);model.position.set(-center.x*fit,-bounds.min.y*fit,-center.z*fit);
