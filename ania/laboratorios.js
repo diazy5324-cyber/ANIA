@@ -290,13 +290,13 @@ async function saveReport(l,a,b,result){const user=window.ANIA_AUTH_CONTEXT?.use
    const applySimulation=e=>{const d=e.detail||{};simA=Number(d.a??simA);simB=Number(d.b??simB);experimentPulse=1;};
    target.addEventListener("ania:lab-place",addPlacedObject);
    // En las prácticas de microscopía, el microscopio queda disponible desde el inicio sobre la mesa.
-   if(/microscop/.test(String(l.themeData?.id||l.id||l.theme||"").toLowerCase())&&Array.isArray(l.tools)&&l.tools.some(n=>/microscop/.test(n.toLowerCase()))){
+   if((l.themeData?.id==="microscopia"||/microscop/.test(String(l.title||l.name||"").toLowerCase()))&&Array.isArray(l.tools)&&l.tools.some(n=>/microscop/.test(n.toLowerCase()))){
     const microscopeIndex=l.tools.findIndex(n=>/microscop/.test(n.toLowerCase()));
-    const initialMicroscope={kind:"tool",index:microscopeIndex,name:l.tools[microscopeIndex],x:-.82,z:-.38,key:"tool:"+microscopeIndex};
-    if(!state.placedItems.some(o=>o.key===initialMicroscope.key)){
-     state.placedItems.push(initialMicroscope);state.tools.add(microscopeIndex);
-     target.dispatchEvent(new CustomEvent("ania:lab-place",{detail:initialMicroscope}));
-    }
+    const initialMicroscope={kind:"tool",index:microscopeIndex,name:l.tools[microscopeIndex],x:-.72,z:.12,key:"tool:"+microscopeIndex};
+    if(!state.placedItems.some(o=>o.key===initialMicroscope.key))state.placedItems.push(initialMicroscope);
+    state.tools.add(microscopeIndex);
+    // Reconstruye el equipo en cada montaje de la escena; evita que desaparezca al cambiar o reabrir la práctica.
+    target.dispatchEvent(new CustomEvent("ania:lab-place",{detail:initialMicroscope}));
    }
    target.addEventListener("ania:lab-zoom",e=>{zoom=Math.max(5,Math.min(13,Number(e.detail?.zoom)||zoom));camera.position.set(zoom*.68,zoom*.54,zoom*.84);camera.lookAt(0,.8,0);});
    target.addEventListener("ania:lab-run",applySimulation);
