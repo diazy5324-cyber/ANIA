@@ -124,11 +124,16 @@ async function saveReport(l,a,b,result){const user=window.ANIA_AUTH_CONTEXT?.use
    {match:/microscop/,url:"https://cdn.mint.gg/owned-artifacts/ac399484b79aba04119acc2590d91bb43b90b93dfc194aa41565ac7a428a9689",alt:"Microscopio óptico profesional"},
    {match:/pipeta|gotero/,url:"https://cdn.mint.gg/owned-artifacts/238cf75b9ca675774344cfbcae33dd80dc5e1d0dc19ebd6ff935afd1d7d98ab9",alt:"Pipeta de laboratorio"},
    {match:/pinza|tenaza/,url:"https://cdn.mint.gg/owned-artifacts/3186c3ff5785ebf283ad55049d4a7f07a5cf0c41fdc9cbada79ed042028b74f1",alt:"Pinzas de laboratorio"},
-   {match:/agua destilada|frasco lavador|botella lavadora/,url:"https://cdn.mint.gg/owned-artifacts/af3d1f0c4385208d5f07dae366fb28e85a2264eb2bab351245c76e3691ec29d0",alt:"Frasco lavador de laboratorio"}
+   {match:/agua destilada|frasco lavador|botella lavadora/,url:"https://cdn.mint.gg/owned-artifacts/af3d1f0c4385208d5f07dae366fb28e85a2264eb2bab351245c76e3691ec29d0",alt:"Frasco lavador de laboratorio"},
+   {match:/tubo de ensayo/,url:"https://cdn.mint.gg/owned-artifacts/1541e747eaf42142ae4491f13bf5e641d72608ab53e98df64537bd64a1e64a38",alt:"Tubo de ensayo de vidrio con líquido"},
+   {match:/muestra vegetal|muestra biológica|cultivo|placa de petri/,url:"https://cdn.mint.gg/owned-artifacts/REPLACE_PETRI",alt:"Placa de Petri de vidrio con muestra"},
+   {match:/colorante|reactivo|soluto/,url:"https://cdn.mint.gg/owned-artifacts/9cb5b945e92b2f78a63948ad7b534b7a24043ad929e6566f75ce6236730b9b52",alt:"Frasco gotero de reactivo"},
+   {match:/matraz|erlenmeyer/,url:"https://cdn.mint.gg/owned-artifacts/3e5d7bb6e7a34cf539334b4501b681f5e0f3b0a0e04af15c1fc2528d64ee6a1b",alt:"Matraz de laboratorio de vidrio"},
+   {match:/embudo/,url:"https://cdn.mint.gg/owned-artifacts/1778c1dba24253c3d639839f7dc050bddc37e28ce099f14cdb3b8e99f9cdd7a2",alt:"Embudo de laboratorio de vidrio"}
   ];
   const asset=assets.find(x=>x.match.test(n));
-  if(asset)return '<model-viewer class="lab-real-model" src="'+asset.url+'" alt="'+asset.alt+'" camera-controls auto-rotate rotation-per-second="18deg" interaction-prompt="none" shadow-intensity="1" exposure="1.05" environment-image="neutral" style="width:100%;height:100px;display:block;background:linear-gradient(145deg,#f7fafb,#e9f0f3);border-radius:9px"></model-viewer>';
-  return '<div style="height:100px;display:grid;place-items:center;color:#607887;background:linear-gradient(145deg,#f7fafb,#e9f0f3);border-radius:9px;font-size:11px">Modelo 3D en preparación</div>';
+  if(asset&& !asset.url.includes("REPLACE_"))return '<model-viewer class="lab-real-model" src="'+asset.url+'" alt="'+asset.alt+'" camera-controls auto-rotate rotation-per-second="18deg" interaction-prompt="none" shadow-intensity="1" exposure="1.05" environment-image="neutral" style="width:100%;height:100px;display:block;background:linear-gradient(145deg,#f7fafb,#e9f0f3);border-radius:9px"></model-viewer>';
+  return '<div style="height:100px;display:grid;place-items:center;color:#607887;background:linear-gradient(145deg,#f7fafb,#e9f0f3);border-radius:9px;font-size:11px">Elemento de laboratorio</div>';
  }
  function renderMicroscopePanel(l){
   if(l.theme!=="microscopia"&&l.theme!=="biologia")return "";
