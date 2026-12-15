@@ -124,6 +124,15 @@ async function saveReport(l,a,b,result){const user=window.ANIA_AUTH_CONTEXT?.use
  function renderItemPreview(name,kind){
   const n=String(name||"").toLowerCase();
   const assets=[
+    {match:/fuente de alimentaci[oó]n|fuente regulable|alimentaci[oó]n regulable/,url:"https://www.innerscene.com/tools/library/3d-parts/bench-dc-power-supply-two-channels-d239ed94/bench-dc-power-supply-two-channels.glb",alt:"Fuente de alimentación regulable de banco con pantallas, perillas y bornes rojo y negro"},
+    {match:/mult[ií]metro/,url:"https://www.innerscene.com/tools/library/3d-parts/digital-multimeter-with-test-probes-07518246/digital-multimeter-with-test-probes.glb",alt:"Multímetro digital real con selector, pantalla, puntas y cables de prueba"},
+    {match:/interruptor|switch/,url:"https://www.innerscene.com/tools/library/3d-parts/rocker-switch/rocker-switch.glb",alt:"Interruptor eléctrico basculante de laboratorio"},
+    {match:/cables con pinzas|cable.*pinza|pinzas cocodrilo/,url:"https://www.innerscene.com/tools/library/3d-parts/alligator-clip-test-leads/alligator-clip-test-leads.glb",alt:"Cables eléctricos flexibles rojo y negro con pinzas cocodrilo"},
+    {match:/pila|bater[ií]a/,url:"https://www.innerscene.com/tools/library/3d-parts/aa-battery/aa-battery.glb",alt:"Pila cilíndrica AA con terminales positivo y negativo"},
+    {match:/resistencia|resistor/,url:"https://www.innerscene.com/tools/library/3d-parts/axial-resistor/axial-resistor.glb",alt:"Resistencia electrónica axial con bandas de colores y terminales metálicos"},
+    {match:/bombilla|led/,url:"https://www.innerscene.com/tools/library/3d-parts/led-through-hole/led-through-hole.glb",alt:"Diodo LED rojo transparente con dos terminales metálicos"},
+    {match:/placa de conexiones|protoboard|breadboard/,url:"https://www.innerscene.com/tools/library/3d-parts/830-point-breadboard-with-jumper-wires-9016eb5c/830-point-breadboard-with-jumper-wires.glb",alt:"Placa de conexiones protoboard blanca con orificios y cables puente"},
+    
    {match:/microscop/,url:"https://cdn.mint.gg/owned-artifacts/ac399484b79aba04119acc2590d91bb43b90b93dfc194aa41565ac7a428a9689",alt:"Microscopio óptico profesional",tone:"saturate(1.55) contrast(1.12) brightness(1.06)"},
    {match:/pipeta|gotero/,url:"https://cdn.mint.gg/owned-artifacts/238cf75b9ca675774344cfbcae33dd80dc5e1d0dc19ebd6ff935afd1d7d98ab9",alt:"Pipeta de laboratorio",tone:"saturate(2.1) contrast(1.08)"},
    {match:/pinza|tenaza/,url:"https://cdn.mint.gg/owned-artifacts/3186c3ff5785ebf283ad55049d4a7f07a5cf0c41fdc9cbada79ed042028b74f1",alt:"Pinzas de laboratorio",tone:"saturate(1.7) contrast(1.2) brightness(1.08)"},
