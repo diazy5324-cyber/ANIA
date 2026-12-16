@@ -46,9 +46,16 @@ function labView(){const L=lab(ST.code);if(!L)return'<div class="aic-card" style
 function materialSvg(name){
  const n=String(name||'').toLowerCase();
  const photo=(url,fit='contain')=>'<img src="'+url+'" alt="'+e(name)+'" loading="lazy" style="width:100%;height:118px;display:block;object-fit:'+fit+';border-radius:10px;background:#fff" onerror="this.style.display=\'none\'">';
+
+ if(/transportador|gon[ií]ometro/.test(n))return photo('https://commons.wikimedia.org/wiki/Special:FilePath/Protractor.jpg','contain');
+ if(/comp[aá]s|escuadra|regla y comp[aá]s|juego de geometr[ií]a|instrumentos de dibujo|estuche geom[eé]trico/.test(n))return photo('https://commons.wikimedia.org/wiki/Special:FilePath/Estoig%20geom%C3%A8tric.jpg','contain');
+ if(/[aá]baco|rekenrek|marco de cuentas/.test(n))return photo('https://commons.wikimedia.org/wiki/Special:FilePath/Abacus_2016-06-10.jpg','contain');
+ if(/geoplano|tablero de puntos/.test(n))return photo('https://commons.wikimedia.org/wiki/Special:FilePath/Geoboard.JPG','contain');
+ if(/gr[aá]fica de barras|diagrama de barras|estad[ií]stica aplicada/.test(n))return photo('https://commons.wikimedia.org/wiki/Special:FilePath/Barchart_math_classroom_001.jpg','contain');
+
  if(/transportador|gon[ií]ometro|regla y comp[aá]s|juego de geometr[ií]a|escuadras/.test(n))return photo('https://i5.walmartimages.com/asr/33470def-3370-4783-a8e5-f23f75e3e5c0.2268d9c491c41fb59dfa1cea75dc8183.jpeg','contain');
- if(/calculadora/.test(n))return photo('https://m.media-amazon.com/images/I/61F1UU%2BtI9L._SY500_.jpg','contain');
- if(/figuras geom[eé]tricas|s[oó]lidos geom[eé]tricos|cuerpos geom[eé]tricos|poliedros|prismas|pir[aá]mides/.test(n))return photo('https://www.myschoolbus.com.hk/cdn/shop/files/LER0922_2.webp?v=1700816206&width=1445','contain');
+ if(/calculadora/.test(n))return photo('https://de2wfhoo6xqi5.cloudfront.net/size/600/481/6ca/b7bf020a478f229c4301a6085f59dee61c.jpg','contain');
+ if(/figuras geom[eé]tricas|s[oó]lidos geom[eé]tricos|cuerpos geom[eé]tricos|poliedros|prismas|pir[aá]mides/.test(n))return photo('https://elephant.ru/upload/iblock/fd4/fd48d7146831ef2a35496072657ecaad.jpg','contain');
  if(/conjunto de datos|tabla de datos|estad[ií]stica|frecuencia|histograma|diagrama de puntos|datos agrupados/.test(n))return photo('https://ecdn.teacherspayteachers.com/cdn-cgi/image/format%3Davif%2Cquality%3D70%2Conerror%3Dredirect/thumbitem/Statistics-Card-Sort-Activity-Dot-Plot-Frequency-Table-Histogram-Box-Plot--3907571-1696115056/750f-3907571-3.jpg','contain');
  if(/plano cartesiano|puntos y vectores|coordenadas|ejes cartesianos|vector/.test(n))return photo('https://i.pinimg.com/originals/e5/a3/9f/e5a39fda27a49cb44cb37194cdbe10a7.jpg','cover');
  if(/funciones de ejemplo|gr[aá]fica de funciones|funciones matem[aá]ticas/.test(n))return photo('https://www.comunidad.madrid/sites/default/files/styles/image_style_16_9/public/img/colectivos/rob06090.jpg?itok=B6P5hn5V','cover');
@@ -57,7 +64,7 @@ function materialSvg(name){
  if(/[aá]baco|rekenrek|contador de cuentas|marco de cuentas/.test(n))return photo('https://greatminds.org/hs-fs/hubfs/EM1%20Manipulatives%20Kits/Didax%20Lo-Res%20Images/EM1_GK_complete%20kit.jpg?height=1000&name=EM1_GK_complete+kit.jpg&width=1000','contain');
  if(/balanza|b[aá]scula|peso|pesas|masa|medidor de longitud|cinta m[eé]trica|metro plegable|reloj did[aá]ctico|reloj de aprendizaje|vaso medidor|probeta/.test(n))return photo('https://www.playwork.cl/wp-content/uploads/2021/06/KIT-MEDIR-LONGIT.-CAPACI.-MASA-TIEMPO-2-600.jpg','contain');
  if(/geoplano|tablero de puntos|tablero coordenado|plano de coordenadas/.test(n))return photo('https://res.cloudinary.com/hdtsjhzsw/image/upload/s--95_Wf-7p--/q_auto/mtqdyxuamuds1hcjcr7k.jpg','contain');
- if(/tangram|bloques patr[oó]n|patrones geom[eé]tricos|mosaicos geom[eé]tricos|teselaciones/.test(n))return photo('https://www.squarespace.com/content/v1/5edb8e90b6026b073fecaa9d/6323c0dd-17a2-41d8-b0e5-16ce038e9d5c/manipulatives%2Blabeled.jpg?format=1500w','contain');
+ if(/tangram|bloques patr[oó]n|patrones geom[eé]tricos|mosaicos geom[eé]tricos|teselaciones/.test(n))return photo('https://commons.wikimedia.org/wiki/Special:FilePath/Math_manipulatives.jpg','contain');
  if(/dados|cubos num[eé]ricos|cartas|naipes|fichas de conteo|contadores/.test(n))return photo('https://greatminds.org/hs-fs/hubfs/EM1%20Manipulatives%20Kits/Didax%20Lo-Res%20Images/EM1_GK_complete%20kit.jpg?height=1000&name=EM1_GK_complete+kit.jpg&width=1000','contain');
  if(/papel cuadriculado|papel milimetrado|hoja cuadriculada|cuadr[ií]cula/.test(n))return photo('https://www.rainbowresource.com/images/products/PM226M.jpg','contain');
 
