@@ -165,9 +165,9 @@ async function saveReport(l,a,b,result){const user=window.ANIA_AUTH_CONTEXT?.use
     {match:/regla y comp[aá]s|transportador|regla milimetrada|instrumentos geom[eé]tricos/,url:"https://cdn.shopify.com/s/files/1/0540/6785/5539/products/KAPEK-CalculatorPackshots-101220IMAGE4BLUE-Web.jpg?v=1674661831&width=1946",alt:"Juego real de geometría escolar con regla, compás y transportador"},
     {match:/conos de recorrido|circuito de coordinaci[oó]n|secuencia de equilibrio|recorrido de reacci[oó]n|estaciones de ejercicio/,url:"https://down-br.img.susercontent.com/file/sg-11134201-7rd4a-lv0aspno3o7877",alt:"Kit deportivo real con conos y escalera de agilidad"},,
 
-    {match:/lux[oó]metro/,url:"https://media.adeo.com/mkp/a4418754cd9a8921411328c73c7b3a9d/media.jpg",alt:"Luxómetro digital portátil para medir intensidad luminosa"},
+    {match:/lux[oó]metro|sensor de luz/,url:"https://media.adeo.com/mkp/a4418754cd9a8921411328c73c7b3a9d/media.jpg",alt:"Luxómetro digital portátil para medir intensidad luminosa"},
     {match:/sensor de humedad|medidor de humedad|humedad del suelo|sustrato did[aá]ctico/,url:"https://i5.walmartimages.com/asr/78c0c9c0-5034-4cbc-8a02-24b5b6c9aadf_1.8a75c21ab1f69be598c99fb6bc492a7b.jpeg?odnBg=FFFFFF&odnHeight=768&odnWidth=768",alt:"Medidor digital de humedad del suelo con sonda"},
-    {match:/term[oó]metro digital|term[oó]metro ambiental|medidor de temperatura/,url:"https://digitalassets.avantorsciences.com/adaptivemedia/rendition?clid=SAPDAM&id=b4069fca01d0b1079af7b59d4279862e35fa797f&prid=lowres&vid=b4069fca01d0b1079af7b59d4279862e35fa797f",alt:"Termómetro digital con sonda de acero inoxidable"},
+    {match:/term[oó]metro|medidor de temperatura/,url:"https://digitalassets.avantorsciences.com/adaptivemedia/rendition?clid=SAPDAM&id=b4069fca01d0b1079af7b59d4279862e35fa797f&prid=lowres&vid=b4069fca01d0b1079af7b59d4279862e35fa797f",alt:"Termómetro digital con sonda de acero inoxidable"},
     {match:/br[uú]jula/,url:"https://cdn02.plentymarkets.com/r3pmentklgg2/item/images/1597/full/Compass-40mm-package-of-5--1_1.jpg",alt:"Brújula escolar magnética"},
     {match:/mapa topogr[aá]fico/,url:"https://images.squarespace-cdn.com/content/v1/67e6a9cb4a4a50298142541d/129a682e-9892-4947-b7b6-0e3ee55ec8b6/topo-map-saddle-bowtie-contour-lines-deer-hunting%2B-%2B5-9-26.jpeg",alt:"Mapa topográfico de curvas de nivel"}
   ];
