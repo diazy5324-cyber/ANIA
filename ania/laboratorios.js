@@ -201,13 +201,12 @@ async function saveReport(l,a,b,result){const user=window.ANIA_AUTH_CONTEXT?.use
    {match:/bal[oó]n|pelota|cinta m[eé]trica virtual|cron[oó]metro virtual|escala de observaci[oó]n/,url:"https://sportclub-hoyerswerda.de/files/2025/05/20250516_115236-1030x580.jpg",alt:"Instrumentos reales de educación física: conos, cinta métrica y cronómetro"}
   ];
   const photoAsset=photographicAssets.find(x=>x.match.test(n));
-  if(photoAsset)return '<img src="'+photoAsset.url+'" alt="'+photoAsset.alt+'" loading="lazy" decoding="async" style="width:100%;height:116px;display:block;object-fit:contain;border-radius:10px;background:radial-gradient(ellipse at 50% 80%,#d9eaf0,#fff 74%);filter:saturate(1.12) contrast(1.04)" onerror="this.style.display=\'none\'">';
   const asset=assets.find(x=>x.match.test(n));
-  if(asset)return '<model-viewer class="lab-real-model" src="'+asset.url+'" alt="'+asset.alt+'" camera-controls auto-rotate rotation-per-second="12deg" interaction-prompt="none" shadow-intensity="1.25" exposure="1.35" environment-image="neutral" loading="eager" reveal="auto" style="width:100%;height:116px;display:block;background:radial-gradient(ellipse at 50% 78%,#d4eaf0,#f9fcfd 72%);border-radius:10px;filter:'+(asset.tone||"saturate(1.8) contrast(1.1)")+'"></model-viewer>';
-  const specificView=specific.find(([re])=>re.test(n));
-  if(specificView)return view(name,specificView[1]);
-  const label=esc(name||"Material de laboratorio");
-  return '<div role="img" aria-label="'+label+'" style="height:116px;width:100%;display:grid;place-items:center;border-radius:10px;background:linear-gradient(145deg,#f8fbfd,#e7f0f7);color:#547184;font-size:11px;text-align:center;padding:8px">Imagen real del implemento en preparación</div>';
+  const label=esc(name||"Implemento de laboratorio");
+  const fallback='<div role="img" aria-label="'+label+'" style="height:116px;width:100%;display:grid;place-items:center;border-radius:10px;background:linear-gradient(145deg,#f8fbfd,#e7f0f7);color:#547184;font-size:12px;text-align:center;padding:12px">Fotografía del implemento pendiente de incorporar</div>';
+  if(asset)return '<img src="'+asset.url+'" alt="'+asset.alt+'" loading="lazy" decoding="async" style="width:100%;height:116px;display:block;object-fit:contain;border-radius:10px;background:radial-gradient(ellipse at 50% 80%,#d9eaf0,#fff 74%);filter:saturate(1.12) contrast(1.04)" onerror="this.outerHTML='+JSON.stringify(fallback)+'">';
+  if(photoAsset)return '<img src="'+photoAsset.url+'" alt="'+photoAsset.alt+'" loading="lazy" decoding="async" style="width:100%;height:116px;display:block;object-fit:contain;border-radius:10px;background:radial-gradient(ellipse at 50% 80%,#d9eaf0,#fff 74%);filter:saturate(1.12) contrast(1.04)" onerror="this.outerHTML='+JSON.stringify(fallback)+'">';
+  return fallback;
  }
  function renderMicroscopePanel(l){
   if(l.theme!=="microscopia"&&l.theme!=="biologia")return "";
