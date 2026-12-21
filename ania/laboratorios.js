@@ -157,7 +157,14 @@ async function saveReport(l,a,b,result){const user=window.ANIA_AUTH_CONTEXT?.use
     {match:/embudo/,url:"https://cdn.mint.gg/owned-artifacts/1778c1dba24253c3d639839f7dc050bddc37e28ce099f14cdb3b8e99f9cdd7a2",alt:"Embudo de vidrio de laboratorio"},
     {match:/vaso de precipitados|recipiente de vidrio/,url:"https://cdn.mint.gg/owned-artifacts/9f7a3d1ea74b3ae47368b3961c93529dd1a72b134db95f070c0b9bc953ca33ed",alt:"Vaso de precipitados de vidrio"},
     {match:/calculadora cient[ií]fica|calculadora/,url:"https://media.teaching.com.au/uploads/cec278/cec278_two-line-calculator-10-digits_v2_3.webp",alt:"Calculadora científica"},
-    {match:/conos de recorrido|cono deportivo|cono de se[nñ]alizaci[oó]n/,url:"https://down-br.img.susercontent.com/file/br-11134207-7qukw-leybmqlb3j1b13",alt:"Cono deportivo de señalización"}
+    {match:/conos de recorrido|cono deportivo|cono de se[nñ]alizaci[oó]n/,url:"https://down-br.img.susercontent.com/file/br-11134207-7qukw-leybmqlb3j1b13",alt:"Cono deportivo de señalización"},
+
+    {match:/anem[oó]metro/,url:"https://garmade.com/cdn/shop/products/SYA002398.jpg?v=1701969036",alt:"Anemómetro digital portátil para medir velocidad del viento"},
+    {match:/pluvi[oó]metro/,url:"https://static1.redcart.pl/templates/images/thumb/18219/1024/1024/pl/0/templates/images/products/18219/b384363dd917d89c11389f29194028a6.png",alt:"Pluviómetro graduado para medir precipitación"},
+    {match:/microscopio/,url:"https://www.veegee.com/cdn/shop/collections/compound-microscopes-vee-gee-scientific_1200x1200.jpg?v=1720640481",alt:"Microscopio óptico binocular de laboratorio"},
+    {match:/regla y comp[aá]s|transportador|regla milimetrada|instrumentos geom[eé]tricos/,url:"https://cdn.shopify.com/s/files/1/0540/6785/5539/products/KAPEK-CalculatorPackshots-101220IMAGE4BLUE-Web.jpg?v=1674661831&width=1946",alt:"Juego real de geometría escolar con regla, compás y transportador"},
+    {match:/conos de recorrido|circuito de coordinaci[oó]n|secuencia de equilibrio|recorrido de reacci[oó]n|estaciones de ejercicio/,url:"https://down-br.img.susercontent.com/file/sg-11134201-7rd4a-lv0aspno3o7877",alt:"Kit deportivo real con conos y escalera de agilidad"},
+    {match:/sensor de humedad|sensor de luz|lux[oó]metro|medidor ambiental|term[oó]metro ambiental|estaci[oó]n meteorol[oó]gica/,url:"https://garmade.com/cdn/shop/products/SYA002398.jpg?v=1701969036",alt:"Medidor ambiental digital portátil"}
   ];
   const asset=assets.find(x=>x.match.test(n));
   const label=esc(name||"Implemento de laboratorio");
