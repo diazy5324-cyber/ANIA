@@ -164,7 +164,6 @@ async function saveReport(l,a,b,result){const user=window.ANIA_AUTH_CONTEXT?.use
     {match:/microscopio/,url:"https://www.veegee.com/cdn/shop/collections/compound-microscopes-vee-gee-scientific_1200x1200.jpg?v=1720640481",alt:"Microscopio óptico binocular de laboratorio"},
     {match:/regla y comp[aá]s|transportador|regla milimetrada|instrumentos geom[eé]tricos/,url:"https://cdn.shopify.com/s/files/1/0540/6785/5539/products/KAPEK-CalculatorPackshots-101220IMAGE4BLUE-Web.jpg?v=1674661831&width=1946",alt:"Juego real de geometría escolar con regla, compás y transportador"},
     {match:/conos de recorrido|circuito de coordinaci[oó]n|secuencia de equilibrio|recorrido de reacci[oó]n|estaciones de ejercicio/,url:"https://down-br.img.susercontent.com/file/sg-11134201-7rd4a-lv0aspno3o7877",alt:"Kit deportivo real con conos y escalera de agilidad"},
-    {match:/sensor de humedad|sensor de luz|lux[oó]metro|medidor ambiental|term[oó]metro ambiental|estaci[oó]n meteorol[oó]gica/,url:"https://garmade.com/cdn/shop/products/SYA002398.jpg?v=1701969036",alt:"Medidor ambiental digital portátil"}
   ];
   const asset=assets.find(x=>x.match.test(n));
   const label=esc(name||"Implemento de laboratorio");
