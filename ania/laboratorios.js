@@ -145,7 +145,6 @@ async function saveReport(l,a,b,result){const user=window.ANIA_AUTH_CONTEXT?.use
    {match:/frasco|botella de reactivo|indicador/,url:"https://cdn.mint.gg/owned-artifacts/9cb5b945e92b2f78a63948ad7b534b7a24043ad929e6566f75ce6236730b9b52",alt:"Frasco de reactivo",tone:"saturate(2.2) hue-rotate(330deg) contrast(1.1)"},
    {match:/vaso de precipitados|recipiente|agua simulada|disolvente/,url:"https://cdn.mint.gg/owned-artifacts/9f7a3d1ea74b3ae47368b3961c93529dd1a72b134db95f070c0b9bc953ca33ed",alt:"Recipiente de vidrio de laboratorio",tone:"saturate(1.9) contrast(1.1)"},
 
-    {match:/microscopio|microscope/,url:"https://cdn.mint.gg/owned-artifacts/ac399484b79aba04119acc2590d91bb43b90b93dfc194aa41565ac7a428a9689",alt:"Microscopio óptico binocular de laboratorio"},
     {match:/pipeta|gotero/,url:"https://cdn.mint.gg/owned-artifacts/238cf75b9ca675774344cfbcae33dd80dc5e1d0dc19ebd6ff935afd1d7d98ab9",alt:"Pipeta de laboratorio"},
     {match:/pinza fina|pinzas de disecci[oó]n|pinzas met[aá]licas/,url:"https://cdn.mint.gg/owned-artifacts/3186c3ff5785ebf283ad55049d4a7f07a5cf0c41fdc9cbada79ed042028b74f1",alt:"Pinzas metálicas de laboratorio"},
     {match:/guantes? de laboratorio|guante de nitrilo/,url:"https://cdn.mint.gg/owned-artifacts/6c40313ab03aa37a9060b8dfa17d46ffdd4e640b63d0d339536c32e56ba9b426",alt:"Guante de nitrilo para laboratorio"},
@@ -156,13 +155,11 @@ async function saveReport(l,a,b,result){const user=window.ANIA_AUTH_CONTEXT?.use
     {match:/matraz|erlenmeyer/,url:"https://cdn.mint.gg/owned-artifacts/3e5d7bb6e7a34cf539334b4501b681f5e0f3b0a0e04af15c1fc2528d64ee6a1b",alt:"Matraz Erlenmeyer de vidrio"},
     {match:/embudo/,url:"https://cdn.mint.gg/owned-artifacts/1778c1dba24253c3d639839f7dc050bddc37e28ce099f14cdb3b8e99f9cdd7a2",alt:"Embudo de vidrio de laboratorio"},
     {match:/vaso de precipitados|recipiente de vidrio/,url:"https://cdn.mint.gg/owned-artifacts/9f7a3d1ea74b3ae47368b3961c93529dd1a72b134db95f070c0b9bc953ca33ed",alt:"Vaso de precipitados de vidrio"},
-    {match:/calculadora cient[ií]fica|calculadora/,url:"https://media.teaching.com.au/uploads/cec278/cec278_two-line-calculator-10-digits_v2_3.webp",alt:"Calculadora científica"},
     {match:/conos de recorrido|cono deportivo|cono de se[nñ]alizaci[oó]n/,url:"https://down-br.img.susercontent.com/file/br-11134207-7qukw-leybmqlb3j1b13",alt:"Cono deportivo de señalización"},
 
     {match:/anem[oó]metro/,url:"https://garmade.com/cdn/shop/products/SYA002398.jpg?v=1701969036",alt:"Anemómetro digital portátil para medir velocidad del viento"},
     {match:/pluvi[oó]metro/,url:"https://static1.redcart.pl/templates/images/thumb/18219/1024/1024/pl/0/templates/images/products/18219/b384363dd917d89c11389f29194028a6.png",alt:"Pluviómetro graduado para medir precipitación"},
     {match:/microscopio/,url:"https://www.veegee.com/cdn/shop/collections/compound-microscopes-vee-gee-scientific_1200x1200.jpg?v=1720640481",alt:"Microscopio óptico binocular de laboratorio"},
-    {match:/regla y comp[aá]s|transportador|regla milimetrada|instrumentos geom[eé]tricos/,url:"https://cdn.shopify.com/s/files/1/0540/6785/5539/products/KAPEK-CalculatorPackshots-101220IMAGE4BLUE-Web.jpg?v=1674661831&width=1946",alt:"Juego real de geometría escolar con regla, compás y transportador"},
     {match:/conos de recorrido|circuito de coordinaci[oó]n|secuencia de equilibrio|recorrido de reacci[oó]n|estaciones de ejercicio/,url:"https://down-br.img.susercontent.com/file/sg-11134201-7rd4a-lv0aspno3o7877",alt:"Kit deportivo real con conos y escalera de agilidad"},
 
     {match:/lux[oó]metro|sensor de luz/,url:"https://media.adeo.com/mkp/a4418754cd9a8921411328c73c7b3a9d/media.jpg",alt:"Luxómetro digital portátil para medir intensidad luminosa"},
@@ -170,25 +167,6 @@ async function saveReport(l,a,b,result){const user=window.ANIA_AUTH_CONTEXT?.use
     {match:/term[oó]metro|medidor de temperatura/,url:"https://digitalassets.avantorsciences.com/adaptivemedia/rendition?clid=SAPDAM&id=b4069fca01d0b1079af7b59d4279862e35fa797f&prid=lowres&vid=b4069fca01d0b1079af7b59d4279862e35fa797f",alt:"Termómetro digital con sonda de acero inoxidable"},
     {match:/br[uú]jula/,url:"https://cdn02.plentymarkets.com/r3pmentklgg2/item/images/1597/full/Compass-40mm-package-of-5--1_1.jpg",alt:"Brújula escolar magnética"},
 
-    {match:/portaobjetos|cubreobjetos|placa portaobjetos/,url:"https://cdn.mint.gg/owned-artifacts/a2cc141c04061bc360efda6df88b90f42e18c448584e35a52c3ca48472d4b62e",alt:"Portaobjetos de vidrio con muestra biológica preparada"},
-    {match:/probeta|cilindro graduado/,url:"https://chem.libretexts.org/@api/deki/files/484788/clipboard_e75228973a5a0af09cfc59a7f109c09df.png?revision=1",alt:"Material de medición volumétrica de laboratorio"},
-    {match:/vasos? de precipitados|beaker/,url:"https://cdn.mint.gg/owned-artifacts/9f7a3d1ea74b3ae47368b3961c93529dd1a72b134db95f070c0b9bc953ca33ed",alt:"Vaso de precipitados de vidrio graduado"},
-    {match:/balanza digital|balanza de precisi[oó]n/,url:"https://images.unsplash.com/photo-1581093458791-9d42e3c7f3c2?auto=format&fit=crop&w=900&q=85",alt:"Balanza de precisión de laboratorio"},
-    {match:/agitador de vidrio|varilla de agitaci[oó]n|varilla de vidrio/,url:"https://chem.libretexts.org/@api/deki/files/484787/clipboard_e8d65f3f02d73afc7afd19bda042d03e8.png?revision=1",alt:"Material de vidrio de laboratorio para preparación de disoluciones"},
-    {match:/papel filtro|filtro de laboratorio|embudo de filtraci[oó]n/,url:"https://cdn.mint.gg/owned-artifacts/1778c1dba24253c3d639839f7dc050bddc37e28ce099f14cdb3b8e99f9cdd7a2",alt:"Embudo de filtración de laboratorio"},
-    {match:/papel indicador|carta de ph|tiras? de ph|indicador universal/,url:"https://cdn.mint.gg/owned-artifacts/9cb5b945e92b2f78a63948ad7b534b7a24043ad929e6566f75ce6236730b9b52",alt:"Reactivo indicador para pruebas de pH"},
-    {match:/gradilla|tubos? de ensayo|tubo de ensayo/,url:"https://cdn.mint.gg/owned-artifacts/1541e747eaf42142ae4491f13bf5e641d72608ab53e98df64537bd64a1e64a38",alt:"Tubo de ensayo de vidrio para gradilla"},
-    {match:/cron[oó]metro/,url:"https://images.unsplash.com/photo-1508057198894-247b23fe5ade?auto=format&fit=crop&w=900&q=85",alt:"Cronómetro digital deportivo"},
-    {match:/cinta m[eé]trica|regla milimetrada|regla y comp[aá]s/,url:"https://images.unsplash.com/photo-1586864387967-d02ef85d93e8?auto=format&fit=crop&w=900&q=85",alt:"Instrumentos reales de medición y geometría"},
-    {match:/calculadora cient[ií]fica/,url:"https://media.teaching.com.au/uploads/cec278/cec278_two-line-calculator-10-digits_v2_3.webp",alt:"Calculadora científica"},
-    {match:/plano cartesiano|puntos y vectores|figuras geom[eé]tricas|funciones de ejemplo|conjunto de datos/,url:"https://images.unsplash.com/photo-1635070041078-e363dbe005cb?auto=format&fit=crop&w=900&q=85",alt:"Material real de trabajo matemático con gráficas y geometría"},
-    {match:/lente convergente|banco [oó]ptico|pantalla de observaci[oó]n|espejo plano|prisma did[aá]ctico|fuente luminosa/,url:"https://images.unsplash.com/photo-1636466497217-26a8cbeaf0aa?auto=format&fit=crop&w=900&q=85",alt:"Equipo óptico de laboratorio para experimentos de luz"},
-    {match:/p[eé]ndulo|masa pendular/,url:"https://images.unsplash.com/photo-1635070041078-e363dbe005cb?auto=format&fit=crop&w=900&q=85",alt:"Equipo de demostración de movimiento pendular"},
-    {match:/carrito de din[aá]mica|esfera de ensayo|pista de baja fricci[oó]n|rampa graduable|rampa de din[aá]mica/,url:"https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=900&q=85",alt:"Montaje de experimentación de física en laboratorio"},
-    {match:/cuadrante de muestreo|parcela virtual|registro de biodiversidad|especies del ecosistema/,url:"https://images.unsplash.com/photo-1472396961693-142e6e269027?auto=format&fit=crop&w=900&q=85",alt:"Trabajo de campo para observación de ecosistemas"},
-    {match:/pl[aá]ntula|sustrato|fuente de luz ajustable|agua simulada/,url:"https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=900&q=85",alt:"Plántula y sustrato para práctica de crecimiento vegetal"},
-    {match:/circuito de coordinaci[oó]n|secuencia de equilibrio|recorrido de reacci[oó]n|conos de recorrido|cono deportivo/,url:"https://down-br.img.susercontent.com/file/sg-11134201-7rd4a-lv0aspno3o7877",alt:"Conos deportivos y escalera de agilidad"},
-    {match:/escala de observaci[oó]n|ficha de observaci[oó]n|cinta m[eé]trica virtual/,url:"https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=900&q=85",alt:"Material de práctica física y medición del movimiento"}
     {match:/mapa topogr[aá]fico/,url:"https://images.squarespace-cdn.com/content/v1/67e6a9cb4a4a50298142541d/129a682e-9892-4947-b7b6-0e3ee55ec8b6/topo-map-saddle-bowtie-contour-lines-deer-hunting%2B-%2B5-9-26.jpeg",alt:"Mapa topográfico de curvas de nivel"}
   ];
   const asset=assets.find(x=>x.match.test(n));
