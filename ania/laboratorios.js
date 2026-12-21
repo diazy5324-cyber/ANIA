@@ -172,7 +172,7 @@ async function saveReport(l,a,b,result){const user=window.ANIA_AUTH_CONTEXT?.use
   const asset=assets.find(x=>x.match.test(n));
   const label=esc(name||"Implemento de laboratorio");
   if(!asset)return '<div role="img" aria-label="'+label+'" style="height:116px;width:100%;display:grid;place-items:center;border-radius:10px;background:linear-gradient(145deg,#f8fbfd,#e7f0f7);color:#547184;font-size:12px;text-align:center;padding:12px">Fotografía específica pendiente de incorporar</div>';
-  return '<img src="'+asset.url+'" alt="'+asset.alt+'" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:100%;height:116px;display:block;object-fit:contain;border-radius:10px;background:radial-gradient(ellipse at 50% 80%,#d9eaf0,#fff 74%);filter:saturate(1.14) contrast(1.05)" onerror="this.outerHTML='+JSON.stringify('<div role="img" aria-label="'+label+'" style="height:116px;display:grid;place-items:center;background:#f3f7fa;color:#547184;border-radius:10px">Fotografía no disponible</div>')+'">';
+  return '<img src="'+asset.url+'" alt="'+asset.alt+'" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:100%;height:116px;display:block;object-fit:contain;border-radius:10px;background:radial-gradient(ellipse at 50% 80%,#d9eaf0,#fff 74%);filter:'+(asset.tone||"saturate(1.14) contrast(1.05)")+'" onerror="this.outerHTML='+JSON.stringify('<div role="img" aria-label="'+label+'" style="height:116px;display:grid;place-items:center;background:#f3f7fa;color:#547184;border-radius:10px">Fotografía no disponible</div>')+'">';
  }
  function renderMicroscopePanel(l){
   if(l.theme!=="microscopia"&&l.theme!=="biologia")return "";
