@@ -208,10 +208,11 @@ async function saveReport(l,a,b,result){const user=window.ANIA_AUTH_CONTEXT?.use
     {match:/cono|valla|escalera de agilidad|cronometro|cronómetro|balon|balón|pelota|cinta metrica|cinta métrica|deportivo|educacion fisica|educación física|estaciones de ejercicio/i,url:"https://down-br.img.susercontent.com/file/br-11134207-7qukw-leybmqlb3j1b13",alt:"Implementos deportivos reales para educación física"},
     {match:/estacion meteorologica|estación meteorológica|pluviometro|pluviómetro|anemometro|anemómetro|brujula|brújula|sensor ambiental|humedad|muestra de suelo|muestra de roca|mineral|biodiversidad|ecosistema|geociencia|mapa topografico|mapa topográfico|ecolog|ecolog/i,url:"https://science.gsfc.nasa.gov/600/ECSS/images/AriKoeppel-Photo2.jpg",alt:"Instrumentos reales de medición y trabajo de campo ambiental"}
   ];
+  const asset=assets.find(x=>x.match.test(n));
+  if(asset)return '<img src="'+asset.url+'" alt="'+asset.alt+'" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:100%;height:116px;display:block;object-fit:contain;border-radius:10px;background:radial-gradient(ellipse at 50% 80%,#d9eaf0,#fff 74%);filter:saturate(1.14) contrast(1.05)" onerror="this.outerHTML='+JSON.stringify(fallback)+'">';
   const verifiedPhoto=verifiedPhotos.find(x=>x.match.test(n));
   if(verifiedPhoto)return '<img src="'+verifiedPhoto.url+'" alt="'+verifiedPhoto.alt+'" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:100%;height:116px;display:block;object-fit:contain;border-radius:10px;background:radial-gradient(ellipse at 50% 80%,#d9eaf0,#fff 74%);filter:saturate(1.14) contrast(1.05)" onerror="this.outerHTML='+JSON.stringify(fallback)+'">';
   const photoAsset=photographicAssets.find(x=>x.match.test(n));
-  const asset=assets.find(x=>x.match.test(n));
   const label=esc(name||"Implemento de laboratorio");
   const fallback='<div role="img" aria-label="'+label+'" style="height:116px;width:100%;display:grid;place-items:center;border-radius:10px;background:linear-gradient(145deg,#f8fbfd,#e7f0f7);color:#547184;font-size:12px;text-align:center;padding:12px">Fotografía del implemento pendiente de incorporar</div>';
   if(asset)return '<img src="'+asset.url+'" alt="'+asset.alt+'" loading="lazy" decoding="async" style="width:100%;height:116px;display:block;object-fit:contain;border-radius:10px;background:radial-gradient(ellipse at 50% 80%,#d9eaf0,#fff 74%);filter:saturate(1.12) contrast(1.04)" onerror="this.outerHTML='+JSON.stringify(fallback)+'">';
